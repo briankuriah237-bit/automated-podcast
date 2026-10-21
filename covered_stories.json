@@ -19,20 +19,33 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75899921",
       "covered_at": "2026-10-21T13:52:04.383478+00:00"
+    },
+    {
+      "story_id": "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
+      "title": "Mariah Carey wins bitter legal battle with brother as $20M lawsuit over tell-all memoir is tossed",
+      "url": "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
+      "source": "Fox News",
+      "published_at": "2026-10-21T14:00:56+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "75900633",
+      "covered_at": "2026-10-21T14:29:53.000276+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-21T13:52:04.383490+00:00",
+  "updated_at": "2026-10-21T14:29:53.000287+00:00",
   "story_ids": [
+    "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9"
   ],
   "urls": [
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
-    "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
+    "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed"
   ],
   "titles": [
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
-    "kildunne drops to bench as england ring changes"
+    "kildunne drops to bench as england ring changes",
+    "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed"
   ]
 }
