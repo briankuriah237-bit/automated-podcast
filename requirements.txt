@@ -2,3 +2,4 @@
 google-genai
 kokoro>=0.9.4
 soundfile
+requests>=2.31.0
