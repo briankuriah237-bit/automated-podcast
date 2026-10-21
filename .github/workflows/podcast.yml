@@ -4,8 +4,11 @@ name: Automated Podcast
 on:
   workflow_dispatch:
 
+  # 12 runs per day, every two hours.
+  # Cron uses UTC: these hours correspond to 01:00, 03:00,
+  # 05:00 ... 23:00 in Kenya (Africa/Nairobi).
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "0 0,2,4,6,8,10,12,14,16,18,20,22 * * *"
 
 permissions:
   contents: read
@@ -49,7 +52,7 @@ jobs:
           SPREAKER_ACCESS_TOKEN: ${{ secrets.SPREAKER_ACCESS_TOKEN }}
           SPREAKER_SHOW_ID: ${{ secrets.SPREAKER_SHOW_ID }}
         run: |
-          python -c "import os; assert os.getenv('SPREAKER_ACCESS_TOKEN'), 'Missing SPREAKER_ACCESS_TOKEN secret'; assert os.getenv('SPREAKER_SHOW_ID'), 'Missing SPREAKER_SHOW_ID secret'"
+          python -c "import os; assert os.getenv('SPREAKER_ACCESS_TOKEN'), 'Missing SPREAKER_ACCESS_TOKEN'; assert os.getenv('SPREAKER_SHOW_ID'), 'Missing SPREAKER_SHOW_ID'"
 
       - name: Fetch a news story
         run: python fetch_news.py
