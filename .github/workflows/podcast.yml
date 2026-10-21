@@ -4,14 +4,14 @@ name: Automated Podcast
 on:
   workflow_dispatch:
 
-  # 12 runs per day, every two hours.
-  # Cron uses UTC: these hours correspond to 01:00, 03:00,
-  # 05:00 ... 23:00 in Kenya (Africa/Nairobi).
+  # Every two hours: 12 scheduled runs per day.
+  # All times below are UTC; the local Kenya schedule is
+  # 01:00, 03:00, 05:00, ... 23:00.
   schedule:
     - cron: "0 0,2,4,6,8,10,12,14,16,18,20,22 * * *"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: automated-podcast
@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Download repository files
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Install Python
         uses: actions/setup-python@v5
@@ -54,7 +56,7 @@ jobs:
         run: |
           python -c "import os; assert os.getenv('SPREAKER_ACCESS_TOKEN'), 'Missing SPREAKER_ACCESS_TOKEN'; assert os.getenv('SPREAKER_SHOW_ID'), 'Missing SPREAKER_SHOW_ID'"
 
-      - name: Fetch a news story
+      - name: Fetch a new news story
         run: python fetch_news.py
 
       - name: Generate the podcast script
@@ -72,7 +74,7 @@ jobs:
           GEMINI_TEXT_MODEL: gemini-3.5-flash-lite
         run: python generate_metadata.py
 
-      - name: Generate podcast audio locally with Kokoro
+      - name: Generate complete podcast audio locally with Kokoro
         env:
           KOKORO_VOICE: am_michael
         run: python generate_audio.py
@@ -82,6 +84,23 @@ jobs:
           SPREAKER_ACCESS_TOKEN: ${{ secrets.SPREAKER_ACCESS_TOKEN }}
           SPREAKER_SHOW_ID: ${{ secrets.SPREAKER_SHOW_ID }}
         run: python upload_spreaker.py
+
+      - name: Record successfully uploaded story
+        run: python record_covered_story.py
+
+      - name: Save story history permanently to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add covered_stories.json
+
+          if git diff --cached --quiet; then
+            echo "No history changes to commit."
+          else
+            git commit -m "Update covered news story history [skip ci]"
+            git push origin HEAD:main
+          fi
 
       - name: Save generated files
         if: always()
