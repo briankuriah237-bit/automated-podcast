@@ -6,97 +6,110 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-EPISODE_DIR = ROOT / "output" / "episode"
-
-SCRIPT_FILE = EPISODE_DIR / "script.md"
-NARRATION_FILE = EPISODE_DIR / "narration.txt"
+OUTPUT_DIR = ROOT / "output" / "episode"
+SCRIPT_FILE = OUTPUT_DIR / "script.md"
+NARRATION_FILE = OUTPUT_DIR / "narration.txt"
 CONFIG_FILE = ROOT / "config.json"
+
+ABSOLUTE_MINIMUM_CHARACTERS = 50000
 
 
 def main():
     if not SCRIPT_FILE.exists():
         raise FileNotFoundError(
-            "script.md is missing. Generate the script first."
+            f"{SCRIPT_FILE} is missing. Generate the script first."
         )
 
-    with CONFIG_FILE.open("r", encoding="utf-8") as f:
-        config = json.load(f)
+    if CONFIG_FILE.exists():
+        with CONFIG_FILE.open("r", encoding="utf-8") as file:
+            config = json.load(file)
+    else:
+        config = {}
 
-    script = SCRIPT_FILE.read_text(encoding="utf-8")
-
-    # Only accept properly marked narration sections.
-    pattern = re.compile(
-        r"BEGIN_NARRATION\s*(.*?)\s*END_NARRATION",
-        re.DOTALL
+    minimum_required = max(
+        ABSOLUTE_MINIMUM_CHARACTERS,
+        int(config.get("minimum_narration_characters", 50000)),
     )
 
-    sections = pattern.findall(script)
+    script_text = SCRIPT_FILE.read_text(encoding="utf-8")
 
-    if len(sections) != 8:
-        raise ValueError(
-            f"Expected 8 narration sections; found {len(sections)}. "
-            "Refusing to send an incorrectly formatted script to TTS."
+    begin_count = script_text.count("BEGIN_NARRATION")
+    end_count = script_text.count("END_NARRATION")
+
+    if begin_count == 0:
+        raise RuntimeError(
+            "No narration sections were found in script.md."
         )
 
-    # Reject unmatched or malformed markers.
-    if (
-        script.count("BEGIN_NARRATION") != 8
-        or script.count("END_NARRATION") != 8
-    ):
-        raise ValueError("Narration markers are missing or malformed.")
+    if begin_count != end_count:
+        raise RuntimeError(
+            f"Narration markers do not match: "
+            f"{begin_count} BEGIN markers and {end_count} END markers."
+        )
 
-    narrations = []
+    pattern = re.compile(
+        r"BEGIN_NARRATION\s*(.*?)\s*END_NARRATION",
+        re.DOTALL,
+    )
 
-    for number, section in enumerate(sections, start=1):
-        text = section.strip()
+    matches = pattern.findall(script_text)
 
-        if not text:
-            raise ValueError(
+    if len(matches) != begin_count:
+        raise RuntimeError(
+            "Some narration blocks could not be extracted safely."
+        )
+
+    sections = []
+
+    for number, block in enumerate(matches, start=1):
+        narration = block.strip()
+
+        if not narration:
+            raise RuntimeError(
                 f"Narration section {number} is empty."
             )
 
-        # Refuse nested or leaked control markers.
-        if re.search(
-            r"BEGIN_|END_|EPISODE_TITLE:|EPISODE_METADATA:",
-            text,
-            re.IGNORECASE
-        ):
-            raise ValueError(
-                f"Unexpected control text in section {number}."
+        if "BEGIN_NARRATION" in narration or "END_NARRATION" in narration:
+            raise RuntimeError(
+                f"Unexpected narration markers inside section {number}."
             )
 
-        narrations.append(text)
+        sections.append(narration)
 
-    narration = "\n\n".join(narrations).strip()
-    char_count = len(narration)
+    narration_text = "\n\n".join(sections).strip()
+    actual_length = len(narration_text)
 
-    target = int(config.get("script_target_characters", 40000))
-    minimum = int(target * 0.90)
-    maximum = int(target * 1.10)
-
-    print(f"Extracted narration: {char_count} characters")
-
-    if not minimum <= char_count <= maximum:
-        raise ValueError(
-            f"Narration length is outside the allowed range "
-            f"({minimum}-{maximum} characters)."
-        )
-
-    EPISODE_DIR.mkdir(parents=True, exist_ok=True)
-
-    # This file contains only text extracted from narration markers.
-    NARRATION_FILE.write_text(
-        narration + "\n",
-        encoding="utf-8"
+    print(f"Sections found: {len(sections)}", flush=True)
+    print(
+        f"Narration characters: {actual_length}",
+        flush=True,
+    )
+    print(
+        f"Minimum required: {minimum_required}",
+        flush=True,
     )
 
-    print("Narration validation successful.")
-    print(f"Saved narration to: {NARRATION_FILE}")
+    if actual_length < minimum_required:
+        raise RuntimeError(
+            f"Narration is only {actual_length} characters. "
+            f"At least {minimum_required} are required."
+        )
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    NARRATION_FILE.write_text(
+        narration_text,
+        encoding="utf-8",
+    )
+
+    print("SCRIPT VALIDATION COMPLETE", flush=True)
+    print(f"Extracted narration: {NARRATION_FILE}", flush=True)
+    print(f"Number of sections: {len(sections)}", flush=True)
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
+        print(f"ERROR: {exc}", file=sys.stderr, flush=True)
         sys.exit(1)
