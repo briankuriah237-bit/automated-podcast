@@ -106,13 +106,7 @@ def generate_section(client, story, section_number, previous_summary,
         )
 
         response = generate_content_with_retry(prompt)
-            model=MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.7,
-                max_output_tokens=3500
-            )
-        )
+
 
         if not response.text:
             print("The model returned no text.")
