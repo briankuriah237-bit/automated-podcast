@@ -4,11 +4,11 @@ name: Automated Podcast
 on:
   workflow_dispatch:
 
-  # Every two hours: 12 scheduled runs per day.
-  # All times below are UTC; the local Kenya schedule is
-  # 01:00, 03:00, 05:00, ... 23:00.
+  # Six scheduled runs per day in Kenya time:
+  # 01:00, 05:00, 09:00, 13:00, 17:00, 21:00
   schedule:
-    - cron: "0 0,2,4,6,8,10,12,14,16,18,20,22 * * *"
+    - cron: "0 1,5,9,13,17,21 * * *"
+      timezone: "Africa/Nairobi"
 
 permissions:
   contents: write
@@ -56,10 +56,10 @@ jobs:
         run: |
           python -c "import os; assert os.getenv('SPREAKER_ACCESS_TOKEN'), 'Missing SPREAKER_ACCESS_TOKEN'; assert os.getenv('SPREAKER_SHOW_ID'), 'Missing SPREAKER_SHOW_ID'"
 
-      - name: Fetch a new news story
+      - name: Fetch a new U.S. news story
         run: python fetch_news.py
 
-      - name: Generate the podcast script
+      - name: Generate podcast script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TEXT_MODEL: gemini-3.5-flash-lite
@@ -68,18 +68,18 @@ jobs:
       - name: Validate and extract narration
         run: python clean_script.py
 
-      - name: Generate YouTube title, description, and tags
+      - name: Generate episode title, description, and tags
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TEXT_MODEL: gemini-3.5-flash-lite
         run: python generate_metadata.py
 
-      - name: Generate complete podcast audio locally with Kokoro
+      - name: Generate podcast audio locally with Kokoro
         env:
           KOKORO_VOICE: am_michael
         run: python generate_audio.py
 
-      - name: Upload episode to Spreaker as a draft
+      - name: Upload episode to Spreaker as an unpublished draft
         env:
           SPREAKER_ACCESS_TOKEN: ${{ secrets.SPREAKER_ACCESS_TOKEN }}
           SPREAKER_SHOW_ID: ${{ secrets.SPREAKER_SHOW_ID }}
@@ -88,7 +88,7 @@ jobs:
       - name: Record successfully uploaded story
         run: python record_covered_story.py
 
-      - name: Save story history permanently to GitHub
+      - name: Save story history to GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
