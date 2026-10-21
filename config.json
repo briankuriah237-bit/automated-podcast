@@ -2,8 +2,52 @@
 {
   "rss_feeds": [
     {
-      "name": "BBC News",
-      "url": "https://feeds.bbci.co.uk/news/rss.xml"
+      "name": "NPR News",
+      "url": "https://feeds.npr.org/1001/rss.xml"
+    },
+    {
+      "name": "PBS NewsHour",
+      "url": "https://www.pbs.org/newshour/feeds/rss/headlines"
+    },
+    {
+      "name": "ABC News",
+      "url": "https://feeds.abcnews.com/abcnews/topstories"
+    },
+    {
+      "name": "Fox News",
+      "url": "https://moxie.foxnews.com/google-publisher/latest.xml"
+    },
+    {
+      "name": "New York Times",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"
+    },
+    {
+      "name": "CBS News via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Acbsnews.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "NBC News via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Anbcnews.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "Associated Press via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Aapnews.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "CNN via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Acnn.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "Politico via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Apolitico.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "The Hill via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Athehill.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "USA Today via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Ausatoday.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
     }
   ],
   "max_story_age_hours": 24,
