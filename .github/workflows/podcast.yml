@@ -53,7 +53,7 @@ jobs:
       - name: Generate podcast audio
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_TTS_MODEL: gemini-3.8-flash-lite-tts
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
         run: python generate_audio.py
 
       - name: Save generated files
