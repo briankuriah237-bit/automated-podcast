@@ -105,7 +105,7 @@ def generate_section(client, story, section_number, previous_summary,
             f"(attempt {attempt}/3)..."
         )
 
-        response = client.models.generate_content(
+        response = generate_content_with_retry(prompt)
             model=MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -189,6 +189,44 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+def generate_content_with_retry(prompt, max_retries=6):
+    """Retry temporary Gemini API failures with increasing delays."""
+    for attempt in range(max_retries):
+        try:
+            return client.models.generate_content(
+                model=MODEL,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.7,
+                    max_output_tokens=3500,
+                ),
+            )
+        except Exception as exc:
+            error_text = str(exc)
+            retryable = any(
+                code in error_text
+                for code in [
+                    "503",
+                    "UNAVAILABLE",
+                    "429",
+                    "RESOURCE_EXHAUSTED",
+                    "500",
+                    "INTERNAL",
+                    "408",
+                    "DEADLINE_EXCEEDED",
+                ]
+            )
+
+            if not retryable or attempt == max_retries - 1:
+                raise
+
+            delay = min(60, 5 * (2 ** attempt))
+            print(
+                f"Temporary Gemini error. Retrying in {delay} "
+                f"seconds (retry {attempt + 1}/{max_retries})..."
+            )
+            time.sleep(delay)
 
     completed = []
     previous_summary = ""
