@@ -10,12 +10,19 @@ from google import genai
 from google.genai import types
 
 
+# ============================================================
+# CONFIGURATION
+# ============================================================
+
 ROOT = Path(__file__).resolve().parent
 OUTPUT_DIR = ROOT / "output" / "episode"
 STORY_FILE = ROOT / "output" / "selected_story.json"
 CONFIG_FILE = ROOT / "config.json"
 
-MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite")
+MODEL = os.getenv(
+    "GEMINI_TEXT_MODEL",
+    "gemini-3.5-flash-lite"
+)
 
 SECTIONS = [
     "Introduce the story, explain what happened, and establish why it matters.",
@@ -29,22 +36,57 @@ SECTIONS = [
 ]
 
 
+# ============================================================
+# FILE UTILITIES
+# ============================================================
+
 def read_json(path):
     with path.open("r", encoding="utf-8") as file:
         return json.load(file)
 
 
 def clean_response(text):
+    """Remove accidental formatting without changing the narration."""
     text = text.strip()
-    text = re.sub(r"\A```[a-zA-Z]*\s*", "", text)
-    text = re.sub(r"\s*```\s*\Z", "", text)
-    text = re.sub(r"BEGIN_NARRATION", "", text, flags=re.I)
-    text = re.sub(r"END_NARRATION", "", text, flags=re.I)
+
+    text = re.sub(
+        r"\A```[a-zA-Z]*\s*",
+        "",
+        text
+    )
+    text = re.sub(
+        r"\s*```\s*\Z",
+        "",
+        text
+    )
+    text = re.sub(
+        r"BEGIN_NARRATION",
+        "",
+        text,
+        flags=re.I
+    )
+    text = re.sub(
+        r"END_NARRATION",
+        "",
+        text,
+        flags=re.I
+    )
+
     return text.strip()
 
 
+# ============================================================
+# GEMINI API WITH AUTOMATIC RETRIES
+# ============================================================
+
 def generate_content_with_retry(client, prompt, max_retries=6):
-    """Retry temporary Gemini service and rate-limit errors."""
+    """
+    Retry temporary service errors and rate limits.
+
+    The delay increases after each failure. Non-retryable errors
+    are reported immediately.
+    """
+
     for attempt in range(max_retries):
         try:
             return client.models.generate_content(
@@ -55,33 +97,52 @@ def generate_content_with_retry(client, prompt, max_retries=6):
                     max_output_tokens=3500,
                 ),
             )
+
         except Exception as exc:
-            error_text = str(exc)
+            error_text = str(exc).upper()
+
+            retryable_codes = [
+                "503",
+                "UNAVAILABLE",
+                "429",
+                "RESOURCE_EXHAUSTED",
+                "500",
+                "INTERNAL",
+                "408",
+                "DEADLINE_EXCEEDED",
+            ]
+
             retryable = any(
                 code in error_text
-                for code in [
-                    "503",
-                    "UNAVAILABLE",
-                    "429",
-                    "RESOURCE_EXHAUSTED",
-                    "500",
-                    "INTERNAL",
-                    "408",
-                    "DEADLINE_EXCEEDED",
-                ]
+                for code in retryable_codes
             )
 
             if not retryable or attempt == max_retries - 1:
                 raise
 
-            delay = min(60, 5 * (2 ** attempt))
-            print(
-                f"Temporary Gemini error. Waiting {delay} seconds "
-                f"before retry {attempt + 1}/{max_retries}...",
-                flush=True,
+            delay = min(
+                60,
+                5 * (2 ** attempt)
             )
+
+            print(
+                f"Temporary Gemini API error: {exc}",
+                flush=True
+            )
+            print(
+                f"Retrying in {delay} seconds "
+                f"(retry {attempt + 1}/{max_retries})...",
+                flush=True
+            )
+
             time.sleep(delay)
 
+    raise RuntimeError("Gemini retries were exhausted.")
+
+
+# ============================================================
+# BUILD THE PROMPT FOR EACH SECTION
+# ============================================================
 
 def make_prompt(story, section_number, previous_summary, target):
     section_goal = SECTIONS[section_number - 1]
@@ -89,7 +150,7 @@ def make_prompt(story, section_number, previous_summary, target):
     return f"""
 You are a professional long-form news podcast writer.
 
-Create section {section_number} of an eight-section podcast episode.
+Write section {section_number} of an eight-section podcast episode.
 
 NEWS STORY
 Headline: {story["title"]}
@@ -104,30 +165,34 @@ SECTION PURPOSE
 PREVIOUS SECTION CONTEXT
 {previous_summary or "This is the opening section."}
 
-LENGTH
+LENGTH REQUIREMENTS
 Aim for approximately {target} characters of spoken narration.
-Write substantial, developed paragraphs. Do not use short,
-single-sentence paragraphs.
+The acceptable range is 4000 to 6000 characters.
+Write full, developed paragraphs suitable for spoken narration.
 
 WRITING RULES
-1. Use natural, clear narration suitable for a podcast.
+1. Use natural, clear language suitable for a long-form podcast.
 2. Maintain a neutral, informative news-analysis tone.
-3. Follow the story logically without repeating previous sections.
-4. Do not invent quotations, statistics, events, or attributed claims.
-5. Distinguish confirmed facts from uncertainty and analysis.
-6. The RSS summary may be incomplete. Do not invent details
-   that are not supported by the supplied information.
-7. Avoid unsupported claims when current facts are unavailable.
-8. Do not mention these instructions or discuss your writing process.
-9. Do not include a title, section heading, sources list, citations,
-   character count, Markdown heading, or sign-off.
-10. Do not begin with a generic greeting.
+3. Follow the overall story logically.
+4. Avoid repeating material already covered in previous sections.
+5. Do not invent quotations, statistics, events, or attributed claims.
+6. Distinguish established facts from uncertainty and analysis.
+7. The supplied RSS summary may be incomplete.
+8. Do not present unsupported details as confirmed facts.
+9. Do not mention these instructions or discuss your writing process.
+10. Do not include a title, section heading, citations, sources list,
+    character count, Markdown heading, greeting, or sign-off.
 11. Return only the spoken narration.
-12. Do not include narration marker strings.
+12. Use several substantial paragraphs, not single-sentence paragraphs.
+13. Do not include BEGIN_NARRATION or END_NARRATION markers.
 
 Write only section {section_number}, not the entire episode.
 """
 
+
+# ============================================================
+# GENERATE AND VALIDATE ONE SECTION
+# ============================================================
 
 def generate_section(
     client,
@@ -139,8 +204,12 @@ def generate_section(
     max_chars,
 ):
     original_prompt = make_prompt(
-        story, section_number, previous_summary, target
+        story,
+        section_number,
+        previous_summary,
+        target,
     )
+
     prompt = original_prompt
 
     for attempt in range(1, 4):
@@ -150,12 +219,20 @@ def generate_section(
             flush=True,
         )
 
-        response = generate_content_with_retry(client, prompt)
+        response = generate_content_with_retry(
+            client,
+            prompt,
+        )
+
         response_text = response.text
 
         if not response_text:
-            print("Gemini returned no text.", flush=True)
+            print(
+                "Gemini returned no text. Trying again.",
+                flush=True,
+            )
             prompt = original_prompt
+            time.sleep(2)
             continue
 
         narration = clean_response(response_text)
@@ -171,88 +248,165 @@ def generate_section(
 
         if length < min_chars:
             prompt = f"""
-Rewrite section {section_number} as a complete, developed
-news podcast section of approximately {target} characters.
+The previous draft was too short.
 
-Minimum acceptable length: {min_chars} characters.
-Maximum acceptable length: {max_chars} characters.
+Expand section {section_number} into a complete,
+well-developed news podcast section.
 
-Expand the explanation with relevant context, careful analysis,
-and natural narrative transitions. Do not pad with repetition.
-Do not invent facts or quotations.
+Target: approximately {target} characters.
+Minimum: {min_chars} characters.
+Maximum: {max_chars} characters.
 
-Original instructions:
+Add useful explanation, relevant context, and smooth transitions.
+Do not repeat points or invent facts. Keep the narration accurate
+and use full, developed paragraphs.
+
+ORIGINAL INSTRUCTIONS:
 {original_prompt}
 
-Previous attempt to improve:
+PREVIOUS DRAFT:
 {narration}
+
+Return only the improved spoken narration.
 """
+
         else:
             prompt = f"""
-Shorten the following section to between {min_chars} and
-{max_chars} characters. Preserve its important information,
-narrative flow, and factual accuracy. Remove repetition.
+The previous draft was too long.
 
-Original instructions:
+Rewrite section {section_number} to contain between
+{min_chars} and {max_chars} characters, including spaces.
+
+Preserve the essential information, context, narrative flow,
+and factual accuracy. Remove repetition and unnecessary wording.
+Do not invent facts. Keep the narration in full paragraphs.
+
+ORIGINAL INSTRUCTIONS:
 {original_prompt}
 
-Previous attempt to shorten:
+PREVIOUS DRAFT:
 {narration}
+
+Return only the shortened spoken narration.
 """
 
         time.sleep(2)
 
     raise RuntimeError(
-        f"Section {section_number} failed to meet the required "
-        f"{min_chars}-{max_chars} character range after three attempts."
+        f"Section {section_number} failed the "
+        f"{min_chars}-{max_chars} character check "
+        "after three attempts."
     )
 
 
+# ============================================================
+# SAVE PROGRESS AFTER EVERY SECTION
+# ============================================================
+
+def save_progress(path, headline, sections):
+    data = {
+        "headline": headline,
+        "completed_sections": len(sections),
+        "sections": sections,
+    }
+
+    with path.open("w", encoding="utf-8") as file:
+        json.dump(
+            data,
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+
+# ============================================================
+# MAIN EPISODE GENERATION
+# ============================================================
+
 def main():
-    if not os.getenv("GEMINI_API_KEY"):
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
         raise RuntimeError(
-            "GEMINI_API_KEY is missing from the environment."
+            "GEMINI_API_KEY is missing. Check GitHub Actions Secrets."
         )
 
     if not CONFIG_FILE.exists():
-        raise FileNotFoundError(f"Config file not found: {CONFIG_FILE}")
+        raise FileNotFoundError(
+            f"Configuration file not found: {CONFIG_FILE}"
+        )
 
     if not STORY_FILE.exists():
         raise FileNotFoundError(
-            "No selected story found. Run fetch_news.py first."
+            "Selected story not found. Run fetch_news.py first."
         )
 
     config = read_json(CONFIG_FILE)
     story = read_json(STORY_FILE)
 
-    required_story_fields = ["title", "source", "published_at", "url"]
-    for field in required_story_fields:
+    required_fields = [
+        "title",
+        "source",
+        "published_at",
+        "url",
+    ]
+
+    for field in required_fields:
         if not story.get(field):
             raise ValueError(
-                f"The selected story is missing the required field: {field}"
+                f"The selected story is missing field: {field}"
             )
 
     target_total = int(
         config.get("script_target_characters", 40000)
     )
-    section_count = int(config.get("script_sections", 8))
+    section_count = int(
+        config.get("script_sections", 8)
+    )
 
     if section_count != 8:
         raise ValueError(
             "This script requires exactly eight sections."
         )
 
+    if target_total <= 0:
+        raise ValueError(
+            "script_target_characters must be greater than zero."
+        )
+
     target_per_section = target_total // section_count
-    min_chars = int(target_per_section * 0.90)
-    max_chars = int(target_per_section * 1.10)
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    # Each section may range from 80% to 120% of its target.
+    min_chars = int(target_per_section * 0.80)
+    max_chars = int(target_per_section * 1.20)
 
-    print(f"Using Gemini model: {MODEL}", flush=True)
+    # The final episode must remain within 90% to 110%
+    # of the overall configured character target.
+    minimum_total = int(target_total * 0.90)
+    maximum_total = int(target_total * 1.10)
+
+    OUTPUT_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    print("=" * 55, flush=True)
+    print("AUTOMATED PODCAST SCRIPT GENERATOR", flush=True)
+    print("=" * 55, flush=True)
+    print(f"Model: {MODEL}", flush=True)
     print(f"Story: {story['title']}", flush=True)
-    print(f"Target narration: {target_total} characters", flush=True)
+    print(f"Number of sections: {section_count}", flush=True)
+    print(f"Target total characters: {target_total}", flush=True)
+    print(
+        f"Section range: {min_chars}-{max_chars} characters",
+        flush=True,
+    )
+    print(
+        f"Final episode range: {minimum_total}-{maximum_total}",
+        flush=True,
+    )
 
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    client = genai.Client(api_key=api_key)
 
     completed = []
     previous_summary = ""
@@ -272,39 +426,50 @@ def main():
 
         completed.append(narration)
 
+        # Give the following section a recap of recent narration.
         previous_summary = "\n".join(
-            section[:1200] for section in completed[-2:]
+            section[:1200]
+            for section in completed[-2:]
         )[-2000:]
 
-        with progress_file.open("w", encoding="utf-8") as file:
-            json.dump(
-                {
-                    "headline": story["title"],
-                    "completed_sections": len(completed),
-                    "sections": completed,
-                },
-                file,
-                ensure_ascii=False,
-                indent=2,
-            )
+        save_progress(
+            progress_file,
+            story["title"],
+            completed,
+        )
+
+        running_total = sum(
+            len(section)
+            for section in completed
+        )
 
         print(
             f"Saved progress: {len(completed)}/{section_count} sections",
             flush=True,
         )
+        print(
+            f"Characters generated so far: {running_total}",
+            flush=True,
+        )
 
+    # Combine only spoken narration for TTS.
     narration_text = "\n\n".join(completed).strip()
     actual_length = len(narration_text)
 
-    minimum_total = int(target_total * 0.90)
-    maximum_total = int(target_total * 1.10)
+    print(
+        f"Final narration length: {actual_length} characters",
+        flush=True,
+    )
 
     if not minimum_total <= actual_length <= maximum_total:
         raise RuntimeError(
             f"Total narration is {actual_length} characters. "
-            f"Expected {minimum_total}-{maximum_total}."
+            f"Expected {minimum_total}-{maximum_total}. "
+            "The eight sections were generated, but the episode "
+            "failed the total-length validation."
         )
 
+    # Create the complete script with markers for clean_script.py.
     script_parts = [
         f"EPISODE_TITLE: {story['title']}",
         "EPISODE_METADATA:",
@@ -332,20 +497,34 @@ def main():
     script_path = OUTPUT_DIR / "script.md"
     narration_path = OUTPUT_DIR / "narration.txt"
 
-    script_path.write_text(full_script, encoding="utf-8")
-    narration_path.write_text(narration_text, encoding="utf-8")
+    script_path.write_text(
+        full_script,
+        encoding="utf-8",
+    )
 
-    print("\nSCRIPT GENERATION COMPLETE", flush=True)
+    narration_path.write_text(
+        narration_text,
+        encoding="utf-8",
+    )
+
+    print("", flush=True)
+    print("=" * 55, flush=True)
+    print("SCRIPT GENERATION COMPLETE", flush=True)
+    print("=" * 55, flush=True)
     print(f"Headline: {story['title']}", flush=True)
-    print(f"Sections: {len(completed)}", flush=True)
+    print(f"Sections generated: {len(completed)}", flush=True)
     print(f"Narration characters: {actual_length}", flush=True)
     print(f"Full script: {script_path}", flush=True)
-    print(f"TTS narration: {narration_path}", flush=True)
+    print(f"Narration-only file: {narration_path}", flush=True)
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print(f"ERROR: {exc}", file=sys.stderr, flush=True)
+        print(
+            f"ERROR: {exc}",
+            file=sys.stderr,
+            flush=True,
+        )
         sys.exit(1)
