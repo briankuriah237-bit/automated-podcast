@@ -20,7 +20,7 @@ MODEL = os.getenv(
     "gemini-3.5-flash-lite",
 )
 
-MINIMUM_TOTAL_CHARACTERS = 50000
+MINIMUM_TOTAL_CHARACTERS = 42000
 
 SECTION_GOALS = [
     "Introduce the story, explain what happened, and establish why it matters.",
