@@ -15,7 +15,7 @@ OUTPUT_DIR = ROOT / "output" / "episode"
 STORY_FILE = ROOT / "output" / "selected_story.json"
 CONFIG_FILE = ROOT / "config.json"
 
-MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash")
+MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite")
 
 SECTIONS = [
     "Introduce the story, explain what happened, and establish why it matters.",
