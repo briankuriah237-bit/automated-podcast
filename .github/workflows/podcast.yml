@@ -3,9 +3,6 @@ name: Automated Podcast
 
 on:
   workflow_dispatch:
-
-  # Six scheduled runs per day in Kenya time:
-  # 01:00, 05:00, 09:00, 13:00, 17:00, 21:00
   schedule:
     - cron: "0 1,5,9,13,17,21 * * *"
       timezone: "Africa/Nairobi"
@@ -74,6 +71,9 @@ jobs:
           GEMINI_TEXT_MODEL: gemini-3.5-flash-lite
         run: python generate_metadata.py
 
+      - name: Generate episode thumbnail
+        run: python generate_thumbnail.py
+
       - name: Generate podcast audio locally with Kokoro
         env:
           KOKORO_VOICE: am_michael
@@ -85,6 +85,11 @@ jobs:
           SPREAKER_SHOW_ID: ${{ secrets.SPREAKER_SHOW_ID }}
         run: python upload_spreaker.py
 
+      - name: Upload thumbnail to Spreaker draft
+        env:
+          SPREAKER_ACCESS_TOKEN: ${{ secrets.SPREAKER_ACCESS_TOKEN }}
+        run: python upload_thumbnail.py
+
       - name: Record successfully uploaded story
         run: python record_covered_story.py
 
@@ -92,9 +97,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           git add covered_stories.json
-
           if git diff --cached --quiet; then
             echo "No history changes to commit."
           else
