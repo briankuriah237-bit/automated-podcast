@@ -26,22 +26,13 @@ MODEL = os.getenv(
 )
 
 VOICE = "Kore"
-
-# Smaller chunks make individual requests more manageable.
-MAX_CHARS_PER_CHUNK = 1200
-
-REQUEST_TIMEOUT_MS = 120000
+MAX_CHARS_PER_CHUNK = 1000
+REQUEST_TIMEOUT_SECONDS = 90
 MAX_ATTEMPTS = 4
-
-SPEAKING_STYLE = (
-    "Professional news podcast narration. "
-    "Neutral, clear, confident delivery with natural pacing "
-    "and pronunciation. Read the supplied text faithfully."
-)
 
 
 def split_text(text):
-    """Split narration at word boundaries."""
+    """Split narration into manageable chunks at word boundaries."""
     text = " ".join(text.split())
 
     if not text:
@@ -70,7 +61,6 @@ def split_text(text):
 
 
 def is_valid_wav(path):
-    """Check whether an existing chunk is a readable WAV file."""
     if not path.exists() or path.stat().st_size == 0:
         return False
 
@@ -82,16 +72,16 @@ def is_valid_wav(path):
 
 
 def request_audio(client, text, number, total):
-    """Generate one audio chunk with a request timeout and retries."""
+    """Generate one audio chunk with a bounded timeout."""
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
+        started = time.monotonic()
+
         print(
             f"Generating audio chunk {number}/{total} "
             f"(attempt {attempt}/{MAX_ATTEMPTS})...",
             flush=True,
         )
-
-        started = time.monotonic()
 
         try:
             interaction = client.interactions.create(
@@ -106,7 +96,13 @@ def request_audio(client, text, number, total):
                                 "annotations": [
                                     {
                                         "type": "speech_metadata",
-                                        "style": SPEAKING_STYLE,
+                                        "style": (
+                                            "Professional news podcast "
+                                            "narration. Clear, neutral, "
+                                            "confident delivery with "
+                                            "natural pacing. Read the "
+                                            "supplied narration faithfully."
+                                        ),
                                     }
                                 ],
                             }
@@ -119,6 +115,8 @@ def request_audio(client, text, number, total):
                         {"voice": VOICE}
                     ]
                 },
+                # The Interactions API takes this timeout in seconds.
+                timeout=REQUEST_TIMEOUT_SECONDS,
             )
 
             audio_output = interaction.output_audio
@@ -135,14 +133,14 @@ def request_audio(client, text, number, total):
             with wave.open(BytesIO(audio_bytes), "rb") as check:
                 if check.getnframes() <= 0:
                     raise RuntimeError(
-                        "Gemini returned an empty audio file."
+                        "Gemini returned an empty WAV file."
                     )
 
             elapsed = time.monotonic() - started
 
             print(
                 f"Chunk {number}/{total} completed "
-                f"in {elapsed / 60:.1f} minutes.",
+                f"in {elapsed:.1f} seconds.",
                 flush=True,
             )
 
@@ -150,34 +148,47 @@ def request_audio(client, text, number, total):
 
         except Exception as exc:
             message = str(exc).upper()
+            exception_name = type(exc).__name__.upper()
 
             retryable_codes = [
-                "503",
-                "UNAVAILABLE",
-                "429",
-                "RESOURCE_EXHAUSTED",
-                "500",
-                "INTERNAL",
                 "408",
+                "429",
+                "500",
+                "502",
+                "503",
                 "504",
+                "UNAVAILABLE",
+                "RESOURCE_EXHAUSTED",
+                "INTERNAL",
                 "DEADLINE_EXCEEDED",
                 "TIMEOUT",
                 "TIMED OUT",
                 "CONNECTION RESET",
             ]
 
-            retryable = any(
-                code in message
-                for code in retryable_codes
+            retryable = (
+                any(code in message for code in retryable_codes)
+                or any(
+                    word in exception_name
+                    for word in [
+                        "TIMEOUT",
+                        "CONNECTERROR",
+                        "NETWORKERROR",
+                        "REMOTEPROTOCOLERROR",
+                    ]
+                )
             )
 
             if not retryable or attempt == MAX_ATTEMPTS:
                 raise
 
-            delay = min(30, 5 * (2 ** (attempt - 1)))
+            delay = min(
+                30,
+                5 * (2 ** (attempt - 1)),
+            )
 
             print(
-                f"Audio request failed: {exc}",
+                f"Temporary audio error: {type(exc).__name__}: {exc}",
                 flush=True,
             )
             print(
@@ -188,32 +199,33 @@ def request_audio(client, text, number, total):
             time.sleep(delay)
 
     raise RuntimeError(
-        f"Audio chunk {number} failed after all attempts."
+        f"Chunk {number} failed after {MAX_ATTEMPTS} attempts."
     )
 
 
-def save_manifest(narration_hash, chunks):
-    """Record which narration and chunks belong to this episode."""
-    data = {
-        "narration_sha256": narration_hash,
-        "total_chunks": len(chunks),
-        "completed_chunks": sum(
-            1
-            for index in range(1, len(chunks) + 1)
-            if is_valid_wav(
-                AUDIO_DIR / f"chunk_{index:03d}.wav"
-            )
-        ),
-    }
+def save_manifest(narration_hash, total_chunks):
+    completed = sum(
+        1
+        for index in range(1, total_chunks + 1)
+        if is_valid_wav(
+            AUDIO_DIR / f"chunk_{index:03d}.wav"
+        )
+    )
 
     MANIFEST_FILE.write_text(
-        json.dumps(data, indent=2),
+        json.dumps(
+            {
+                "narration_sha256": narration_hash,
+                "total_chunks": total_chunks,
+                "completed_chunks": completed,
+            },
+            indent=2,
+        ),
         encoding="utf-8",
     )
 
 
 def prepare_chunk_folder(narration_hash):
-    """Discard chunks from a different narration."""
     AUDIO_DIR.mkdir(
         parents=True,
         exist_ok=True,
@@ -223,16 +235,16 @@ def prepare_chunk_folder(narration_hash):
 
     if MANIFEST_FILE.exists():
         try:
-            old_data = json.loads(
+            data = json.loads(
                 MANIFEST_FILE.read_text(encoding="utf-8")
             )
-            old_hash = old_data.get("narration_sha256")
+            old_hash = data.get("narration_sha256")
         except (OSError, json.JSONDecodeError):
             old_hash = None
 
     if old_hash != narration_hash:
         print(
-            "Narration changed. Clearing old audio chunks.",
+            "Narration changed. Removing old audio chunks.",
             flush=True,
         )
 
@@ -243,17 +255,16 @@ def prepare_chunk_folder(narration_hash):
 
 
 def combine_wav_files(chunk_paths, destination):
-    """Join WAV chunks with matching audio formats."""
     if not chunk_paths:
         raise ValueError("No audio chunks are available.")
 
     reference = None
 
     with wave.open(str(destination), "wb") as output:
-        for index, path in enumerate(chunk_paths, start=1):
+        for number, path in enumerate(chunk_paths, start=1):
             if not is_valid_wav(path):
                 raise ValueError(
-                    f"Audio chunk {index} is missing or invalid."
+                    f"Audio chunk {number} is missing or invalid."
                 )
 
             with wave.open(str(path), "rb") as source:
@@ -276,7 +287,6 @@ def combine_wav_files(chunk_paths, destination):
                         reference.framerate,
                         reference.comptype,
                     )
-
                     actual = (
                         params.nchannels,
                         params.sampwidth,
@@ -286,7 +296,7 @@ def combine_wav_files(chunk_paths, destination):
 
                     if actual != expected:
                         raise ValueError(
-                            f"Chunk {index} has incompatible "
+                            f"Audio chunk {number} has incompatible "
                             "WAV settings."
                         )
 
@@ -321,6 +331,7 @@ def main():
     ).strip()
 
     chunks = split_text(narration)
+
     narration_hash = hashlib.sha256(
         narration.encode("utf-8")
     ).hexdigest()
@@ -332,11 +343,15 @@ def main():
 
     prepare_chunk_folder(narration_hash)
 
-    # Explicit per-request timeout: 120,000 milliseconds.
+    # Timeout is specified in milliseconds in HttpOptions.
+    # Disable SDK retries: request_audio manages retries itself.
     client = genai.Client(
         api_key=api_key,
         http_options=types.HttpOptions(
-            timeout=REQUEST_TIMEOUT_MS
+            timeout=REQUEST_TIMEOUT_SECONDS * 1000,
+            retry_options=types.HttpRetryOptions(
+                attempts=1
+            ),
         ),
     )
 
@@ -345,8 +360,11 @@ def main():
     print(f"Model: {MODEL}", flush=True)
     print(f"Voice: {VOICE}", flush=True)
     print(f"Narration characters: {len(narration)}", flush=True)
-    print(f"Audio chunks needed: {len(chunks)}", flush=True)
-    print("Per-request timeout: 120 seconds", flush=True)
+    print(f"Chunks required: {len(chunks)}", flush=True)
+    print(
+        f"Per-request timeout: {REQUEST_TIMEOUT_SECONDS} seconds",
+        flush=True,
+    )
     print("=" * 50, flush=True)
 
     chunk_paths = []
@@ -357,11 +375,9 @@ def main():
         )
         chunk_paths.append(chunk_path)
 
-        # Reuse a valid chunk if this exact narration was already
-        # processed in the same workspace.
         if is_valid_wav(chunk_path):
             print(
-                f"Reusing saved chunk {number}/{len(chunks)}.",
+                f"Reusing chunk {number}/{len(chunks)}.",
                 flush=True,
             )
             continue
@@ -373,32 +389,38 @@ def main():
             len(chunks),
         )
 
-        # Save every completed chunk immediately.
+        # Save each completed chunk immediately.
         chunk_path.write_bytes(audio_bytes)
 
-        save_manifest(narration_hash, chunks)
+        save_manifest(
+            narration_hash,
+            len(chunks),
+        )
 
         print(
             f"Saved chunk {number}/{len(chunks)}.",
             flush=True,
         )
 
-    # Combine only after every chunk has been generated or recovered.
     combine_wav_files(
         chunk_paths,
         AUDIO_FILE,
     )
 
-    if not AUDIO_FILE.exists() or AUDIO_FILE.stat().st_size == 0:
+    if (
+        not AUDIO_FILE.exists()
+        or AUDIO_FILE.stat().st_size == 0
+    ):
         raise RuntimeError(
             "The final podcast WAV file is missing or empty."
         )
 
     print("", flush=True)
     print("PODCAST AUDIO GENERATION COMPLETE", flush=True)
-    print(f"Final audio: {AUDIO_FILE}", flush=True)
+    print(f"Audio saved to: {AUDIO_FILE}", flush=True)
     print(
-        f"File size: {AUDIO_FILE.stat().st_size / (1024 * 1024):.2f} MB",
+        f"File size: "
+        f"{AUDIO_FILE.stat().st_size / (1024 * 1024):.2f} MB",
         flush=True,
     )
 
@@ -408,7 +430,7 @@ if __name__ == "__main__":
         main()
     except Exception as exc:
         print(
-            f"ERROR: {exc}",
+            f"ERROR: {type(exc).__name__}: {exc}",
             file=sys.stderr,
             flush=True,
         )
