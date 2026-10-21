@@ -50,11 +50,17 @@ jobs:
       - name: Validate and extract narration
         run: python clean_script.py
 
+      - name: Generate podcast audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-lite-tts
+        run: python generate_audio.py
+
       - name: Save generated files
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: podcast-script-${{ github.run_number }}
+          name: podcast-${{ github.run_number }}
           path: output/
           if-no-files-found: warn
           retention-days: 14
