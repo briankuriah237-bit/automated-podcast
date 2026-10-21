@@ -9,17 +9,30 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75899337",
       "covered_at": "2026-10-21T13:18:07.725354+00:00"
+    },
+    {
+      "story_id": "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
+      "title": "Another woman alleges sexual assault at fraternity near University of Chicago - CNN",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
+      "source": "CNN via Google News",
+      "published_at": "2026-10-21T13:38:58+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "75899921",
+      "covered_at": "2026-10-21T13:52:04.383478+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-21T13:18:07.725372+00:00",
+  "updated_at": "2026-10-21T13:52:04.383490+00:00",
   "story_ids": [
-    "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e"
+    "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
+    "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9"
   ],
   "urls": [
+    "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss"
   ],
   "titles": [
+    "another woman alleges sexual assault at fraternity near university of chicago - cnn",
     "kildunne drops to bench as england ring changes"
   ]
 }
