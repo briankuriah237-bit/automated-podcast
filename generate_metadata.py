@@ -1,0 +1,280 @@
+
+import json
+import os
+import re
+import sys
+import time
+from pathlib import Path
+
+from google import genai
+from google.genai import types
+
+
+ROOT = Path(__file__).resolve().parent
+OUTPUT_DIR = ROOT / "output" / "episode"
+STORY_FILE = ROOT / "output" / "selected_story.json"
+NARRATION_FILE = OUTPUT_DIR / "narration.txt"
+
+MODEL = os.getenv(
+    "GEMINI_TEXT_MODEL",
+    "gemini-3.5-flash-lite",
+)
+
+AI_DISCLOSURE = (
+    "Contains AI-generated narration and synthetic AI voiceover."
+)
+
+
+def generate_metadata(client, prompt):
+    for attempt in range(1, 5):
+        try:
+            response = client.models.generate_content(
+                model=MODEL,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.4,
+                    max_output_tokens=2500,
+                    response_mime_type="application/json",
+                ),
+            )
+
+            if not response.text:
+                raise RuntimeError(
+                    "Gemini returned an empty metadata response."
+                )
+
+            return json.loads(response.text)
+
+        except Exception as exc:
+            message = str(exc).upper()
+
+            retryable_codes = [
+                "503",
+                "UNAVAILABLE",
+                "429",
+                "RESOURCE_EXHAUSTED",
+                "500",
+                "INTERNAL",
+                "408",
+                "504",
+                "DEADLINE_EXCEEDED",
+                "TIMEOUT",
+            ]
+
+            retryable = any(
+                code in message
+                for code in retryable_codes
+            )
+
+            if not retryable or attempt == 4:
+                raise
+
+            delay = min(30, 5 * (2 ** (attempt - 1)))
+
+            print(
+                f"Temporary metadata error: {exc}",
+                flush=True,
+            )
+            print(
+                f"Retrying in {delay} seconds...",
+                flush=True,
+            )
+
+            time.sleep(delay)
+
+    raise RuntimeError("Metadata generation failed.")
+
+
+def main():
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise RuntimeError(
+            "GEMINI_API_KEY is missing from GitHub Secrets."
+        )
+
+    if not STORY_FILE.exists():
+        raise FileNotFoundError(
+            "Selected story not found. Run fetch_news.py first."
+        )
+
+    if not NARRATION_FILE.exists():
+        raise FileNotFoundError(
+            "Narration not found. Generate and validate the script first."
+        )
+
+    with STORY_FILE.open("r", encoding="utf-8") as file:
+        story = json.load(file)
+
+    narration = NARRATION_FILE.read_text(
+        encoding="utf-8"
+    ).strip()
+
+    if not narration:
+        raise ValueError("The narration file is empty.")
+
+    # Use the beginning and ending of a long episode as context.
+    if len(narration) > 18000:
+        episode_context = (
+            narration[:12000]
+            + "\n\n[Middle of episode omitted]\n\n"
+            + narration[-6000:]
+        )
+    else:
+        episode_context = narration
+
+    prompt = f"""
+You create accurate, engaging YouTube metadata for news podcasts.
+
+STORY HEADLINE
+{story.get("title", "News podcast episode")}
+
+NEWS PUBLISHER
+{story.get("source", "Not specified")}
+
+EPISODE NARRATION
+{episode_context}
+
+Create these three items.
+
+TITLE:
+Write one compelling, accurate, search-friendly YouTube title
+under 100 characters. Do not use misleading clickbait.
+
+DESCRIPTION:
+The very first sentence must be exactly:
+"{AI_DISCLOSURE}"
+
+After that sentence, write a useful description of this specific
+episode. Explain the main story, important background, major issues,
+and why the topic matters. Use readable paragraphs and relevant search
+terms naturally. Do not invent facts, quotations, dates, or statistics.
+Do not claim to have checked sources that were not supplied.
+End with two to four relevant hashtags.
+
+TAGS:
+Provide 12 to 20 relevant YouTube tags as separate strings.
+Include the story's subject, relevant names, related topics, and
+news podcast search terms. Avoid unrelated or repetitive tags.
+
+Return valid JSON only in this exact structure:
+{{
+  "title": "Your title",
+  "description": "Your description",
+  "tags": ["tag one", "tag two", "tag three"]
+}}
+"""
+
+    OUTPUT_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    client = genai.Client(api_key=api_key)
+
+    print("Generating YouTube title, description, and tags...", flush=True)
+
+    metadata = generate_metadata(
+        client,
+        prompt,
+    )
+
+    title = str(metadata.get("title", "")).strip()
+    description = str(metadata.get("description", "")).strip()
+    tags = metadata.get("tags", [])
+
+    if not title:
+        raise ValueError("No YouTube title was generated.")
+
+    if len(title) > 100:
+        title = title[:97].rstrip() + "..."
+
+    if not description:
+        raise ValueError("No YouTube description was generated.")
+
+    # Enforce the disclosure as the opening sentence.
+    description = re.sub(
+        r"^\s*" + re.escape(AI_DISCLOSURE),
+        "",
+        description,
+        count=1,
+        flags=re.IGNORECASE,
+    ).strip()
+
+    description = AI_DISCLOSURE + "\n\n" + description
+
+    if not isinstance(tags, list):
+        raise ValueError("Generated tags are not in list format.")
+
+    cleaned_tags = []
+    seen = set()
+
+    for tag in tags:
+        if not isinstance(tag, str):
+            continue
+
+        tag = re.sub(r"\s+", " ", tag).strip()
+
+        if not tag:
+            continue
+
+        key = tag.casefold()
+
+        if key not in seen:
+            seen.add(key)
+            cleaned_tags.append(tag)
+
+    if not cleaned_tags:
+        raise ValueError("No usable tags were generated.")
+
+    metadata = {
+        "title": title,
+        "description": description,
+        "tags": cleaned_tags,
+    }
+
+    json_path = OUTPUT_DIR / "youtube_metadata.json"
+    text_path = OUTPUT_DIR / "youtube_metadata.txt"
+
+    json_path.write_text(
+        json.dumps(
+            metadata,
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    text_content = (
+        "YOUTUBE TITLE\n"
+        + title
+        + "\n\nYOUTUBE DESCRIPTION\n"
+        + description
+        + "\n\nYOUTUBE TAGS\n"
+        + ", ".join(cleaned_tags)
+        + "\n"
+    )
+
+    text_path.write_text(
+        text_content,
+        encoding="utf-8",
+    )
+
+    print("", flush=True)
+    print("YOUTUBE METADATA COMPLETE", flush=True)
+    print(f"Title: {title}", flush=True)
+    print(f"Tags generated: {len(cleaned_tags)}", flush=True)
+    print(f"Text file: {text_path}", flush=True)
+    print(f"JSON file: {json_path}", flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(
+            f"ERROR: {type(exc).__name__}: {exc}",
+            file=sys.stderr,
+            flush=True,
+        )
+        sys.exit(1)
