@@ -1,0 +1,16 @@
+
+{
+  "rss_feeds": [
+    {
+      "name": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/rss.xml"
+    }
+  ],
+  "max_story_age_hours": 24,
+  "script_target_characters": 40000,
+  "script_sections": 8,
+  "tts_enabled": true,
+  "timezone": "Africa/Nairobi",
+  "max_episodes_per_run": 1,
+  "skip_previously_covered_stories": true
+}
