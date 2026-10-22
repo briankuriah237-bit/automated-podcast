@@ -49,6 +49,34 @@ def clean_response(text):
 
 
 def generate_content_with_retry(client, prompt, max_retries=6):
+    """Retry temporary Gemini API and network failures."""
+
+    retryable_markers = (
+        "503",
+        "UNAVAILABLE",
+        "429",
+        "RESOURCE_EXHAUSTED",
+        "500",
+        "INTERNAL",
+        "408",
+        "502",
+        "504",
+        "DEADLINE_EXCEEDED",
+        "TIMEOUT",
+        "REMOTEPROTOCOLERROR",
+        "REMOTE PROTOCOL",
+        "SERVER DISCONNECTED",
+        "CONNECTIONERROR",
+        "CONNECTION RESET",
+        "CONNECTIONRESETERROR",
+        "BROKENPIPEERROR",
+        "NETWORK",
+        "TEMPORARILY UNAVAILABLE",
+        "SERVICE UNAVAILABLE",
+        "SERVICEUNAVAILABLE",
+        "TOO MANY REQUESTS",
+    )
+
     for attempt in range(max_retries):
         try:
             return client.models.generate_content(
@@ -59,24 +87,13 @@ def generate_content_with_retry(client, prompt, max_retries=6):
                     max_output_tokens=3500,
                 ),
             )
-        except Exception as exc:
-            message = str(exc).upper()
 
-            retryable_codes = [
-                "503",
-                "UNAVAILABLE",
-                "429",
-                "RESOURCE_EXHAUSTED",
-                "500",
-                "INTERNAL",
-                "408",
-                "504",
-                "DEADLINE_EXCEEDED",
-                "TIMEOUT",
-            ]
+        except Exception as exc:
+            message = f"{type(exc).__name__}: {exc}".upper()
 
             retryable = any(
-                code in message for code in retryable_codes
+                marker in message
+                for marker in retryable_markers
             )
 
             if not retryable or attempt == max_retries - 1:
@@ -85,14 +102,17 @@ def generate_content_with_retry(client, prompt, max_retries=6):
             delay = min(60, 5 * (2 ** attempt))
 
             print(
-                f"Temporary Gemini error: {exc}",
+                f"Temporary Gemini/network error: "
+                f"{type(exc).__name__}: {exc}",
                 flush=True,
             )
+
             print(
                 f"Retrying in {delay} seconds "
                 f"(retry {attempt + 1}/{max_retries})...",
                 flush=True,
             )
+
             time.sleep(delay)
 
     raise RuntimeError("Gemini retries were exhausted.")
@@ -112,8 +132,10 @@ def make_prompt(
             "acknowledge unresolved questions, and describe what listeners "
             "should watch next. Avoid simply repeating earlier material."
         )
+
     elif section_number <= len(SECTION_GOALS):
         section_goal = SECTION_GOALS[section_number - 1]
+
     else:
         section_goal = (
             "Continue exploring a distinct, relevant dimension of the "
@@ -163,7 +185,11 @@ WRITING RULES
 12. Return only the spoken narration.
 13. Do not include BEGIN_NARRATION or END_NARRATION markers.
 
-{"This is the final section. Conclude the whole episode naturally." if is_conclusion else "This section must continue the story rather than conclude the complete episode."}
+{
+    "This is the final section. Conclude the whole episode naturally."
+    if is_conclusion
+    else "This section must continue the story rather than conclude the complete episode."
+}
 
 Write only section {section_number}.
 """
@@ -185,8 +211,6 @@ def generate_section(
         is_conclusion=is_conclusion,
     )
 
-    # Retry only when Gemini returns empty text. There are no
-    # individual section-length restrictions.
     for attempt in range(1, 4):
         label = "conclusion" if is_conclusion else "section"
 
@@ -196,8 +220,24 @@ def generate_section(
             flush=True,
         )
 
-        response = generate_content_with_retry(client, prompt)
-        narration = clean_response(response.text or "")
+        try:
+            response = generate_content_with_retry(client, prompt)
+            narration = clean_response(response.text or "")
+
+        except Exception as exc:
+            if attempt == 3:
+                raise
+
+            print(
+                f"Section request failed: {type(exc).__name__}: {exc}",
+                flush=True,
+            )
+            print(
+                "Retrying the section request in 5 seconds...",
+                flush=True,
+            )
+            time.sleep(5)
+            continue
 
         if narration:
             print(
@@ -207,7 +247,10 @@ def generate_section(
             )
             return narration
 
-        print("Gemini returned no text. Retrying.", flush=True)
+        print(
+            "Gemini returned no text. Retrying in 2 seconds.",
+            flush=True,
+        )
         time.sleep(2)
 
     raise RuntimeError(
@@ -234,14 +277,14 @@ def save_progress(path, story, sections):
         )
 
 
-def save_final_files(story, sections):
+def save_final_files(story, sections, minimum_total):
     narration_text = "\n\n".join(sections).strip()
     actual_length = len(narration_text)
 
-    if actual_length < MINIMUM_TOTAL_CHARACTERS:
+    if actual_length < minimum_total:
         raise RuntimeError(
             f"Final narration has {actual_length} characters. "
-            f"At least {MINIMUM_TOTAL_CHARACTERS} are required."
+            f"At least {minimum_total} are required."
         )
 
     script_parts = [
@@ -249,7 +292,7 @@ def save_final_files(story, sections):
         "EPISODE_METADATA:",
         f"Source: {story.get('source', 'Unknown')}",
         f"Article URL: {story.get('url', 'Not provided')}",
-        f"Minimum narration characters: {MINIMUM_TOTAL_CHARACTERS}",
+        f"Minimum narration characters: {minimum_total}",
         f"Generated sections: {len(sections)}",
         "",
     ]
@@ -275,6 +318,7 @@ def save_final_files(story, sections):
         "\n".join(script_parts),
         encoding="utf-8",
     )
+
     narration_path.write_text(
         narration_text,
         encoding="utf-8",
@@ -370,11 +414,10 @@ def main():
         )
 
     print(
-        f"Minimum reached: {len('\\n\\n'.join(completed))} characters.",
+        f"Minimum reached: {len(chr(10).join(completed))} characters.",
         flush=True,
     )
 
-    # Add a distinct concluding section after reaching the target.
     conclusion_number = len(completed) + 1
     current_total = len("\n\n".join(completed))
 
@@ -389,7 +432,7 @@ def main():
 
     completed.append(conclusion)
     save_progress(progress_file, story, completed)
-    save_final_files(story, completed)
+    save_final_files(story, completed, minimum_total)
 
 
 if __name__ == "__main__":
