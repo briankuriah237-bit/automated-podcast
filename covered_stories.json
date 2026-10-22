@@ -89,12 +89,23 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75924567",
       "covered_at": "2026-10-22T16:42:57.403726+00:00"
+    },
+    {
+      "story_id": "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
+      "title": "Presidents Cup hero Jacob Bridgeman joins President Trump on stage in South Carolina, leads Clemson chant",
+      "url": "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
+      "source": "Fox News",
+      "published_at": "2026-10-22T18:18:34+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "75926887",
+      "covered_at": "2026-10-22T18:41:35.994521+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-22T16:42:57.403735+00:00",
+  "updated_at": "2026-10-22T18:41:35.994534+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
+    "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
@@ -112,6 +123,7 @@
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
+    "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html"
   ],
@@ -124,6 +136,7 @@
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "kildunne drops to bench as england ring changes",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
+    "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news"
   ]
 }
