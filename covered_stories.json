@@ -69,10 +69,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75908174",
       "covered_at": "2026-10-22T02:40:19.233076+00:00"
+    },
+    {
+      "story_id": "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
+      "title": "Rep. Ilhan Omar says she will move out of her Washington, DC, home after federal search - AP News",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
+      "source": "Associated Press via Google News",
+      "published_at": "2026-10-22T06:15:21+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "75916695",
+      "covered_at": "2026-10-22T06:47:04.489818+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-22T02:40:19.233094+00:00",
+  "updated_at": "2026-10-22T06:47:04.489833+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
@@ -80,12 +90,14 @@
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
-    "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536"
+    "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
+    "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c"
   ],
   "urls": [
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
+    "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -98,6 +110,7 @@
     "headlines - politico",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "kildunne drops to bench as england ring changes",
-    "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed"
+    "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
+    "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news"
   ]
 }
