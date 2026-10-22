@@ -79,10 +79,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75916695",
       "covered_at": "2026-10-22T06:47:04.489818+00:00"
+    },
+    {
+      "story_id": "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
+      "title": "A.I. and Its Dangers Are Embedded In the Midterm Elections",
+      "url": "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
+      "source": "New York Times",
+      "published_at": "2026-10-22T16:22:28+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "75924567",
+      "covered_at": "2026-10-22T16:42:57.403726+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-22T06:47:04.489833+00:00",
+  "updated_at": "2026-10-22T16:42:57.403735+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
@@ -90,6 +100,7 @@
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
+    "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c"
   ],
@@ -101,9 +112,11 @@
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
-    "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation"
+    "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
+    "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html"
   ],
   "titles": [
+    "a.i. and its dangers are embedded in the midterm elections",
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
     "chemical tank explodes in ohio, forcing evacuations",
     "former chiefs, falcons defensive end allen bailey dead at 37",
