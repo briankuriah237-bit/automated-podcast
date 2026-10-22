@@ -24,10 +24,51 @@ AI_DISCLOSURE = (
     "Contains AI-generated narration and synthetic AI voiceover."
 )
 
+MAX_ATTEMPTS = 6
+
+
+def is_retryable_error(exc):
+    """Identify temporary API, server, timeout, and connection errors."""
+    message = f"{type(exc).__name__}: {exc}".upper()
+
+    retryable_terms = [
+        "429",
+        "500",
+        "502",
+        "503",
+        "504",
+        "408",
+        "UNAVAILABLE",
+        "RESOURCE_EXHAUSTED",
+        "INTERNAL SERVER ERROR",
+        "BAD GATEWAY",
+        "GATEWAY TIMEOUT",
+        "DEADLINE_EXCEEDED",
+        "TIMEOUT",
+        "TIMED OUT",
+        "CONNECTION ERROR",
+        "CONNECTION RESET",
+        "CONNECTION ABORTED",
+        "CONNECTION REFUSED",
+        "REMOTE PROTOCOL ERROR",
+        "SERVER DISCONNECTED",
+        "NETWORK ERROR",
+        "TEMPORARILY UNAVAILABLE",
+        "SERVICE UNAVAILABLE",
+    ]
+
+    return any(term in message for term in retryable_terms)
+
 
 def generate_metadata(client, prompt):
-    for attempt in range(1, 5):
+    """Generate metadata with up to six attempts."""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
+            print(
+                f"Gemini metadata attempt {attempt} of {MAX_ATTEMPTS}...",
+                flush=True,
+            )
+
             response = client.models.generate_content(
                 model=MODEL,
                 contents=prompt,
@@ -39,40 +80,67 @@ def generate_metadata(client, prompt):
             )
 
             if not response.text:
-                raise RuntimeError(
+                raise ValueError(
                     "Gemini returned an empty metadata response."
                 )
 
-            return json.loads(response.text)
+            metadata = json.loads(response.text)
 
-        except Exception as exc:
-            message = str(exc).upper()
+            if not isinstance(metadata, dict):
+                raise ValueError(
+                    "Gemini returned JSON that is not an object."
+                )
 
-            retryable_codes = [
-                "503",
-                "UNAVAILABLE",
-                "429",
-                "RESOURCE_EXHAUSTED",
-                "500",
-                "INTERNAL",
-                "408",
-                "504",
-                "DEADLINE_EXCEEDED",
-                "TIMEOUT",
+            required_fields = ["title", "description", "tags"]
+            missing_fields = [
+                field
+                for field in required_fields
+                if field not in metadata
             ]
 
-            retryable = any(
-                code in message
-                for code in retryable_codes
-            )
-
-            if not retryable or attempt == 4:
-                raise
-
-            delay = min(30, 5 * (2 ** (attempt - 1)))
+            if missing_fields:
+                raise ValueError(
+                    "Gemini metadata is missing fields: "
+                    + ", ".join(missing_fields)
+                )
 
             print(
-                f"Temporary metadata error: {exc}",
+                "Gemini metadata response received successfully.",
+                flush=True,
+            )
+
+            return metadata
+
+        except Exception as exc:
+            retryable = is_retryable_error(exc)
+
+            # Malformed or incomplete responses can also be retried.
+            if isinstance(exc, (json.JSONDecodeError, ValueError)):
+                retryable = True
+
+            if attempt >= MAX_ATTEMPTS or not retryable:
+                print(
+                    f"Metadata attempt {attempt} failed: "
+                    f"{type(exc).__name__}: {exc}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+
+                if attempt >= MAX_ATTEMPTS and retryable:
+                    raise RuntimeError(
+                        f"Metadata generation failed after "
+                        f"{MAX_ATTEMPTS} attempts."
+                    ) from exc
+
+                raise
+
+            # Wait 10, 20, 30, 40, and 50 seconds between attempts.
+            delay = attempt * 10
+
+            print(
+                f"Metadata attempt {attempt} failed: "
+                f"{type(exc).__name__}: {exc}",
+                file=sys.stderr,
                 flush=True,
             )
             print(
@@ -82,7 +150,9 @@ def generate_metadata(client, prompt):
 
             time.sleep(delay)
 
-    raise RuntimeError("Metadata generation failed.")
+    raise RuntimeError(
+        f"Metadata generation failed after {MAX_ATTEMPTS} attempts."
+    )
 
 
 def main():
@@ -172,12 +242,12 @@ Return valid JSON only in this exact structure:
 
     client = genai.Client(api_key=api_key)
 
-    print("Generating YouTube title, description, and tags...", flush=True)
-
-    metadata = generate_metadata(
-        client,
-        prompt,
+    print(
+        "Generating YouTube title, description, and tags...",
+        flush=True,
     )
+
+    metadata = generate_metadata(client, prompt)
 
     title = str(metadata.get("title", "")).strip()
     description = str(metadata.get("description", "")).strip()
@@ -192,7 +262,7 @@ Return valid JSON only in this exact structure:
     if not description:
         raise ValueError("No YouTube description was generated.")
 
-    # Enforce the disclosure as the opening sentence.
+    # Enforce the required disclosure as the opening sentence.
     description = re.sub(
         r"^\s*" + re.escape(AI_DISCLOSURE),
         "",
