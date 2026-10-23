@@ -99,16 +99,27 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75926887",
       "covered_at": "2026-10-22T18:41:35.994521+00:00"
+    },
+    {
+      "story_id": "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
+      "title": "Trump defends Ramaswamy ad as top Republicans call for taking it down",
+      "url": "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
+      "source": "ABC News",
+      "published_at": "2026-10-23T10:26:12+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "75937207",
+      "covered_at": "2026-10-23T10:34:57.878243+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-22T18:41:35.994534+00:00",
+  "updated_at": "2026-10-23T10:34:57.878257+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
+    "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
@@ -116,6 +127,7 @@
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c"
   ],
   "urls": [
+    "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
@@ -137,6 +149,7 @@
     "kildunne drops to bench as england ring changes",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
-    "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news"
+    "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
+    "trump defends ramaswamy ad as top republicans call for taking it down"
   ]
 }
