@@ -109,10 +109,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75937207",
       "covered_at": "2026-10-23T10:34:57.878243+00:00"
+    },
+    {
+      "story_id": "eeb765080bfe073c7f9621f1784ba621fa21174bf14a931d76ae7e785394c9a7",
+      "title": "WATCH: Billy Idol surprises students with musical instruments",
+      "url": "https://abcnews.com/video/137505771",
+      "source": "ABC News",
+      "published_at": "2026-10-23T14:30:33+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "75940381",
+      "covered_at": "2026-10-23T14:49:10.137918+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-23T10:34:57.878257+00:00",
+  "updated_at": "2026-10-23T14:49:10.137931+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -124,11 +134,13 @@
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
+    "eeb765080bfe073c7f9621f1784ba621fa21174bf14a931d76ae7e785394c9a7",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c"
   ],
   "urls": [
     "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
+    "https://abcnews.com/video/137505771",
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
@@ -150,6 +162,7 @@
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
-    "trump defends ramaswamy ad as top republicans call for taking it down"
+    "trump defends ramaswamy ad as top republicans call for taking it down",
+    "watch: billy idol surprises students with musical instruments"
   ]
 }
