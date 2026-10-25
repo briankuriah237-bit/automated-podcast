@@ -2,6 +2,7 @@
 import os
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import numpy as np
@@ -57,13 +58,13 @@ def main():
         flush=True,
     )
 
+    # If initialization fails, the outer exception handler
+    # will print the complete traceback.
     pipeline = KPipeline(lang_code="a")
 
     print("Kokoro is ready. Generating narration...", flush=True)
 
     temporary_audio = OUTPUT_DIR / "podcast_building.wav"
-
-    # Remove an incomplete temporary recording from an earlier attempt.
     temporary_audio.unlink(missing_ok=True)
 
     segment_count = 0
@@ -79,8 +80,8 @@ def main():
             subtype="PCM_16",
         ) as audio_file:
 
-            # Kokoro internally produces manageable speech segments.
-            # They are written directly into one WAV file.
+            # Generate manageable segments and write them
+            # directly into one continuous WAV file.
             for _, _, audio in pipeline(
                 narration,
                 voice=VOICE,
@@ -182,7 +183,7 @@ def main():
         print("=" * 55, flush=True)
 
     finally:
-        # Do not leave a misleading partial file after failure.
+        # Remove an incomplete recording after failure.
         temporary_audio.unlink(missing_ok=True)
 
 
@@ -195,4 +196,10 @@ if __name__ == "__main__":
             file=sys.stderr,
             flush=True,
         )
+        print(
+            "Full traceback follows:",
+            file=sys.stderr,
+            flush=True,
+        )
+        traceback.print_exc(file=sys.stderr)
         sys.exit(1)
