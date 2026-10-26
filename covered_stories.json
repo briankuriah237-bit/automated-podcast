@@ -179,16 +179,27 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "75990083",
       "covered_at": "2026-10-26T06:36:37.911937+00:00"
+    },
+    {
+      "story_id": "6aec92d1f873b95f6d77e71ce122409ac939b765da9a000a7b7275b2b9fc0bc0",
+      "title": "Trump offers $1M reward for voter fraud tips that result in conviction",
+      "url": "https://abcnews.com/Politics/trump-offers-1m-reward-people-report-voter-fraud/story?id=137581908",
+      "source": "ABC News",
+      "published_at": "2026-10-26T22:20:16+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76013368",
+      "covered_at": "2026-10-26T22:42:32.037313+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-26T06:36:37.911950+00:00",
+  "updated_at": "2026-10-26T22:42:32.037327+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "5480b17a821951daf48f973e4a02d934aeb308ccfd3c0104980e22d84edbdc62",
+    "6aec92d1f873b95f6d77e71ce122409ac939b765da9a000a7b7275b2b9fc0bc0",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
@@ -205,6 +216,7 @@
   ],
   "urls": [
     "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
+    "https://abcnews.com/Politics/trump-offers-1m-reward-people-report-voter-fraud/story?id=137581908",
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
     "https://abcnews.com/video/137505771",
     "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQMnBnNFZDVnVlUV8yMjZWRHRGR1lKOXNHMXVhVHdLUFlQLXhHTWMzbWd1Q1B0b1plOUNkb0RjdTNTcHU1ZnBiYml5ZERuMzdOalQ2Z1JwTlI0TFpPUzE2ZEhyNlA4NDFMMFRyYW11UnE1WEt4X3d5cGxnRXlTNENZMGpmUkhJN1Bob3l3UU9NbXl3Rl95UlpZRDh1NnpLaVNobmlOR0ZMU2V5TW5rV1Y2UERrN1UxOGZrVEhRZERpaFRCLTk5WHZzN09BU2FZR3h4dEhoay1fZ0JzbVFBNnhBVEZB?oc=5",
@@ -240,6 +252,7 @@
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "sitemap - october 2026 - cnn",
     "trump defends ramaswamy ad as top republicans call for taking it down",
+    "trump offers $1m reward for voter fraud tips that result in conviction",
     "u.s. department of justice - ap news",
     "watch: billy idol surprises students with musical instruments"
   ]
