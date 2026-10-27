@@ -189,14 +189,25 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76013368",
       "covered_at": "2026-10-26T22:42:32.037313+00:00"
+    },
+    {
+      "story_id": "26d3851e98699191aea4d1436584e2b7cde35ca8d54508831aadbf6870708c9a",
+      "title": "‘Shove that ballroom up your a**’: protester interrupts Trump rally - CNN",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQnllLTBrcGNZU1l2SnhEdzdkLUtTUW81OWdQZXVWX051OUlxRk5aeURPREFUZkpCSlRIWXE5NUFwRnRMMTJwYU4wZ1hyTzNyeUE3eV9NQkpKVWl0bkpNZjJYQ3RCVnZnLXB5akVVR0VGRm1YZWtncVN3VW1Gb2l0dnljb2N2VEp5cWMyQWN5WDEzQVhyVHNQRnZhVnQ2SEtsU2lpVzVR?oc=5",
+      "source": "CNN via Google News",
+      "published_at": "2026-10-27T02:24:00+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76017163",
+      "covered_at": "2026-10-27T02:44:47.732365+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-26T22:42:32.037327+00:00",
+  "updated_at": "2026-10-27T02:44:47.732384+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
+    "26d3851e98699191aea4d1436584e2b7cde35ca8d54508831aadbf6870708c9a",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "5480b17a821951daf48f973e4a02d934aeb308ccfd3c0104980e22d84edbdc62",
     "6aec92d1f873b95f6d77e71ce122409ac939b765da9a000a7b7275b2b9fc0bc0",
@@ -227,6 +238,7 @@
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE91a3B6OU83QjhXTGpDWDRNS1hWOHZKMFZubm9manM3dUY1MmEwbHhVUDZRdGJIcnRWUllqWmxuMkxrU3I3ZXhqLUlqNnFNQ29nd2VGbUlDSnNZMW8?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
+    "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQnllLTBrcGNZU1l2SnhEdzdkLUtTUW81OWdQZXVWX051OUlxRk5aeURPREFUZkpCSlRIWXE5NUFwRnRMMTJwYU4wZ1hyTzNyeUE3eV9NQkpKVWl0bkpNZjJYQ3RCVnZnLXB5akVVR0VGRm1YZWtncVN3VW1Gb2l0dnljb2N2VEp5cWMyQWN5WDEzQVhyVHNQRnZhVnQ2SEtsU2lpVzVR?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZHlITHluSTJxbUwzMHlYdThlWTdxVFZlWGdGV3VoZmhPdW5yTmRFQ2tXWEZxZHg5YkFVZzZERWVILThLWmFPSW9SSjVhTk9LUVowQk84U2JZdGtJVmF6VWRDUmNUV241UF90cm1EQ1dHc0N0UUh6enJrOS1Qa2ZqaWZsbGM1bkpQc2pTSmVvbVRCcC1WLXZmN3drRXlPZG5RaWtNdUhmWVQ5allzNlc1Y1NNT0hOV3hxOXFBMUpRWGJiUQ?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
@@ -254,6 +266,7 @@
     "trump defends ramaswamy ad as top republicans call for taking it down",
     "trump offers $1m reward for voter fraud tips that result in conviction",
     "u.s. department of justice - ap news",
-    "watch: billy idol surprises students with musical instruments"
+    "watch: billy idol surprises students with musical instruments",
+    "‘shove that ballroom up your a**’: protester interrupts trump rally - cnn"
   ]
 }
