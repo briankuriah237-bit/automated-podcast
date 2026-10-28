@@ -239,10 +239,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76044850",
       "covered_at": "2026-10-28T06:39:36.882786+00:00"
+    },
+    {
+      "story_id": "47f081073bd6b00481fc4433ac6cc10a8190ecd989a6f7795cc889975b56da65",
+      "title": "Trump administration will allow pharmacies to make popular peptides",
+      "url": "https://www.npr.org/2026/10/28/nx-s1-6021030/peptides-compounding-enforcement",
+      "source": "NPR News",
+      "published_at": "2026-10-28T22:26:48+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76058044",
+      "covered_at": "2026-10-28T22:46:37.947473+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-28T06:39:36.882797+00:00",
+  "updated_at": "2026-10-28T22:46:37.947487+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -251,6 +261,7 @@
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "3a6258002d704a87b480eb3585fc9532ed730eddfc0b04a992f627034c803356",
     "4786cd680b1de232c5bf2e9a2975a06f53d793cd61f263552754ab0cb40b99dc",
+    "47f081073bd6b00481fc4433ac6cc10a8190ecd989a6f7795cc889975b56da65",
     "5480b17a821951daf48f973e4a02d934aeb308ccfd3c0104980e22d84edbdc62",
     "6aec92d1f873b95f6d77e71ce122409ac939b765da9a000a7b7275b2b9fc0bc0",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
@@ -292,6 +303,7 @@
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
     "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
+    "https://www.npr.org/2026/10/28/nx-s1-6021030/peptides-compounding-enforcement",
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
     "https://www.nytimes.com/2026/10/27/us/politics/california-ballots-noncitizens.html"
   ],
@@ -314,6 +326,7 @@
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "sitemap - october 2026 - cnn",
+    "trump administration will allow pharmacies to make popular peptides",
     "trump defends ramaswamy ad as top republicans call for taking it down",
     "trump offers $1m reward for voter fraud tips that result in conviction",
     "u.s. department of justice - ap news",
