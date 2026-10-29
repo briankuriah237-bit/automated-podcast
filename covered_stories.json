@@ -249,10 +249,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76058044",
       "covered_at": "2026-10-28T22:46:37.947473+00:00"
+    },
+    {
+      "story_id": "5eb43f6ab0ef743b4f7bfc7263522e7ad0c7d6b5880115e2e44400d3092060b9",
+      "title": "El-Sayed responds to Stevens’s fiancée endorsing Rogers - The Hill",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOUmppbVNjcVhOcDFkTm1vV1UwQXJFenM3YU9yZktpWVFOTVk1YnJyWFNYRWdGdVJZc21HNlN6ZGRQNDZLQUZHanByazhDeTRwQkxOMWpuRGhCaUlJYzIxWjlqMW4tc0xualpJSDZ3OHczelQ1d1Z1ckx4X0dWU0RIU184Mkt4Z9IBiwFBVV95cUxQTHg0Zk9iZUMxV1lEcHRhaGhaQjFzcHhySV9qWlNpUERqWTRVWGZZekhWcFJxenFNUi01LXZSUERhSmUyaFU0aTRDOXBSU2pjT193QUhoYXNvdzc2V0xuTTlqMW5ncURscmhoOHNDdTNfdkZNc01GN214TDJsSHNEVmU3NkRKS2pxWmZF?oc=5",
+      "source": "The Hill via Google News",
+      "published_at": "2026-10-29T02:35:14+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76059974",
+      "covered_at": "2026-10-29T02:54:05.399518+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-28T22:46:37.947487+00:00",
+  "updated_at": "2026-10-29T02:54:05.399532+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -263,6 +273,7 @@
     "4786cd680b1de232c5bf2e9a2975a06f53d793cd61f263552754ab0cb40b99dc",
     "47f081073bd6b00481fc4433ac6cc10a8190ecd989a6f7795cc889975b56da65",
     "5480b17a821951daf48f973e4a02d934aeb308ccfd3c0104980e22d84edbdc62",
+    "5eb43f6ab0ef743b4f7bfc7263522e7ad0c7d6b5880115e2e44400d3092060b9",
     "6aec92d1f873b95f6d77e71ce122409ac939b765da9a000a7b7275b2b9fc0bc0",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
@@ -293,6 +304,7 @@
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE91a3B6OU83QjhXTGpDWDRNS1hWOHZKMFZubm9manM3dUY1MmEwbHhVUDZRdGJIcnRWUllqWmxuMkxrU3I3ZXhqLUlqNnFNQ29nd2VGbUlDSnNZMW8?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
+    "https://news.google.com/rss/articles/CBMihgFBVV95cUxOUmppbVNjcVhOcDFkTm1vV1UwQXJFenM3YU9yZktpWVFOTVk1YnJyWFNYRWdGdVJZc21HNlN6ZGRQNDZLQUZHanByazhDeTRwQkxOMWpuRGhCaUlJYzIxWjlqMW4tc0xualpJSDZ3OHczelQ1d1Z1ckx4X0dWU0RIU184Mkt4Z9IBiwFBVV95cUxQTHg0Zk9iZUMxV1lEcHRhaGhaQjFzcHhySV9qWlNpUERqWTRVWGZZekhWcFJxenFNUi01LXZSUERhSmUyaFU0aTRDOXBSU2pjT193QUhoYXNvdzc2V0xuTTlqMW5ncURscmhoOHNDdTNfdkZNc01GN214TDJsSHNEVmU3NkRKS2pxWmZF?oc=5",
     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPSERWblZHOHNMSEhoVGVibUhnTWJ1dV9Yd0FhWDBjaEdENlhWR01tQ0lqWTJkenctUjRxTHhCTm4tcmt4R2x6WkhjZUN4Y2dNS0lRdUsxVS1YMWhtVXdZT1J5LS14NEQ4UTYwZzFwaVNQSHNudlJQTjFKQzFRZDhxSGxhN1AxR1Nx?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
     "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQnllLTBrcGNZU1l2SnhEdzdkLUtTUW81OWdQZXVWX051OUlxRk5aeURPREFUZkpCSlRIWXE5NUFwRnRMMTJwYU4wZ1hyTzNyeUE3eV9NQkpKVWl0bkpNZjJYQ3RCVnZnLXB5akVVR0VGRm1YZWtncVN3VW1Gb2l0dnljb2N2VEp5cWMyQWN5WDEzQVhyVHNQRnZhVnQ2SEtsU2lpVzVR?oc=5",
@@ -314,6 +326,7 @@
     "are brewers unbeatable? world series dream nearly complete with 2-0 lead - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
     "college football | latest news & updates - ap news",
+    "el-sayed responds to stevens’s fiancée endorsing rogers - the hill",
     "former chiefs, falcons defensive end allen bailey dead at 37",
     "headlines - politico",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
