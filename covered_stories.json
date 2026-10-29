@@ -269,10 +269,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76063373",
       "covered_at": "2026-10-29T06:52:35.610481+00:00"
+    },
+    {
+      "story_id": "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
+      "title": "Hugh Jackman, William Shatner and more stars pay tribute to Patrick Stewart at 86",
+      "url": "https://abcnews.com/GMA/Culture/hollywood-mourns-patrick-stewart-after-death-86/story?id=137685272",
+      "source": "ABC News",
+      "published_at": "2026-10-29T22:29:10+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76077434",
+      "covered_at": "2026-10-29T22:49:34.609418+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-29T06:52:35.610496+00:00",
+  "updated_at": "2026-10-29T22:49:34.609431+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -295,6 +305,7 @@
     "9a053346fb5b38e187aa7580433f5b177b20f191f25bcc2725524c086395f0bf",
     "ad0aea9fca8e933039c0124d3e61044bd6b92caab3c8bc0f50d3aab04b17ae34",
     "b50099f41bc093b957ce9b7596b079c8ba0728eb62601b970ff06f3028b29711",
+    "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
     "d1767680c1eaa50024d31cc55f338decb823d9bd157da197014e3882c735d230",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
@@ -303,6 +314,7 @@
     "fe0de6112a30e4a00a8247fc7c6ea504c066158a1486ea4df9cf0b0aa9274fb8"
   ],
   "urls": [
+    "https://abcnews.com/GMA/Culture/hollywood-mourns-patrick-stewart-after-death-86/story?id=137685272",
     "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
     "https://abcnews.com/Politics/trump-offers-1m-reward-people-report-voter-fraud/story?id=137581908",
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
@@ -341,6 +353,7 @@
     "el-sayed responds to stevens’s fiancée endorsing rogers - the hill",
     "former chiefs, falcons defensive end allen bailey dead at 37",
     "headlines - politico",
+    "hugh jackman, william shatner and more stars pay tribute to patrick stewart at 86",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "ilhan omar campaigns with hasan piker despite controversy - cnn",
     "judge questions trump administration’s need to target noncitizen voters",
