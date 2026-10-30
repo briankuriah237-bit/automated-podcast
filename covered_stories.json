@@ -299,16 +299,27 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76081370",
       "covered_at": "2026-10-30T06:42:27.244385+00:00"
+    },
+    {
+      "story_id": "3039051e45081112c8e2d9813388f00283fc1ea979fb6c62596fb73281738d5f",
+      "title": "Top federal prosecutor in Alaska says criminal probe underway over would-be spoiler Senate candidate",
+      "url": "https://www.pbs.org/newshour/politics/top-federal-prosecutor-in-alaska-says-criminal-probe-underway-over-would-be-spoiler-senate-candidate",
+      "source": "PBS NewsHour",
+      "published_at": "2026-10-30T22:12:36+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76093165",
+      "covered_at": "2026-10-30T22:44:47.919125+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-30T06:42:27.244398+00:00",
+  "updated_at": "2026-10-30T22:44:47.919138+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
     "26d3851e98699191aea4d1436584e2b7cde35ca8d54508831aadbf6870708c9a",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
+    "3039051e45081112c8e2d9813388f00283fc1ea979fb6c62596fb73281738d5f",
     "3a6258002d704a87b480eb3585fc9532ed730eddfc0b04a992f627034c803356",
     "4786cd680b1de232c5bf2e9a2975a06f53d793cd61f263552754ab0cb40b99dc",
     "47f081073bd6b00481fc4433ac6cc10a8190ecd989a6f7795cc889975b56da65",
@@ -365,7 +376,8 @@
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
     "https://www.npr.org/2026/10/28/nx-s1-6021030/peptides-compounding-enforcement",
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
-    "https://www.nytimes.com/2026/10/27/us/politics/california-ballots-noncitizens.html"
+    "https://www.nytimes.com/2026/10/27/us/politics/california-ballots-noncitizens.html",
+    "https://www.pbs.org/newshour/politics/top-federal-prosecutor-in-alaska-says-criminal-probe-underway-over-would-be-spoiler-senate-candidate"
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
@@ -390,6 +402,7 @@
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "sitemap - october 2026 - cnn",
+    "top federal prosecutor in alaska says criminal probe underway over would-be spoiler senate candidate",
     "trump administration will allow pharmacies to make popular peptides",
     "trump defends ramaswamy ad as top republicans call for taking it down",
     "trump offers $1m reward for voter fraud tips that result in conviction",
