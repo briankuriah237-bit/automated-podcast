@@ -289,10 +289,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76079157",
       "covered_at": "2026-10-30T02:55:48.068136+00:00"
+    },
+    {
+      "story_id": "d979adbdf9242c075ed55ff2212d57188e192f43a890b51202c86d82c6038a32",
+      "title": "Netanyahu’s party claims election ‘stolen’ as results show him losing majority - AP News",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPUlRWdElCT21MdGllQ29QbmxreHhfeTJvaUQ5Rjd2VndKSFRqSmJVMEhKY1VpOTNYWm1zZklsVWVjY0FHbDZxenZUa2NFaWQ0NEluY1ZXV1lqSWNPOWVyMXZ4eGhuQnkxLWVha01PVlhLb2l4Y2RzdENjSTQ0c3UweG5qTFZiOWE1MHFoVllsQjdqeURjUUxfSHpCWnlwNFdnR0N1Y2h1dUw5VElo?oc=5",
+      "source": "Associated Press via Google News",
+      "published_at": "2026-10-30T06:08:00+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76081370",
+      "covered_at": "2026-10-30T06:42:27.244385+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-30T02:55:48.068153+00:00",
+  "updated_at": "2026-10-30T06:42:27.244398+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -320,6 +330,7 @@
     "d1767680c1eaa50024d31cc55f338decb823d9bd157da197014e3882c735d230",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
+    "d979adbdf9242c075ed55ff2212d57188e192f43a890b51202c86d82c6038a32",
     "eeb765080bfe073c7f9621f1784ba621fa21174bf14a931d76ae7e785394c9a7",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
     "fe0de6112a30e4a00a8247fc7c6ea504c066158a1486ea4df9cf0b0aa9274fb8"
@@ -344,6 +355,7 @@
     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPSERWblZHOHNMSEhoVGVibUhnTWJ1dV9Yd0FhWDBjaEdENlhWR01tQ0lqWTJkenctUjRxTHhCTm4tcmt4R2x6WkhjZUN4Y2dNS0lRdUsxVS1YMWhtVXdZT1J5LS14NEQ4UTYwZzFwaVNQSHNudlJQTjFKQzFRZDhxSGxhN1AxR1Nx?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
     "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQnllLTBrcGNZU1l2SnhEdzdkLUtTUW81OWdQZXVWX051OUlxRk5aeURPREFUZkpCSlRIWXE5NUFwRnRMMTJwYU4wZ1hyTzNyeUE3eV9NQkpKVWl0bkpNZjJYQ3RCVnZnLXB5akVVR0VGRm1YZWtncVN3VW1Gb2l0dnljb2N2VEp5cWMyQWN5WDEzQVhyVHNQRnZhVnQ2SEtsU2lpVzVR?oc=5",
+    "https://news.google.com/rss/articles/CBMirAFBVV95cUxPUlRWdElCT21MdGllQ29QbmxreHhfeTJvaUQ5Rjd2VndKSFRqSmJVMEhKY1VpOTNYWm1zZklsVWVjY0FHbDZxenZUa2NFaWQ0NEluY1ZXV1lqSWNPOWVyMXZ4eGhuQnkxLWVha01PVlhLb2l4Y2RzdENjSTQ0c3UweG5qTFZiOWE1MHFoVllsQjdqeURjUUxfSHpCWnlwNFdnR0N1Y2h1dUw5VElo?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZHlITHluSTJxbUwzMHlYdThlWTdxVFZlWGdGV3VoZmhPdW5yTmRFQ2tXWEZxZHg5YkFVZzZERWVILThLWmFPSW9SSjVhTk9LUVowQk84U2JZdGtJVmF6VWRDUmNUV241UF90cm1EQ1dHc0N0UUh6enJrOS1Qa2ZqaWZsbGM1bkpQc2pTSmVvbVRCcC1WLXZmN3drRXlPZG5RaWtNdUhmWVQ5allzNlc1Y1NNT0hOV3hxOXFBMUpRWGJiUQ?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
@@ -372,6 +384,7 @@
     "judge questions trump administration’s need to target noncitizen voters",
     "kildunne drops to bench as england ring changes",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
+    "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
     "oregon ducks parting ways with oc drew mehringer - ducks wire",
     "politics: latest and breaking political news today - politico",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
