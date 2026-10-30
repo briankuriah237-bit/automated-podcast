@@ -279,10 +279,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76077434",
       "covered_at": "2026-10-29T22:49:34.609418+00:00"
+    },
+    {
+      "story_id": "6da9300a30bfdb7f2de2c4ca2faa0a661d1b0e50340c1214269f673c0cc127e4",
+      "title": "3 dead in midair crash of 2 helicopters near Oregon airport: Sheriff",
+      "url": "https://abcnews.com/US/2-helicopters-collide-mid-air-oregon-airport-faa/story?id=137690382",
+      "source": "ABC News",
+      "published_at": "2026-10-30T02:32:07+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76079157",
+      "covered_at": "2026-10-30T02:55:48.068136+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-29T22:49:34.609431+00:00",
+  "updated_at": "2026-10-30T02:55:48.068153+00:00",
   "story_ids": [
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -296,6 +306,7 @@
     "5eb43f6ab0ef743b4f7bfc7263522e7ad0c7d6b5880115e2e44400d3092060b9",
     "67892498dc545e155b185c5f8eb06b06a47bee7d6619ba0f0aaf2213443b2441",
     "6aec92d1f873b95f6d77e71ce122409ac939b765da9a000a7b7275b2b9fc0bc0",
+    "6da9300a30bfdb7f2de2c4ca2faa0a661d1b0e50340c1214269f673c0cc127e4",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
@@ -317,6 +328,7 @@
     "https://abcnews.com/GMA/Culture/hollywood-mourns-patrick-stewart-after-death-86/story?id=137685272",
     "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
     "https://abcnews.com/Politics/trump-offers-1m-reward-people-report-voter-fraud/story?id=137581908",
+    "https://abcnews.com/US/2-helicopters-collide-mid-air-oregon-airport-faa/story?id=137690382",
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
     "https://abcnews.com/video/137505771",
     "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQMnBnNFZDVnVlUV8yMjZWRHRGR1lKOXNHMXVhVHdLUFlQLXhHTWMzbWd1Q1B0b1plOUNkb0RjdTNTcHU1ZnBiYml5ZERuMzdOalQ2Z1JwTlI0TFpPUzE2ZEhyNlA4NDFMMFRyYW11UnE1WEt4X3d5cGxnRXlTNENZMGpmUkhJN1Bob3l3UU9NbXl3Rl95UlpZRDh1NnpLaVNobmlOR0ZMU2V5TW5rV1Y2UERrN1UxOGZrVEhRZERpaFRCLTk5WHZzN09BU2FZR3h4dEhoay1fZ0JzbVFBNnhBVEZB?oc=5",
@@ -345,6 +357,7 @@
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
+    "3 dead in midair crash of 2 helicopters near oregon airport: sheriff",
     "a.i. and its dangers are embedded in the midterm elections",
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
     "are brewers unbeatable? world series dream nearly complete with 2-0 lead - usa today",
