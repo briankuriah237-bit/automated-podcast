@@ -339,11 +339,22 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76102970",
       "covered_at": "2026-10-31T22:46:57.621153+00:00"
+    },
+    {
+      "story_id": "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
+      "title": "Golden State Valkyries make history with first WNBA title in the team’s second year of existence - CNN",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5jYVE1T3A5aDdnXzNOWUhrRXoyZEhiX3dLRXlfTXhoNkFaUkh5c1U4TUw3eTZHY1NCSlhtVno2d0dDNUttSDBvYVY1NUl2LUNBYVRObmt3UVlueHY5TDU3YkI3WUhCQ0x4aHRJMXFLZmFfWmJqWGdZaE56NA?oc=5",
+      "source": "CNN via Google News",
+      "published_at": "2026-11-01T02:26:03+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76104737",
+      "covered_at": "2026-11-01T02:59:01.821711+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-10-31T22:46:57.621168+00:00",
+  "updated_at": "2026-11-01T02:59:01.821724+00:00",
   "story_ids": [
+    "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -393,6 +404,7 @@
     "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBscF9PZzh5MHFsTGlQMzFZMkRHaDdBbmdwSFhoMGhRb0pwZzB2b2FDNXZNcUlLVnl6WlpTWFVsRXNmQlphSFd1WTdPSWQ0VUlr?oc=5",
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1DVGVUcl95ZUJpNjQwRlQ1UGFiS1FvZURuRy1SRXVhdVlnREtMOW93d0NZY1c2dHJacGlfNUFJd3ZFZ3JtdXVnOFBhUVlWWHBXdnBzTHJuU09lbUE?oc=5",
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE91a3B6OU83QjhXTGpDWDRNS1hWOHZKMFZubm9manM3dUY1MmEwbHhVUDZRdGJIcnRWUllqWmxuMkxrU3I3ZXhqLUlqNnFNQ29nd2VGbUlDSnNZMW8?oc=5",
+    "https://news.google.com/rss/articles/CBMie0FVX3lxTE5jYVE1T3A5aDdnXzNOWUhrRXoyZEhiX3dLRXlfTXhoNkFaUkh5c1U4TUw3eTZHY1NCSlhtVno2d0dDNUttSDBvYVY1NUl2LUNBYVRObmt3UVlueHY5TDU3YkI3WUhCQ0x4aHRJMXFLZmFfWmJqWGdZaE56NA?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
     "https://news.google.com/rss/articles/CBMihAFBVV95cUxPZU9tY3oxSE9tTG4ybjhtTUN4U0E5bmxreG1jM2pXSmsyZXFhRXZKRjRxQndvZFpPMEI4QWFjZUNzNW0yeV9UdVJLM3lQdVZ1bi1kVkFqRV9kb1ZwRHB4elNQSVhQeGI3Y3hjQnB3VEZ6S3o3QTFWMkZwVzdHbFdjNEJWNlbSAYoBQVVfeXFMTVFzWThsbTNOUE5ia0FSTmhkQzBJLU5ac2x0cEFjM2xJMWZya1cyeUJZZ2NzNlVHYmFPYVdRcVNwNDZMZHRLRlY5VFlOQWRkZHEzcUFyRXdMaVZjd3c5cTVfSkxzV29UTXNjMDczTHhXTXUxbDRBU0pIOEliXzBhNnVtclNGZGxfMjNn?oc=5",
@@ -425,6 +437,7 @@
     "college football | latest news & updates - ap news",
     "el-sayed responds to stevens’s fiancée endorsing rogers - the hill",
     "former chiefs, falcons defensive end allen bailey dead at 37",
+    "golden state valkyries make history with first wnba title in the team’s second year of existence - cnn",
     "headlines - politico",
     "health insurance plan costs on healthcare.gov to rise by double digits in 2027 - the hill",
     "hugh jackman, william shatner and more stars pay tribute to patrick stewart at 86",
