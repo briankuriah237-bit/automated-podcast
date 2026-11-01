@@ -359,10 +359,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76106999",
       "covered_at": "2026-11-01T06:44:39.574310+00:00"
+    },
+    {
+      "story_id": "be5f08b5603989ed1871f3ffa72db93a43fb2e6dd50824a51368985f4c9917d7",
+      "title": "Do you know signs of a stroke? BE FAST are the words to remember",
+      "url": "https://www.npr.org/2026/11/01/nx-s1-6025502/stroke-acronym-be-fast",
+      "source": "NPR News",
+      "published_at": "2026-11-01T22:22:12+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76122034",
+      "covered_at": "2026-11-01T22:35:04.970425+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-01T06:44:39.574319+00:00",
+  "updated_at": "2026-11-01T22:35:04.970443+00:00",
   "story_ids": [
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
@@ -392,6 +402,7 @@
     "ad0aea9fca8e933039c0124d3e61044bd6b92caab3c8bc0f50d3aab04b17ae34",
     "b2bfc913b924b2a2becf8bf281bb6e2aa1f29cbe426d34a06bc3170f902844fa",
     "b50099f41bc093b957ce9b7596b079c8ba0728eb62601b970ff06f3028b29711",
+    "be5f08b5603989ed1871f3ffa72db93a43fb2e6dd50824a51368985f4c9917d7",
     "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
     "d1767680c1eaa50024d31cc55f338decb823d9bd157da197014e3882c735d230",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
@@ -435,6 +446,7 @@
     "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
     "https://www.npr.org/2026/10/28/nx-s1-6021030/peptides-compounding-enforcement",
+    "https://www.npr.org/2026/11/01/nx-s1-6025502/stroke-acronym-be-fast",
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
     "https://www.nytimes.com/2026/10/27/us/politics/california-ballots-noncitizens.html",
     "https://www.pbs.org/newshour/politics/top-federal-prosecutor-in-alaska-says-criminal-probe-underway-over-would-be-spoiler-senate-candidate"
@@ -447,6 +459,7 @@
     "are brewers unbeatable? world series dream nearly complete with 2-0 lead - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
     "college football | latest news & updates - ap news",
+    "do you know signs of a stroke? be fast are the words to remember",
     "el-sayed responds to stevens’s fiancée endorsing rogers - the hill",
     "former chiefs, falcons defensive end allen bailey dead at 37",
     "golden state valkyries make history with first wnba title in the team’s second year of existence - cnn",
