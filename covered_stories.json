@@ -369,10 +369,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76122034",
       "covered_at": "2026-11-01T22:35:04.970425+00:00"
+    },
+    {
+      "story_id": "9cf279bc2e70292e7a319fe950909f0fcab476187e3736cb22d8bb30eca359b9",
+      "title": "Tracking the 2026 Early Vote: Midterm Elections - NBC News",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5CNDhGdFFLbHU0dnFMZGZ5T2Z4LVNzYk5Mb0lHNXZhQW56U09sX1RmWmRLZmlvRnQtOHNHUlZlS3NZckF2WHF0LXVZOHROTTBCMnQzbkM2X1JCYkY5RGpwamRubEc4M3lPaFE?oc=5",
+      "source": "NBC News via Google News",
+      "published_at": "2026-11-02T02:40:07+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76128143",
+      "covered_at": "2026-11-02T03:03:03.281051+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-01T22:35:04.970443+00:00",
+  "updated_at": "2026-11-02T03:03:03.281067+00:00",
   "story_ids": [
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
@@ -399,6 +409,7 @@
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "948faff7cdaed7c371648ca4dc34b953f6ff14c1656a1564f62e0b0a07616462",
     "9a053346fb5b38e187aa7580433f5b177b20f191f25bcc2725524c086395f0bf",
+    "9cf279bc2e70292e7a319fe950909f0fcab476187e3736cb22d8bb30eca359b9",
     "ad0aea9fca8e933039c0124d3e61044bd6b92caab3c8bc0f50d3aab04b17ae34",
     "b2bfc913b924b2a2becf8bf281bb6e2aa1f29cbe426d34a06bc3170f902844fa",
     "b50099f41bc093b957ce9b7596b079c8ba0728eb62601b970ff06f3028b29711",
@@ -426,6 +437,7 @@
     "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBscF9PZzh5MHFsTGlQMzFZMkRHaDdBbmdwSFhoMGhRb0pwZzB2b2FDNXZNcUlLVnl6WlpTWFVsRXNmQlphSFd1WTdPSWQ0VUlr?oc=5",
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1DVGVUcl95ZUJpNjQwRlQ1UGFiS1FvZURuRy1SRXVhdVlnREtMOW93d0NZY1c2dHJacGlfNUFJd3ZFZ3JtdXVnOFBhUVlWWHBXdnBzTHJuU09lbUE?oc=5",
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE91a3B6OU83QjhXTGpDWDRNS1hWOHZKMFZubm9manM3dUY1MmEwbHhVUDZRdGJIcnRWUllqWmxuMkxrU3I3ZXhqLUlqNnFNQ29nd2VGbUlDSnNZMW8?oc=5",
+    "https://news.google.com/rss/articles/CBMiakFVX3lxTE5CNDhGdFFLbHU0dnFMZGZ5T2Z4LVNzYk5Mb0lHNXZhQW56U09sX1RmWmRLZmlvRnQtOHNHUlZlS3NZckF2WHF0LXVZOHROTTBCMnQzbkM2X1JCYkY5RGpwamRubEc4M3lPaFE?oc=5",
     "https://news.google.com/rss/articles/CBMie0FVX3lxTE5jYVE1T3A5aDdnXzNOWUhrRXoyZEhiX3dLRXlfTXhoNkFaUkh5c1U4TUw3eTZHY1NCSlhtVno2d0dDNUttSDBvYVY1NUl2LUNBYVRObmt3UVlueHY5TDU3YkI3WUhCQ0x4aHRJMXFLZmFfWmJqWGdZaE56NA?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
@@ -481,6 +493,7 @@
     "sitemap - october 2026 - cnn",
     "the fight for battleground state pennsylvania - cnn",
     "top federal prosecutor in alaska says criminal probe underway over would-be spoiler senate candidate",
+    "tracking the 2026 early vote: midterm elections - nbc news",
     "trump administration will allow pharmacies to make popular peptides",
     "trump defends ramaswamy ad as top republicans call for taking it down",
     "trump offers $1m reward for voter fraud tips that result in conviction",
