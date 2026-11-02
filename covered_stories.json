@@ -379,10 +379,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76128143",
       "covered_at": "2026-11-02T03:03:03.281051+00:00"
+    },
+    {
+      "story_id": "d79e7a4f9ed40e8de31b2fc36cb58218f3a663bdca374ad7c7b6cc7904aafae8",
+      "title": "Tracking the DOJ’s effort to get U.S. voter registration data - NBC News",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeTJpLXRiM0o5ci12VHV5MnlPYzVzWUF1MkZiOUktMnZMZzZscmNiNVA3UW1UY3piYUk4MlM1dV9MNVZlSjZ5eVo1SDM4TjZvS1JBOXVsaEh3X2hkak5CZVB4bmhPc3NnaW14X21Nd2IzLTQwTFlrM0ZvaW1rQ2ZIa0J4cWE2U0VySGFlSWRzYVFmNl9KU1VScl9TeG1KOFRJRlkwZjRraE1HTEZMcjNLTVR4eG0?oc=5",
+      "source": "NBC News via Google News",
+      "published_at": "2026-11-02T06:39:42+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76131088",
+      "covered_at": "2026-11-02T07:16:00.448498+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-02T03:03:03.281067+00:00",
+  "updated_at": "2026-11-02T07:16:00.448513+00:00",
   "story_ids": [
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
@@ -417,6 +427,7 @@
     "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
     "d1767680c1eaa50024d31cc55f338decb823d9bd157da197014e3882c735d230",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
+    "d79e7a4f9ed40e8de31b2fc36cb58218f3a663bdca374ad7c7b6cc7904aafae8",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
     "d979adbdf9242c075ed55ff2212d57188e192f43a890b51202c86d82c6038a32",
     "eeb765080bfe073c7f9621f1784ba621fa21174bf14a931d76ae7e785394c9a7",
@@ -449,6 +460,7 @@
     "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQnllLTBrcGNZU1l2SnhEdzdkLUtTUW81OWdQZXVWX051OUlxRk5aeURPREFUZkpCSlRIWXE5NUFwRnRMMTJwYU4wZ1hyTzNyeUE3eV9NQkpKVWl0bkpNZjJYQ3RCVnZnLXB5akVVR0VGRm1YZWtncVN3VW1Gb2l0dnljb2N2VEp5cWMyQWN5WDEzQVhyVHNQRnZhVnQ2SEtsU2lpVzVR?oc=5",
     "https://news.google.com/rss/articles/CBMipgFBVV95cUxPcmlKdFVDcEpQYV90YTRvTWRaMFBtUENmcERMUk9kWDVwd1M2clVxUkViUVNiV1M0ZjBEZHpwai1kaHdNOUE0cWZfQy1yMUIxVUlXUFVkTm54YnhWZEhyYmUyanNRbHZzU0ljSVBEZ1h5a0NYczdTMXpGQnNoaXFvWEtKTzUtdUViMkNlY3VIY1FWS2N3bWpqeUpTTHhjRy1JUVQ4NTNn?oc=5",
     "https://news.google.com/rss/articles/CBMirAFBVV95cUxPUlRWdElCT21MdGllQ29QbmxreHhfeTJvaUQ5Rjd2VndKSFRqSmJVMEhKY1VpOTNYWm1zZklsVWVjY0FHbDZxenZUa2NFaWQ0NEluY1ZXV1lqSWNPOWVyMXZ4eGhuQnkxLWVha01PVlhLb2l4Y2RzdENjSTQ0c3UweG5qTFZiOWE1MHFoVllsQjdqeURjUUxfSHpCWnlwNFdnR0N1Y2h1dUw5VElo?oc=5",
+    "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeTJpLXRiM0o5ci12VHV5MnlPYzVzWUF1MkZiOUktMnZMZzZscmNiNVA3UW1UY3piYUk4MlM1dV9MNVZlSjZ5eVo1SDM4TjZvS1JBOXVsaEh3X2hkak5CZVB4bmhPc3NnaW14X21Nd2IzLTQwTFlrM0ZvaW1rQ2ZIa0J4cWE2U0VySGFlSWRzYVFmNl9KU1VScl9TeG1KOFRJRlkwZjRraE1HTEZMcjNLTVR4eG0?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZHlITHluSTJxbUwzMHlYdThlWTdxVFZlWGdGV3VoZmhPdW5yTmRFQ2tXWEZxZHg5YkFVZzZERWVILThLWmFPSW9SSjVhTk9LUVowQk84U2JZdGtJVmF6VWRDUmNUV241UF90cm1EQ1dHc0N0UUh6enJrOS1Qa2ZqaWZsbGM1bkpQc2pTSmVvbVRCcC1WLXZmN3drRXlPZG5RaWtNdUhmWVQ5allzNlc1Y1NNT0hOV3hxOXFBMUpRWGJiUQ?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPS2FCU1JLU21rSExaT0VkQ0lyME5UVGdBdzVKLTdidWVWdFZxTkV0ZDlOaHliNWQybWZBOHA3Yl9wNWFmTzB1bWVfeHhYVS1NNUdoQTFFc1VySW5QMFBaTlFTQWpJU1k1VEdydE5iNF9XWXVyS2QtT0gyQmpia29NMmVKUUdoSW8xTlpxVnZ0bWF4cTRhOEN2SVowX2haZHk4bXhkWE5MakxxRnNFRGIxaEFEeFFOSDl6aC1CTnpEbzJudw?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
@@ -494,6 +506,7 @@
     "the fight for battleground state pennsylvania - cnn",
     "top federal prosecutor in alaska says criminal probe underway over would-be spoiler senate candidate",
     "tracking the 2026 early vote: midterm elections - nbc news",
+    "tracking the doj’s effort to get u.s. voter registration data - nbc news",
     "trump administration will allow pharmacies to make popular peptides",
     "trump defends ramaswamy ad as top republicans call for taking it down",
     "trump offers $1m reward for voter fraud tips that result in conviction",
