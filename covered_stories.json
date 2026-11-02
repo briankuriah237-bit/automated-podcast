@@ -389,12 +389,23 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76131088",
       "covered_at": "2026-11-02T07:16:00.448498+00:00"
+    },
+    {
+      "story_id": "025ab66d38555e88026188fe7a7c18ba66aeaf60417f8f44d5a3de38e58e7248",
+      "title": "How to watch the US midterms like a pro - Politico",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNOG16VERxcVFNQThETVBBRV9VeWtaM2pzRndNVlN6VTV0TUJOMXJvMWxvTG01cUI5ZDR0WW9HYkQ0Y3VLQUVFMHZ1RUhVNUVBYXZoSTVLaUVsUUZ0VWpPeHlqX2NIQkNYbkVUZl9sWWJhdXpGQmUwZk5oR0U5d3l4UFFzOUd2WWhYUXFWTmVNRXdGX0NkcWZ2Y3RSbDFocVVQcTRaQVBISlQ?oc=5",
+      "source": "Politico via Google News",
+      "published_at": "2026-11-02T22:23:08+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76143833",
+      "covered_at": "2026-11-02T22:40:40.800042+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-02T07:16:00.448513+00:00",
+  "updated_at": "2026-11-02T22:40:40.800052+00:00",
   "story_ids": [
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
+    "025ab66d38555e88026188fe7a7c18ba66aeaf60417f8f44d5a3de38e58e7248",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
@@ -459,6 +470,7 @@
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
     "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQnllLTBrcGNZU1l2SnhEdzdkLUtTUW81OWdQZXVWX051OUlxRk5aeURPREFUZkpCSlRIWXE5NUFwRnRMMTJwYU4wZ1hyTzNyeUE3eV9NQkpKVWl0bkpNZjJYQ3RCVnZnLXB5akVVR0VGRm1YZWtncVN3VW1Gb2l0dnljb2N2VEp5cWMyQWN5WDEzQVhyVHNQRnZhVnQ2SEtsU2lpVzVR?oc=5",
     "https://news.google.com/rss/articles/CBMipgFBVV95cUxPcmlKdFVDcEpQYV90YTRvTWRaMFBtUENmcERMUk9kWDVwd1M2clVxUkViUVNiV1M0ZjBEZHpwai1kaHdNOUE0cWZfQy1yMUIxVUlXUFVkTm54YnhWZEhyYmUyanNRbHZzU0ljSVBEZ1h5a0NYczdTMXpGQnNoaXFvWEtKTzUtdUViMkNlY3VIY1FWS2N3bWpqeUpTTHhjRy1JUVQ4NTNn?oc=5",
+    "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNOG16VERxcVFNQThETVBBRV9VeWtaM2pzRndNVlN6VTV0TUJOMXJvMWxvTG01cUI5ZDR0WW9HYkQ0Y3VLQUVFMHZ1RUhVNUVBYXZoSTVLaUVsUUZ0VWpPeHlqX2NIQkNYbkVUZl9sWWJhdXpGQmUwZk5oR0U5d3l4UFFzOUd2WWhYUXFWTmVNRXdGX0NkcWZ2Y3RSbDFocVVQcTRaQVBISlQ?oc=5",
     "https://news.google.com/rss/articles/CBMirAFBVV95cUxPUlRWdElCT21MdGllQ29QbmxreHhfeTJvaUQ5Rjd2VndKSFRqSmJVMEhKY1VpOTNYWm1zZklsVWVjY0FHbDZxenZUa2NFaWQ0NEluY1ZXV1lqSWNPOWVyMXZ4eGhuQnkxLWVha01PVlhLb2l4Y2RzdENjSTQ0c3UweG5qTFZiOWE1MHFoVllsQjdqeURjUUxfSHpCWnlwNFdnR0N1Y2h1dUw5VElo?oc=5",
     "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeTJpLXRiM0o5ci12VHV5MnlPYzVzWUF1MkZiOUktMnZMZzZscmNiNVA3UW1UY3piYUk4MlM1dV9MNVZlSjZ5eVo1SDM4TjZvS1JBOXVsaEh3X2hkak5CZVB4bmhPc3NnaW14X21Nd2IzLTQwTFlrM0ZvaW1rQ2ZIa0J4cWE2U0VySGFlSWRzYVFmNl9KU1VScl9TeG1KOFRJRlkwZjRraE1HTEZMcjNLTVR4eG0?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZHlITHluSTJxbUwzMHlYdThlWTdxVFZlWGdGV3VoZmhPdW5yTmRFQ2tXWEZxZHg5YkFVZzZERWVILThLWmFPSW9SSjVhTk9LUVowQk84U2JZdGtJVmF6VWRDUmNUV241UF90cm1EQ1dHc0N0UUh6enJrOS1Qa2ZqaWZsbGM1bkpQc2pTSmVvbVRCcC1WLXZmN3drRXlPZG5RaWtNdUhmWVQ5allzNlc1Y1NNT0hOV3hxOXFBMUpRWGJiUQ?oc=5",
@@ -489,6 +501,7 @@
     "golden state valkyries make history with first wnba title in the team’s second year of existence - cnn",
     "headlines - politico",
     "health insurance plan costs on healthcare.gov to rise by double digits in 2027 - the hill",
+    "how to watch the us midterms like a pro - politico",
     "hugh jackman, william shatner and more stars pay tribute to patrick stewart at 86",
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "ilhan omar campaigns with hasan piker despite controversy - cnn",
