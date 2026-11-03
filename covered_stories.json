@@ -399,10 +399,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76143833",
       "covered_at": "2026-11-02T22:40:40.800042+00:00"
+    },
+    {
+      "story_id": "253f6f9c33ac8b85c0108e444a05fdd74ec49270809f6fe88856e43deb12d69d",
+      "title": "US to mediate new round of negotiations to end Russia-Ukraine war - Politico",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQTmd4MGlCNkFaMVd1YWxXRXBsYmZOMXZ0YW5jdE5wUXBWX3RaVjZDOEFvaWhqLUMtQ0tZN1hReWxvZkFEUjQwUVBLcTNFUHRZRW1QQzFMU2dSdUY3NldPUlJfbER0cFJyaTBsZ0hGY1daWTV3RUkzaDRSdHlyMWRmVjFuQWJuZmx0WGtMR3RmTG80QQ?oc=5",
+      "source": "Politico via Google News",
+      "published_at": "2026-11-03T02:38:00+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76146268",
+      "covered_at": "2026-11-03T03:00:46.678164+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-02T22:40:40.800052+00:00",
+  "updated_at": "2026-11-03T03:00:46.678178+00:00",
   "story_ids": [
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "025ab66d38555e88026188fe7a7c18ba66aeaf60417f8f44d5a3de38e58e7248",
@@ -410,6 +420,7 @@
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
+    "253f6f9c33ac8b85c0108e444a05fdd74ec49270809f6fe88856e43deb12d69d",
     "26d3851e98699191aea4d1436584e2b7cde35ca8d54508831aadbf6870708c9a",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
     "2ff52641bea9bf8c987323449b50974958bf2410dd6363e6a19880f7a1e464c3",
@@ -466,6 +477,7 @@
     "https://news.google.com/rss/articles/CBMihAFBVV95cUxPZU9tY3oxSE9tTG4ybjhtTUN4U0E5bmxreG1jM2pXSmsyZXFhRXZKRjRxQndvZFpPMEI4QWFjZUNzNW0yeV9UdVJLM3lQdVZ1bi1kVkFqRV9kb1ZwRHB4elNQSVhQeGI3Y3hjQnB3VEZ6S3o3QTFWMkZwVzdHbFdjNEJWNlbSAYoBQVVfeXFMTVFzWThsbTNOUE5ia0FSTmhkQzBJLU5ac2x0cEFjM2xJMWZya1cyeUJZZ2NzNlVHYmFPYVdRcVNwNDZMZHRLRlY5VFlOQWRkZHEzcUFyRXdMaVZjd3c5cTVfSkxzV29UTXNjMDczTHhXTXUxbDRBU0pIOEliXzBhNnVtclNGZGxfMjNn?oc=5",
     "https://news.google.com/rss/articles/CBMihgFBVV95cUxOUmppbVNjcVhOcDFkTm1vV1UwQXJFenM3YU9yZktpWVFOTVk1YnJyWFNYRWdGdVJZc21HNlN6ZGRQNDZLQUZHanByazhDeTRwQkxOMWpuRGhCaUlJYzIxWjlqMW4tc0xualpJSDZ3OHczelQ1d1Z1ckx4X0dWU0RIU184Mkt4Z9IBiwFBVV95cUxQTHg0Zk9iZUMxV1lEcHRhaGhaQjFzcHhySV9qWlNpUERqWTRVWGZZekhWcFJxenFNUi01LXZSUERhSmUyaFU0aTRDOXBSU2pjT193QUhoYXNvdzc2V0xuTTlqMW5ncURscmhoOHNDdTNfdkZNc01GN214TDJsSHNEVmU3NkRKS2pxWmZF?oc=5",
     "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPSERWblZHOHNMSEhoVGVibUhnTWJ1dV9Yd0FhWDBjaEdENlhWR01tQ0lqWTJkenctUjRxTHhCTm4tcmt4R2x6WkhjZUN4Y2dNS0lRdUsxVS1YMWhtVXdZT1J5LS14NEQ4UTYwZzFwaVNQSHNudlJQTjFKQzFRZDhxSGxhN1AxR1Nx?oc=5",
+    "https://news.google.com/rss/articles/CBMikgFBVV95cUxQTmd4MGlCNkFaMVd1YWxXRXBsYmZOMXZ0YW5jdE5wUXBWX3RaVjZDOEFvaWhqLUMtQ0tZN1hReWxvZkFEUjQwUVBLcTNFUHRZRW1QQzFMU2dSdUY3NldPUlJfbER0cFJyaTBsZ0hGY1daWTV3RUkzaDRSdHlyMWRmVjFuQWJuZmx0WGtMR3RmTG80QQ?oc=5",
     "https://news.google.com/rss/articles/CBMilAFBVV95cUxOWkFFcXl0VlhURHlMTS1HUk5sWVp2QkF0a1pPQ3RuNW9RUExlZjhkS0lFX0dvZUl4aUZnYmdGZVp2aS12aVNNUnI5a2pRbG9XUlo3bE82NTFQcW5aUUVENlRzZHFhNVQ1Q2lGYU5sbGlxYmk3a0VqZjhLclhtUDdqcjZKb2RGV0x1V0hFNG50b3c1cWVm0gGaAUFVX3lxTE1sWXE3NVYyV01UNWlma0VreGNtTk9PcFQ2dW9SYmV6bnVwNnI1ejJzWk5TTnRoem11bHJqaHhfa0RIUzlsY0NRVkFiMHJFZllKNXlkUnAyXzJlclMzSUs2Z0JYajA4MzRxUm5YMldJTTlfSGFBVXl2Q0NMUlZadFNMdVA2N01mUlpUTms3VHdXaHd0MHNUOU05U2c?oc=5",
     "https://news.google.com/rss/articles/CBMiogFBVV95cUxQamo1WlhRUTl4eGFicHo0cllPQ0s2Q051UDNTb1o1UGI1bUVsT1RIVGxIdXF4YmNGSWlxelpxQkE1NjVVTkhXTU5mRTNRRVVqQ2tBc2pRUktmcU4xRFFLQWdEby03NDBpR0VvWEhPWThhNGE0cVhCdFMxUlp5RVF2Njl1VUZYN0kxQ2tiOVhPQTZ5eUFDLWp0ak1BZDNqTUZfVFE?oc=5",
     "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQnllLTBrcGNZU1l2SnhEdzdkLUtTUW81OWdQZXVWX051OUlxRk5aeURPREFUZkpCSlRIWXE5NUFwRnRMMTJwYU4wZ1hyTzNyeUE3eV9NQkpKVWl0bkpNZjJYQ3RCVnZnLXB5akVVR0VGRm1YZWtncVN3VW1Gb2l0dnljb2N2VEp5cWMyQWN5WDEzQVhyVHNQRnZhVnQ2SEtsU2lpVzVR?oc=5",
@@ -524,6 +536,7 @@
     "trump defends ramaswamy ad as top republicans call for taking it down",
     "trump offers $1m reward for voter fraud tips that result in conviction",
     "u.s. department of justice - ap news",
+    "us to mediate new round of negotiations to end russia-ukraine war - politico",
     "viral massachusetts lesbian bar announces it will be 'soft closing' after easing mask rules",
     "watch: billy idol surprises students with musical instruments",
     "world series champion milwaukee brewers finally the toast of baseball - usa today",
