@@ -409,10 +409,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76146268",
       "covered_at": "2026-11-03T03:00:46.678164+00:00"
+    },
+    {
+      "story_id": "7d19c0db9959055bf4aabc7a20eaaf46c42bc55e0915cc165eaa0108bfe50c38",
+      "title": "Latest on POLITICO - Politico",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBuc21aQkhLQzlBMG1wZU16Rk5YMWRid0pEYjA1OWhEc1RKdjY1b09BcWh5THBvT3RaVjg4TTg1R3JhZGd0T01PeTNnTQ?oc=5",
+      "source": "Politico via Google News",
+      "published_at": "2026-11-03T06:16:49+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76148267",
+      "covered_at": "2026-11-03T07:06:12.324672+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-03T03:00:46.678178+00:00",
+  "updated_at": "2026-11-03T07:06:12.324684+00:00",
   "story_ids": [
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "025ab66d38555e88026188fe7a7c18ba66aeaf60417f8f44d5a3de38e58e7248",
@@ -434,6 +444,7 @@
     "6aec92d1f873b95f6d77e71ce122409ac939b765da9a000a7b7275b2b9fc0bc0",
     "6da9300a30bfdb7f2de2c4ca2faa0a661d1b0e50340c1214269f673c0cc127e4",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
+    "7d19c0db9959055bf4aabc7a20eaaf46c42bc55e0915cc165eaa0108bfe50c38",
     "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "908e1da1a36e8a505a02bdf0beb4603da293535e233aef9697a8458f5266e514",
@@ -466,6 +477,7 @@
     "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQMnBnNFZDVnVlUV8yMjZWRHRGR1lKOXNHMXVhVHdLUFlQLXhHTWMzbWd1Q1B0b1plOUNkb0RjdTNTcHU1ZnBiYml5ZERuMzdOalQ2Z1JwTlI0TFpPUzE2ZEhyNlA4NDFMMFRyYW11UnE1WEt4X3d5cGxnRXlTNENZMGpmUkhJN1Bob3l3UU9NbXl3Rl95UlpZRDh1NnpLaVNobmlOR0ZMU2V5TW5rV1Y2UERrN1UxOGZrVEhRZERpaFRCLTk5WHZzN09BU2FZR3h4dEhoay1fZ0JzbVFBNnhBVEZB?oc=5",
     "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOOF9wWHVlcXhsc1RKWVVaYlhJc0tvTkdwT3BVOGJUV2hNcExqcTlsNjlPd2liWnNRVFJWTDJ4UVpkNmhLVVViRDROM0poVmpINklrZFltSWpiVFVWbUJQMVplcl9idlo4NFF6VjU4dXlEcTV0SFczSkFzT3czZExra3pMR3kxTERrQThoV0xrSW9pSUNSYjd3dU8tVHU2MVB2U3cyNEZhWHQ0MWl6em1wQkdsdC1uSW9XbS00UzdOMm93aF9aMXZWem9KQnd1eDdtcUdEVk84eG1CU25KdEVTb0s3WQ?oc=5",
     "https://news.google.com/rss/articles/CBMiREFVX3lxTFAwRHNwRVVrUGtMdlJEMEpUcEswNUY3eFhtVVBkbUhvOTlZNExzdmlHa21neHJuZ3hFUGI2RENpci0yQi1R?oc=5",
+    "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBuc21aQkhLQzlBMG1wZU16Rk5YMWRid0pEYjA1OWhEc1RKdjY1b09BcWh5THBvT3RaVjg4TTg1R3JhZGd0T01PeTNnTQ?oc=5",
     "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9BS2lMcWVoRUFmbUg3clFmemhrdDFidF84ZVJ3dnVQWko3LVpwR0p5N2ZnSXJtN2trMk1ILXlkUXJBbjlqcTF2eA?oc=5",
     "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBscF9PZzh5MHFsTGlQMzFZMkRHaDdBbmdwSFhoMGhRb0pwZzB2b2FDNXZNcUlLVnl6WlpTWFVsRXNmQlphSFd1WTdPSWQ0VUlr?oc=5",
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1DVGVUcl95ZUJpNjQwRlQ1UGFiS1FvZURuRy1SRXVhdVlnREtMOW93d0NZY1c2dHJacGlfNUFJd3ZFZ3JtdXVnOFBhUVlWWHBXdnBzTHJuU09lbUE?oc=5",
@@ -519,6 +531,7 @@
     "ilhan omar campaigns with hasan piker despite controversy - cnn",
     "judge questions trump administration’s need to target noncitizen voters",
     "kildunne drops to bench as england ring changes",
+    "latest on politico - politico",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "mike rogers claims he’s ahead by 7 percent on ballots returned so far ‘by our models’ - the hill",
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
