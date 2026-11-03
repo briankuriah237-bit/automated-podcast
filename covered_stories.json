@@ -419,11 +419,22 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76148267",
       "covered_at": "2026-11-03T07:06:12.324672+00:00"
+    },
+    {
+      "story_id": "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
+      "title": "Spain's transport minister steps down 6 days after high-speed train crash that killed 69 people",
+      "url": "https://www.pbs.org/newshour/world/spains-transport-minister-steps-down-6-days-after-high-speed-train-crash-that-killed-69-people",
+      "source": "PBS NewsHour",
+      "published_at": "2026-11-03T22:27:17+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76163630",
+      "covered_at": "2026-11-03T22:45:54.256578+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-03T07:06:12.324684+00:00",
+  "updated_at": "2026-11-03T22:45:54.256591+00:00",
   "story_ids": [
+    "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "025ab66d38555e88026188fe7a7c18ba66aeaf60417f8f44d5a3de38e58e7248",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
@@ -509,7 +520,8 @@
     "https://www.npr.org/2026/11/01/nx-s1-6025502/stroke-acronym-be-fast",
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
     "https://www.nytimes.com/2026/10/27/us/politics/california-ballots-noncitizens.html",
-    "https://www.pbs.org/newshour/politics/top-federal-prosecutor-in-alaska-says-criminal-probe-underway-over-would-be-spoiler-senate-candidate"
+    "https://www.pbs.org/newshour/politics/top-federal-prosecutor-in-alaska-says-criminal-probe-underway-over-would-be-spoiler-senate-candidate",
+    "https://www.pbs.org/newshour/world/spains-transport-minister-steps-down-6-days-after-high-speed-train-crash-that-killed-69-people"
   ],
   "titles": [
     "2026 senate battleground polls: midterm primary trends - nbc news",
@@ -541,6 +553,7 @@
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
     "sitemap - october 2026 - cnn",
+    "spain's transport minister steps down 6 days after high-speed train crash that killed 69 people",
     "the fight for battleground state pennsylvania - cnn",
     "top federal prosecutor in alaska says criminal probe underway over would-be spoiler senate candidate",
     "tracking the 2026 early vote: midterm elections - nbc news",
