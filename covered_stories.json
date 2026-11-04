@@ -429,15 +429,26 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76163630",
       "covered_at": "2026-11-03T22:45:54.256578+00:00"
+    },
+    {
+      "story_id": "0713d34ed96b58c5bf4b2c42a8efd3f12880bb3bc4b2e057509a9ebc53fe75c9",
+      "title": "Ohio Ballot Measures Midterm Vote 2026: Live Election Results - NBC News",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1pLXJod0s3eUtuallCZ0l6OEhubmN0RjdDQWlFRWtOZ05xd3VXNl9aY05XLThkdVJDRS1GTE5DLW0ybktaVXdxTW00QTN2X3BhRGxXYmp6QW9pUjNFUGtkS2Q2TzVzbW5zMXZGR3ZPOFBRWXd1TEpN?oc=5",
+      "source": "NBC News via Google News",
+      "published_at": "2026-11-04T02:36:56+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76165567",
+      "covered_at": "2026-11-04T02:55:27.935513+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-03T22:45:54.256591+00:00",
+  "updated_at": "2026-11-04T02:55:27.935523+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "025ab66d38555e88026188fe7a7c18ba66aeaf60417f8f44d5a3de38e58e7248",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
+    "0713d34ed96b58c5bf4b2c42a8efd3f12880bb3bc4b2e057509a9ebc53fe75c9",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
@@ -494,6 +505,7 @@
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1DVGVUcl95ZUJpNjQwRlQ1UGFiS1FvZURuRy1SRXVhdVlnREtMOW93d0NZY1c2dHJacGlfNUFJd3ZFZ3JtdXVnOFBhUVlWWHBXdnBzTHJuU09lbUE?oc=5",
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE91a3B6OU83QjhXTGpDWDRNS1hWOHZKMFZubm9manM3dUY1MmEwbHhVUDZRdGJIcnRWUllqWmxuMkxrU3I3ZXhqLUlqNnFNQ29nd2VGbUlDSnNZMW8?oc=5",
     "https://news.google.com/rss/articles/CBMiakFVX3lxTE5CNDhGdFFLbHU0dnFMZGZ5T2Z4LVNzYk5Mb0lHNXZhQW56U09sX1RmWmRLZmlvRnQtOHNHUlZlS3NZckF2WHF0LXVZOHROTTBCMnQzbkM2X1JCYkY5RGpwamRubEc4M3lPaFE?oc=5",
+    "https://news.google.com/rss/articles/CBMid0FVX3lxTE1pLXJod0s3eUtuallCZ0l6OEhubmN0RjdDQWlFRWtOZ05xd3VXNl9aY05XLThkdVJDRS1GTE5DLW0ybktaVXdxTW00QTN2X3BhRGxXYmp6QW9pUjNFUGtkS2Q2TzVzbW5zMXZGR3ZPOFBRWXd1TEpN?oc=5",
     "https://news.google.com/rss/articles/CBMie0FVX3lxTE5jYVE1T3A5aDdnXzNOWUhrRXoyZEhiX3dLRXlfTXhoNkFaUkh5c1U4TUw3eTZHY1NCSlhtVno2d0dDNUttSDBvYVY1NUl2LUNBYVRObmt3UVlueHY5TDU3YkI3WUhCQ0x4aHRJMXFLZmFfWmJqWGdZaE56NA?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
@@ -548,6 +560,7 @@
     "mike rogers claims he’s ahead by 7 percent on ballots returned so far ‘by our models’ - the hill",
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
     "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
+    "ohio ballot measures midterm vote 2026: live election results - nbc news",
     "oregon ducks parting ways with oc drew mehringer - ducks wire",
     "politics: latest and breaking political news today - politico",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
