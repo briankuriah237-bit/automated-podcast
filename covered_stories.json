@@ -479,10 +479,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76186098",
       "covered_at": "2026-11-05T07:15:18.910450+00:00"
+    },
+    {
+      "story_id": "b41dcc84e96ecf29ae724b3f998680af0e295b042a13ab8bb7af75987ef26e68",
+      "title": "2026 Arizona Proposition 144 Election Live Results - AP News",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQYkNxSEF1NnM1amE2RS1PMEUyVkZlZk9EcnRQdU0zQVhnVkxwTHlYS0ZTMDlsV3dzSVZrX3A1eUl0SlRTT05yVU1tTzR0TEhGUXNoaGxpR3ZaRkl3Rjh6VnE4Mnp3OC1fWlg0WkF0YXVaOTJEeUxHcFlyMXNqNF9jVg?oc=5",
+      "source": "Associated Press via Google News",
+      "published_at": "2026-11-05T22:36:48+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76199888",
+      "covered_at": "2026-11-05T22:52:28.164708+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-05T07:15:18.910470+00:00",
+  "updated_at": "2026-11-05T22:52:28.164718+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -519,6 +529,7 @@
     "9cf279bc2e70292e7a319fe950909f0fcab476187e3736cb22d8bb30eca359b9",
     "ad0aea9fca8e933039c0124d3e61044bd6b92caab3c8bc0f50d3aab04b17ae34",
     "b2bfc913b924b2a2becf8bf281bb6e2aa1f29cbe426d34a06bc3170f902844fa",
+    "b41dcc84e96ecf29ae724b3f998680af0e295b042a13ab8bb7af75987ef26e68",
     "b50099f41bc093b957ce9b7596b079c8ba0728eb62601b970ff06f3028b29711",
     "be5f08b5603989ed1871f3ffa72db93a43fb2e6dd50824a51368985f4c9917d7",
     "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
@@ -556,6 +567,7 @@
     "https://news.google.com/rss/articles/CBMie0FVX3lxTE5jYVE1T3A5aDdnXzNOWUhrRXoyZEhiX3dLRXlfTXhoNkFaUkh5c1U4TUw3eTZHY1NCSlhtVno2d0dDNUttSDBvYVY1NUl2LUNBYVRObmt3UVlueHY5TDU3YkI3WUhCQ0x4aHRJMXFLZmFfWmJqWGdZaE56NA?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
+    "https://news.google.com/rss/articles/CBMigAFBVV95cUxQYkNxSEF1NnM1amE2RS1PMEUyVkZlZk9EcnRQdU0zQVhnVkxwTHlYS0ZTMDlsV3dzSVZrX3A1eUl0SlRTT05yVU1tTzR0TEhGUXNoaGxpR3ZaRkl3Rjh6VnE4Mnp3OC1fWlg0WkF0YXVaOTJEeUxHcFlyMXNqNF9jVg?oc=5",
     "https://news.google.com/rss/articles/CBMiggFBVV95cUxPUExDWTZsajA0RFd3MEFVLUVkUEpBeksyNXhieURxS0NxR3EtbW1vU08teHBqc1BDTXVpY0pYZEhDMGVQbG1qQ1IzZko1dGJZbTFjNnNiRTNyeVhNTkRDRzg3VUZsbERVVkpWdTNvYU45NUpIdFJWM2lqQ1ExTHpVbUZn?oc=5",
     "https://news.google.com/rss/articles/CBMihAFBVV95cUxPZU9tY3oxSE9tTG4ybjhtTUN4U0E5bmxreG1jM2pXSmsyZXFhRXZKRjRxQndvZFpPMEI4QWFjZUNzNW0yeV9UdVJLM3lQdVZ1bi1kVkFqRV9kb1ZwRHB4elNQSVhQeGI3Y3hjQnB3VEZ6S3o3QTFWMkZwVzdHbFdjNEJWNlbSAYoBQVVfeXFMTVFzWThsbTNOUE5ia0FSTmhkQzBJLU5ac2x0cEFjM2xJMWZya1cyeUJZZ2NzNlVHYmFPYVdRcVNwNDZMZHRLRlY5VFlOQWRkZHEzcUFyRXdMaVZjd3c5cTVfSkxzV29UTXNjMDczTHhXTXUxbDRBU0pIOEliXzBhNnVtclNGZGxfMjNn?oc=5",
     "https://news.google.com/rss/articles/CBMihgFBVV95cUxOUmppbVNjcVhOcDFkTm1vV1UwQXJFenM3YU9yZktpWVFOTVk1YnJyWFNYRWdGdVJZc21HNlN6ZGRQNDZLQUZHanByazhDeTRwQkxOMWpuRGhCaUlJYzIxWjlqMW4tc0xualpJSDZ3OHczelQ1d1Z1ckx4X0dWU0RIU184Mkt4Z9IBiwFBVV95cUxQTHg0Zk9iZUMxV1lEcHRhaGhaQjFzcHhySV9qWlNpUERqWTRVWGZZekhWcFJxenFNUi01LXZSUERhSmUyaFU0aTRDOXBSU2pjT193QUhoYXNvdzc2V0xuTTlqMW5ncURscmhoOHNDdTNfdkZNc01GN214TDJsSHNEVmU3NkRKS2pxWmZF?oc=5",
@@ -584,6 +596,7 @@
     "https://www.pbs.org/newshour/world/spains-transport-minister-steps-down-6-days-after-high-speed-train-crash-that-killed-69-people"
   ],
   "titles": [
+    "2026 arizona proposition 144 election live results - ap news",
     "2026 senate battleground polls: midterm primary trends - nbc news",
     "3 dead in midair crash of 2 helicopters near oregon airport: sheriff",
     "a.i. and its dangers are embedded in the midterm elections",
