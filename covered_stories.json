@@ -459,10 +459,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76181117",
       "covered_at": "2026-11-04T22:47:45.374384+00:00"
+    },
+    {
+      "story_id": "fb15fb6765e3e1c23f5b695476f6292c4cec8d952c71e76be0f1f13c388f99fe",
+      "title": "Ohio Governor Election Live Results 2026 - AP News",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9JdV9udFVVU0Z2UENEMWhuMjF3TlI1MVpua2hxbS1tNFZQV3VTUVpIcWNZZ21BdVd3bEpzR1VwYWhJeWY5QUo3NlJYSUxveDFvdExWa0g2SV84N05Gbm15WUlsRjVVZU9PVjB5MzlWaTJ4VTA?oc=5",
+      "source": "Associated Press via Google News",
+      "published_at": "2026-11-05T02:43:01+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76184069",
+      "covered_at": "2026-11-05T03:07:44.397738+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-04T22:47:45.374398+00:00",
+  "updated_at": "2026-11-05T03:07:44.397751+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -509,6 +519,7 @@
     "df03c2f67aaf1a05028d5ee19df78d8493970263d025a73f607ab10d9bd62665",
     "eeb765080bfe073c7f9621f1784ba621fa21174bf14a931d76ae7e785394c9a7",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
+    "fb15fb6765e3e1c23f5b695476f6292c4cec8d952c71e76be0f1f13c388f99fe",
     "fe0de6112a30e4a00a8247fc7c6ea504c066158a1486ea4df9cf0b0aa9274fb8"
   ],
   "urls": [
@@ -528,6 +539,7 @@
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1DVGVUcl95ZUJpNjQwRlQ1UGFiS1FvZURuRy1SRXVhdVlnREtMOW93d0NZY1c2dHJacGlfNUFJd3ZFZ3JtdXVnOFBhUVlWWHBXdnBzTHJuU09lbUE?oc=5",
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE91a3B6OU83QjhXTGpDWDRNS1hWOHZKMFZubm9manM3dUY1MmEwbHhVUDZRdGJIcnRWUllqWmxuMkxrU3I3ZXhqLUlqNnFNQ29nd2VGbUlDSnNZMW8?oc=5",
     "https://news.google.com/rss/articles/CBMiakFVX3lxTE5CNDhGdFFLbHU0dnFMZGZ5T2Z4LVNzYk5Mb0lHNXZhQW56U09sX1RmWmRLZmlvRnQtOHNHUlZlS3NZckF2WHF0LXVZOHROTTBCMnQzbkM2X1JCYkY5RGpwamRubEc4M3lPaFE?oc=5",
+    "https://news.google.com/rss/articles/CBMic0FVX3lxTE9JdV9udFVVU0Z2UENEMWhuMjF3TlI1MVpua2hxbS1tNFZQV3VTUVpIcWNZZ21BdVd3bEpzR1VwYWhJeWY5QUo3NlJYSUxveDFvdExWa0g2SV84N05Gbm15WUlsRjVVZU9PVjB5MzlWaTJ4VTA?oc=5",
     "https://news.google.com/rss/articles/CBMid0FVX3lxTE1pLXJod0s3eUtuallCZ0l6OEhubmN0RjdDQWlFRWtOZ05xd3VXNl9aY05XLThkdVJDRS1GTE5DLW0ybktaVXdxTW00QTN2X3BhRGxXYmp6QW9pUjNFUGtkS2Q2TzVzbW5zMXZGR3ZPOFBRWXd1TEpN?oc=5",
     "https://news.google.com/rss/articles/CBMie0FVX3lxTE5jYVE1T3A5aDdnXzNOWUhrRXoyZEhiX3dLRXlfTXhoNkFaUkh5c1U4TUw3eTZHY1NCSlhtVno2d0dDNUttSDBvYVY1NUl2LUNBYVRObmt3UVlueHY5TDU3YkI3WUhCQ0x4aHRJMXFLZmFfWmJqWGdZaE56NA?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
@@ -586,6 +598,7 @@
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
     "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
     "ohio ballot measures midterm vote 2026: live election results - nbc news",
+    "ohio governor election live results 2026 - ap news",
     "oregon ducks parting ways with oc drew mehringer - ducks wire",
     "politics: latest and breaking political news today - politico",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
