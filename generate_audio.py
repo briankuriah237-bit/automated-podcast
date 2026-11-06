@@ -96,52 +96,52 @@ def main():
                     narration,
                     voice=VOICE,
                     speed=1.0,
-            ):
-                if audio is None:
-                    continue
+                ):
+                    if audio is None:
+                        continue
 
-                if hasattr(audio, "detach"):
-                    audio = audio.detach().cpu().numpy()
+                    if hasattr(audio, "detach"):
+                        audio = audio.detach().cpu().numpy()
 
-                samples = np.asarray(
-                    audio,
-                    dtype=np.float32,
-                ).reshape(-1)
+                    samples = np.asarray(
+                        audio,
+                        dtype=np.float32,
+                    ).reshape(-1)
 
-                if samples.size == 0:
-                    continue
+                    if samples.size == 0:
+                        continue
 
-                if segment_count > 0:
-                    silence_samples = int(
-                        SAMPLE_RATE
-                        * SILENCE_BETWEEN_SEGMENTS_SECONDS
-                    )
-
-                    audio_file.write(
-                        np.zeros(
-                            silence_samples,
-                            dtype=np.float32,
+                    if segment_count > 0:
+                        silence_samples = int(
+                            SAMPLE_RATE
+                            * SILENCE_BETWEEN_SEGMENTS_SECONDS
                         )
-                    )
-                    total_samples += silence_samples
 
-                audio_file.write(samples)
+                        audio_file.write(
+                            np.zeros(
+                                silence_samples,
+                                dtype=np.float32,
+                            )
+                        )
+                        total_samples += silence_samples
 
-                segment_count += 1
-                total_samples += samples.size
+                    audio_file.write(samples)
 
-                if segment_count == 1 or segment_count % 10 == 0:
-                    elapsed = time.monotonic() - started
-                    audio_minutes = (
-                        total_samples / SAMPLE_RATE / 60
-                    )
+                    segment_count += 1
+                    total_samples += samples.size
 
-                    print(
-                        f"Segments generated: {segment_count} | "
-                        f"Audio created: {audio_minutes:.1f} minutes | "
-                        f"Elapsed: {elapsed / 60:.1f} minutes",
-                        flush=True,
-                    )
+                    if segment_count == 1 or segment_count % 10 == 0:
+                        elapsed = time.monotonic() - started
+                        audio_minutes = (
+                            total_samples / SAMPLE_RATE / 60
+                        )
+
+                        print(
+                            f"Segments generated: {segment_count} | "
+                            f"Audio created: {audio_minutes:.1f} minutes | "
+                            f"Elapsed: {elapsed / 60:.1f} minutes",
+                            flush=True,
+                        )
 
             audio_file.flush()
 
