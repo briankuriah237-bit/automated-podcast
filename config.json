@@ -95,6 +95,54 @@
     {
       "name": "Bloomberg via Google News",
       "url": "https://news.google.com/rss/search?q=site%3Abloomberg.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "NPR National",
+      "url": "https://feeds.npr.org/1003/rss.xml"
+    },
+    {
+      "name": "NPR Technology",
+      "url": "https://feeds.npr.org/1019/rss.xml"
+    },
+    {
+      "name": "NBC News Politics",
+      "url": "https://feeds.nbcnews.com/nbcnews/public/politics"
+    },
+    {
+      "name": "NBC News Business",
+      "url": "https://feeds.nbcnews.com/nbcnews/public/business"
+    },
+    {
+      "name": "Fox News Politics",
+      "url": "https://moxie.foxnews.com/google-publisher/politics.xml"
+    },
+    {
+      "name": "Fox News U.S.",
+      "url": "https://moxie.foxnews.com/google-publisher/us.xml"
+    },
+    {
+      "name": "U.S. News - National",
+      "url": "https://www.usnews.com/rss/news"
+    },
+    {
+      "name": "ProPublica Investigations",
+      "url": "https://www.propublica.org/feeds/propublica/main"
+    },
+    {
+      "name": "Christian Science Monitor - U.S.",
+      "url": "https://rss.csmonitor.com/feeds/usa"
+    },
+    {
+      "name": "Reuters U.S. via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Areuters.com%2Fworld%2Fus-news&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "AP Politics via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Aapnews.com%2Fhub%2Fpolitics&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "Bloomberg U.S. Economy via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Abloomberg.com+US+economy&hl=en-US&gl=US&ceid=US%3Aen"
     }
   ],
   "max_story_age_hours": 24,
