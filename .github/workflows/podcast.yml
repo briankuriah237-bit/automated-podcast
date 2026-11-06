@@ -79,11 +79,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --no-cache-dir -r requirements.txt
 
-      - name: Check Gemini API key
+      - name: Check AI provider API keys
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python -c "import os; assert os.getenv('GEMINI_API_KEY'), 'Missing GEMINI_API_KEY repository secret'"
+          python -c "import os; assert os.getenv('GROQ_API_KEY') or os.getenv('GEMINI_API_KEY'), 'Add GROQ_API_KEY or GEMINI_API_KEY to repository secrets'"
 
       - name: Check Spreaker configuration
         env:
@@ -95,8 +96,10 @@ jobs:
       - name: Fetch a new U.S. news story
         run: python fetch_news.py
 
-      - name: Generate podcast script
+      - name: Generate podcast script (Groq primary, Gemini fallback)
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_TEXT_MODEL: openai/gpt-oss-120b
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TEXT_MODEL: gemini-3.5-flash-lite
         run: python generate_script.py
@@ -104,8 +107,10 @@ jobs:
       - name: Validate and extract narration
         run: python clean_script.py
 
-      - name: Generate episode title, description, and tags
+      - name: Generate episode title, description, and tags (Groq primary, Gemini fallback)
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_TEXT_MODEL: openai/gpt-oss-120b
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TEXT_MODEL: gemini-3.5-flash-lite
         run: |
@@ -132,7 +137,11 @@ jobs:
 
       - name: Generate podcast audio locally with Kokoro
         env:
-          KOKORO_VOICE: am_michael
+          KOKORO_VOICE: af_heart
+          KOKORO_TORCH_THREADS: "4"
+          OMP_NUM_THREADS: "4"
+          MKL_NUM_THREADS: "4"
+          OPENBLAS_NUM_THREADS: "4"
         run: python generate_audio.py
 
       - name: Upload episode to Spreaker as an unpublished draft
