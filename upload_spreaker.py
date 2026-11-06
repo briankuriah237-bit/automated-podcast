@@ -233,11 +233,10 @@ def main():
     if not description:
         raise ValueError("Episode description is missing.")
 
-    if not description.startswith(
-        "Contains AI-generated narration and synthetic AI voiceover."
-    ):
+    if not description.startswith("contains AI\n\n"):
         raise ValueError(
-            "The episode description must start with the AI disclosure."
+            "The episode description must start with exactly "
+            "'contains AI' followed by one blank line."
         )
 
     if isinstance(tags, list):
@@ -282,6 +281,7 @@ def main():
             "show_id": show_id,
             "description": description,
             "tags": tags_text,
+            "ai_generated": "true",
         },
         timeout=(30, 120),
     )

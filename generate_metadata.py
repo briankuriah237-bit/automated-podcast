@@ -20,9 +20,8 @@ MODEL = os.getenv(
     "gemini-3.5-flash-lite",
 )
 
-AI_DISCLOSURE = (
-    "Contains AI-generated narration and synthetic AI voiceover."
-)
+AI_DISCLOSURE = "contains AI"
+FORBIDDEN_PUBLICATION_NAMES = ("CNN", "BBC", "Reuters", "Fox News")
 
 MAX_ATTEMPTS = 6
 
@@ -209,17 +208,19 @@ Create these three items.
 
 TITLE:
 Write one compelling, accurate, search-friendly YouTube title
-under 100 characters. Do not use misleading clickbait.
+under 100 characters. Do not use misleading clickbait. Do not mention
+CNN, BBC, Reuters, Fox News, or any other major news publication.
 
 DESCRIPTION:
-The very first sentence must be exactly:
-"{AI_DISCLOSURE}"
+The description must begin with this exact lowercase text on its own line:
+{AI_DISCLOSURE}
 
-After that sentence, write a useful description of this specific
+After one blank line, write a useful description of this specific
 episode. Explain the main story, important background, major issues,
 and why the topic matters. Use readable paragraphs and relevant search
 terms naturally. Do not invent facts, quotations, dates, or statistics.
-Do not claim to have checked sources that were not supplied.
+Do not claim to have checked sources that were not supplied. Do not
+mention CNN, BBC, Reuters, Fox News, or any other major news publication.
 End with two to four relevant hashtags.
 
 TAGS:
@@ -262,9 +263,11 @@ Return valid JSON only in this exact structure:
     if not description:
         raise ValueError("No YouTube description was generated.")
 
-    # Enforce the required disclosure as the opening sentence.
+    # Remove any disclosure-like first line Gemini may have supplied,
+    # including the previous longer disclosure, then enforce the exact
+    # required lowercase disclosure and one blank line.
     description = re.sub(
-        r"^\s*" + re.escape(AI_DISCLOSURE),
+        r"^\s*contains\s+ai[^\r\n]*(?:\r?\n|$)",
         "",
         description,
         count=1,
@@ -272,6 +275,24 @@ Return valid JSON only in this exact structure:
     ).strip()
 
     description = AI_DISCLOSURE + "\n\n" + description
+
+    # Preserve the publication-name restriction for both title and description.
+    publication_pattern = re.compile(
+        r"\b(?:" + "|".join(
+            re.escape(name) for name in FORBIDDEN_PUBLICATION_NAMES
+        ) + r")\b",
+        flags=re.IGNORECASE,
+    )
+    for field_name, field_value in (
+        ("title", title),
+        ("description", description),
+    ):
+        match = publication_pattern.search(field_value)
+        if match:
+            raise ValueError(
+                f"Generated {field_name} mentions a prohibited news "
+                f"publication: {match.group(0)}"
+            )
 
     if not isinstance(tags, list):
         raise ValueError("Generated tags are not in list format.")
