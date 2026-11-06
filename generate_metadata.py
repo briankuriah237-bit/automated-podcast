@@ -6,6 +6,8 @@ import sys
 import time
 from pathlib import Path
 
+import requests
+
 from google import genai
 from google.genai import types
 
@@ -60,16 +62,75 @@ def is_retryable_error(exc):
 
 
 def generate_metadata(client, prompt):
-    """Generate metadata with up to six attempts."""
+    """Generate metadata with Groq first and Gemini as a fallback."""
+    groq_key = os.getenv("GROQ_API_KEY")
+    if groq_key:
+        model = os.getenv("GROQ_TEXT_MODEL", "openai/gpt-oss-120b")
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            try:
+                print(
+                    f"Groq metadata attempt {attempt} of {MAX_ATTEMPTS} using {model}...",
+                    flush=True,
+                )
+                response = requests.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {groq_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": 0.4,
+                        "max_completion_tokens": 2500,
+                        "response_format": {"type": "json_object"},
+                        "reasoning_effort": "low",
+                    },
+                    timeout=180,
+                )
+                response.raise_for_status()
+                raw = response.json()["choices"][0]["message"]["content"]
+                metadata = json.loads(raw)
+                if not isinstance(metadata, dict):
+                    raise ValueError("Groq returned JSON that is not an object.")
+                for field in ("title", "description", "tags"):
+                    if field not in metadata:
+                        raise ValueError(f"Groq metadata is missing field: {field}")
+                print(f"Groq metadata generated successfully with {model}.", flush=True)
+                return metadata
+            except Exception as exc:
+                retryable = is_retryable_error(exc)
+                if isinstance(exc, (json.JSONDecodeError, ValueError)):
+                    retryable = True
+                if attempt >= MAX_ATTEMPTS or not retryable:
+                    print(
+                        f"Groq metadata failed: {type(exc).__name__}: {exc}",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    break
+                delay = min(60, attempt * 10)
+                print(
+                    f"Groq metadata attempt failed: {exc}. Retrying in {delay}s...",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                time.sleep(delay)
+
+    if client is None:
+        raise RuntimeError(
+            "Groq metadata generation failed and GEMINI_API_KEY is not configured."
+        )
+
+    print("Falling back to Gemini for episode metadata.", flush=True)
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             print(
                 f"Gemini metadata attempt {attempt} of {MAX_ATTEMPTS}...",
                 flush=True,
             )
-
             response = client.models.generate_content(
-                model=MODEL,
+                model=os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite"),
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     temperature=0.4,
@@ -77,89 +138,40 @@ def generate_metadata(client, prompt):
                     response_mime_type="application/json",
                 ),
             )
-
             if not response.text:
-                raise ValueError(
-                    "Gemini returned an empty metadata response."
-                )
-
+                raise ValueError("Gemini returned an empty metadata response.")
             metadata = json.loads(response.text)
-
             if not isinstance(metadata, dict):
-                raise ValueError(
-                    "Gemini returned JSON that is not an object."
-                )
-
+                raise ValueError("Gemini returned JSON that is not an object.")
             required_fields = ["title", "description", "tags"]
-            missing_fields = [
-                field
-                for field in required_fields
-                if field not in metadata
-            ]
-
+            missing_fields = [field for field in required_fields if field not in metadata]
             if missing_fields:
-                raise ValueError(
-                    "Gemini metadata is missing fields: "
-                    + ", ".join(missing_fields)
-                )
-
-            print(
-                "Gemini metadata response received successfully.",
-                flush=True,
-            )
-
+                raise ValueError("Gemini metadata is missing fields: " + ", ".join(missing_fields))
+            print("Gemini metadata response received successfully.", flush=True)
             return metadata
-
         except Exception as exc:
             retryable = is_retryable_error(exc)
-
-            # Malformed or incomplete responses can also be retried.
             if isinstance(exc, (json.JSONDecodeError, ValueError)):
                 retryable = True
-
             if attempt >= MAX_ATTEMPTS or not retryable:
-                print(
-                    f"Metadata attempt {attempt} failed: "
-                    f"{type(exc).__name__}: {exc}",
-                    file=sys.stderr,
-                    flush=True,
-                )
-
-                if attempt >= MAX_ATTEMPTS and retryable:
-                    raise RuntimeError(
-                        f"Metadata generation failed after "
-                        f"{MAX_ATTEMPTS} attempts."
-                    ) from exc
-
                 raise
-
-            # Wait 10, 20, 30, 40, and 50 seconds between attempts.
-            delay = attempt * 10
-
+            delay = min(60, attempt * 10)
             print(
-                f"Metadata attempt {attempt} failed: "
-                f"{type(exc).__name__}: {exc}",
+                f"Gemini metadata attempt failed: {exc}. Retrying in {delay}s...",
                 file=sys.stderr,
                 flush=True,
             )
-            print(
-                f"Retrying in {delay} seconds...",
-                flush=True,
-            )
-
             time.sleep(delay)
 
-    raise RuntimeError(
-        f"Metadata generation failed after {MAX_ATTEMPTS} attempts."
-    )
-
+    raise RuntimeError("Metadata generation failed after all provider attempts.")
 
 def main():
     api_key = os.getenv("GEMINI_API_KEY")
+    groq_api_key = os.getenv("GROQ_API_KEY")
 
-    if not api_key:
+    if not api_key and not groq_api_key:
         raise RuntimeError(
-            "GEMINI_API_KEY is missing from GitHub Secrets."
+            "Configure at least one GitHub secret: GROQ_API_KEY or GEMINI_API_KEY."
         )
 
     if not STORY_FILE.exists():
@@ -241,7 +253,7 @@ Return valid JSON only in this exact structure:
         exist_ok=True,
     )
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key) if api_key else None
 
     print(
         "Generating YouTube title, description, and tags...",
