@@ -1,4 +1,3 @@
-
 {
   "rss_feeds": [
     {
@@ -48,6 +47,54 @@
     {
       "name": "USA Today via Google News",
       "url": "https://news.google.com/rss/search?q=site%3Ausatoday.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "ABC News",
+      "url": "https://abcnews.go.com/abcnews/topstories"
+    },
+    {
+      "name": "CBS News",
+      "url": "https://www.cbsnews.com/latest/rss/main"
+    },
+    {
+      "name": "NBC News",
+      "url": "https://feeds.nbcnews.com/nbcnews/public/news"
+    },
+    {
+      "name": "The Washington Post - National",
+      "url": "https://feeds.washingtonpost.com/rss/national"
+    },
+    {
+      "name": "CNBC - Top News",
+      "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"
+    },
+    {
+      "name": "Axios - Latest News",
+      "url": "https://api.axios.com/feed/"
+    },
+    {
+      "name": "Politico - Politics",
+      "url": "https://rss.politico.com/politics-news.xml"
+    },
+    {
+      "name": "The Hill - Latest News",
+      "url": "https://thehill.com/feed/"
+    },
+    {
+      "name": "Los Angeles Times - Nation and World",
+      "url": "https://www.latimes.com/world-nation/rss2.0.xml"
+    },
+    {
+      "name": "Wall Street Journal - Markets",
+      "url": "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"
+    },
+    {
+      "name": "Reuters via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Areuters.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
+    },
+    {
+      "name": "Bloomberg via Google News",
+      "url": "https://news.google.com/rss/search?q=site%3Abloomberg.com+when%3A24h&hl=en-US&gl=US&ceid=US%3Aen"
     }
   ],
   "max_story_age_hours": 24,
