@@ -1,5 +1,6 @@
 
 import email.utils
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import html
 import json
@@ -375,32 +376,32 @@ def main():
     candidates = []
     feed_errors = []
 
-    for feed in feeds:
-        try:
-            feed_stories = fetch_feed(feed)
+    # Fetch feeds concurrently to avoid waiting on every publisher in sequence.
+    max_workers = min(8, max(1, len(feeds)))
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        future_to_feed = {
+            executor.submit(fetch_feed, feed): feed
+            for feed in feeds
+        }
 
-        except Exception as exc:
-            message = f"{feed.get('name', 'RSS feed')}: {exc}"
-            feed_errors.append(message)
-
-            print(
-                f"Warning: Failed to read {message}",
-                flush=True,
-            )
-            continue
-
-        for story, published in feed_stories:
-            # Ignore old articles and items dated too far in the future.
-            if published < oldest_allowed:
+        for future in as_completed(future_to_feed):
+            feed = future_to_feed[future]
+            try:
+                feed_stories = future.result()
+            except Exception as exc:
+                message = f"{feed.get('name', 'RSS feed')}: {exc}"
+                feed_errors.append(message)
+                print(f"Warning: Failed to read {message}", flush=True)
                 continue
 
-            if published > now + timedelta(hours=1):
-                continue
-
-            if skip_previous and already_covered(story, history):
-                continue
-
-            candidates.append((story, published))
+            for story, published in feed_stories:
+                if published < oldest_allowed:
+                    continue
+                if published > now + timedelta(hours=1):
+                    continue
+                if skip_previous and already_covered(story, history):
+                    continue
+                candidates.append((story, published))
 
     if not candidates:
         details = (
