@@ -4,7 +4,10 @@ import os
 import re
 import sys
 import time
+import requests
 from pathlib import Path
+
+from types import SimpleNamespace
 
 from google import genai
 from google.genai import types
@@ -49,74 +52,88 @@ def clean_response(text):
 
 
 def generate_content_with_retry(client, prompt, max_retries=6):
-    """Retry temporary Gemini API and network failures."""
-
+    """Try Groq first, then fall back to Gemini if Groq is unavailable."""
     retryable_markers = (
-        "503",
-        "UNAVAILABLE",
-        "429",
-        "RESOURCE_EXHAUSTED",
-        "500",
-        "INTERNAL",
-        "408",
-        "502",
-        "504",
-        "DEADLINE_EXCEEDED",
-        "TIMEOUT",
-        "REMOTEPROTOCOLERROR",
-        "REMOTE PROTOCOL",
-        "SERVER DISCONNECTED",
-        "CONNECTIONERROR",
-        "CONNECTION RESET",
-        "CONNECTIONRESETERROR",
-        "BROKENPIPEERROR",
-        "NETWORK",
-        "TEMPORARILY UNAVAILABLE",
-        "SERVICE UNAVAILABLE",
-        "SERVICEUNAVAILABLE",
-        "TOO MANY REQUESTS",
+        "429", "500", "502", "503", "504", "408",
+        "UNAVAILABLE", "RESOURCE_EXHAUSTED", "TIMEOUT",
+        "TIMED OUT", "CONNECTION", "NETWORK", "SERVER",
+        "TEMPORARILY UNAVAILABLE", "SERVICE UNAVAILABLE",
     )
 
+    groq_key = os.getenv("GROQ_API_KEY")
+    if groq_key:
+        groq_model = os.getenv("GROQ_TEXT_MODEL", "openai/gpt-oss-120b")
+        for attempt in range(max_retries):
+            try:
+                response = requests.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {groq_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": groq_model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": 0.55,
+                        "max_completion_tokens": 3500,
+                        "reasoning_effort": "low",
+                    },
+                    timeout=180,
+                )
+                response.raise_for_status()
+                content = response.json()["choices"][0]["message"]["content"]
+                if not content or not content.strip():
+                    raise RuntimeError("Groq returned an empty response.")
+                print(f"Groq generation succeeded using {groq_model}.", flush=True)
+                return SimpleNamespace(text=content)
+            except Exception as exc:
+                message = f"{type(exc).__name__}: {exc}".upper()
+                retryable = any(marker in message for marker in retryable_markers)
+                if not retryable or attempt == max_retries - 1:
+                    print(
+                        f"Groq unavailable after {attempt + 1} attempt(s): "
+                        f"{type(exc).__name__}: {exc}",
+                        flush=True,
+                    )
+                    break
+                delay = min(60, 5 * (2 ** attempt))
+                print(
+                    f"Temporary Groq error: {exc}. Retrying in {delay}s "
+                    f"({attempt + 1}/{max_retries})...",
+                    flush=True,
+                )
+                time.sleep(delay)
+
+    if client is None:
+        raise RuntimeError(
+            "Groq generation failed and GEMINI_API_KEY is not configured."
+        )
+
+    print("Falling back to Gemini for this generation request.", flush=True)
     for attempt in range(max_retries):
         try:
             return client.models.generate_content(
-                model=MODEL,
+                model=os.getenv("GEMINI_TEXT_MODEL", "gemini-3.5-flash-lite"),
                 contents=prompt,
                 config=types.GenerateContentConfig(
-                    temperature=0.7,
+                    temperature=0.55,
                     max_output_tokens=3500,
                 ),
             )
-
         except Exception as exc:
             message = f"{type(exc).__name__}: {exc}".upper()
-
-            retryable = any(
-                marker in message
-                for marker in retryable_markers
-            )
-
+            retryable = any(marker in message for marker in retryable_markers)
             if not retryable or attempt == max_retries - 1:
                 raise
-
             delay = min(60, 5 * (2 ** attempt))
-
             print(
-                f"Temporary Gemini/network error: "
-                f"{type(exc).__name__}: {exc}",
+                f"Temporary Gemini/network error: {exc}. "
+                f"Retrying in {delay}s ({attempt + 1}/{max_retries})...",
                 flush=True,
             )
-
-            print(
-                f"Retrying in {delay} seconds "
-                f"(retry {attempt + 1}/{max_retries})...",
-                flush=True,
-            )
-
             time.sleep(delay)
 
-    raise RuntimeError("Gemini retries were exhausted.")
-
+    raise RuntimeError("Groq and Gemini generation attempts were exhausted.")
 
 def make_prompt(
     story,
@@ -418,10 +435,11 @@ def save_final_files(story, sections, minimum_total):
 
 def main():
     api_key = os.getenv("GEMINI_API_KEY")
+    groq_api_key = os.getenv("GROQ_API_KEY")
 
-    if not api_key:
+    if not api_key and not groq_api_key:
         raise RuntimeError(
-            "GEMINI_API_KEY is missing from GitHub Actions Secrets."
+            "Configure at least one GitHub secret: GROQ_API_KEY or GEMINI_API_KEY."
         )
 
     if not CONFIG_FILE.exists():
@@ -447,7 +465,7 @@ def main():
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key) if api_key else None
 
     completed = []
     previous_summary = ""
