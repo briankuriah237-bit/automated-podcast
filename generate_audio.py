@@ -5,6 +5,11 @@ import time
 import traceback
 from pathlib import Path
 
+CPU_THREADS = max(1, min(int(os.getenv("KOKORO_TORCH_THREADS", "4")), os.cpu_count() or 1))
+os.environ.setdefault("OMP_NUM_THREADS", str(CPU_THREADS))
+os.environ.setdefault("MKL_NUM_THREADS", str(CPU_THREADS))
+os.environ.setdefault("OPENBLAS_NUM_THREADS", str(CPU_THREADS))
+
 import numpy as np
 import soundfile as sf
 import torch
@@ -17,7 +22,7 @@ NARRATION_FILE = OUTPUT_DIR / "narration.txt"
 AUDIO_FILE = OUTPUT_DIR / "podcast.wav"
 
 # Kokoro American English voice.
-VOICE = os.getenv("KOKORO_VOICE", "am_michael")
+VOICE = os.getenv("KOKORO_VOICE", "af_heart")
 
 SAMPLE_RATE = 24000
 SILENCE_BETWEEN_SEGMENTS_SECONDS = 0.15
@@ -49,9 +54,13 @@ def main():
     print("Final output: one complete podcast.wav", flush=True)
     print("=" * 55, flush=True)
 
-    torch.set_num_threads(
-        min(2, max(1, os.cpu_count() or 1))
-    )
+    torch.set_num_threads(CPU_THREADS)
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        pass
+
+    print(f"Kokoro CPU threads: {CPU_THREADS} intra-op / 1 inter-op", flush=True)
 
     print(
         "Loading Kokoro model. The first run may download model files.",
@@ -82,10 +91,11 @@ def main():
 
             # Generate manageable segments and write them
             # directly into one continuous WAV file.
-            for _, _, audio in pipeline(
-                narration,
-                voice=VOICE,
-                speed=1.0,
+            with torch.inference_mode():
+                for _, _, audio in pipeline(
+                    narration,
+                    voice=VOICE,
+                    speed=1.0,
             ):
                 if audio is None:
                     continue
