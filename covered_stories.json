@@ -529,10 +529,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76225758",
       "covered_at": "2026-11-07T03:07:21.349050+00:00"
+    },
+    {
+      "story_id": "91118539b496a5c7e30317136720a72b8da753026d628e7f34640fb721f2464f",
+      "title": "2026 U.S. Senate Election Results - AP News",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1ycUhlZzZ2V1lhd2pzVExlRFNUOVV5M0N6VHB5a2FuNFU2NDNaV0dSTV9hUVZTZHZCeVRjeWRWMnh0NUVIRW1vbmhfNFRsSVRqSWIwM21iUmMxTE4zYzhocm81ajd4U0x2R0R0Q1Bn?oc=5",
+      "source": "Associated Press via Google News",
+      "published_at": "2026-11-07T06:27:20+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76228515",
+      "covered_at": "2026-11-07T06:55:04.200010+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-07T03:07:21.349064+00:00",
+  "updated_at": "2026-11-07T06:55:04.200023+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -564,6 +574,7 @@
     "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "908e1da1a36e8a505a02bdf0beb4603da293535e233aef9697a8458f5266e514",
+    "91118539b496a5c7e30317136720a72b8da753026d628e7f34640fb721f2464f",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "948faff7cdaed7c371648ca4dc34b953f6ff14c1656a1564f62e0b0a07616462",
@@ -606,6 +617,7 @@
     "https://news.google.com/rss/articles/CBMiW0FVX3lxTE91a3B6OU83QjhXTGpDWDRNS1hWOHZKMFZubm9manM3dUY1MmEwbHhVUDZRdGJIcnRWUllqWmxuMkxrU3I3ZXhqLUlqNnFNQ29nd2VGbUlDSnNZMW8?oc=5",
     "https://news.google.com/rss/articles/CBMiakFVX3lxTE5CNDhGdFFLbHU0dnFMZGZ5T2Z4LVNzYk5Mb0lHNXZhQW56U09sX1RmWmRLZmlvRnQtOHNHUlZlS3NZckF2WHF0LXVZOHROTTBCMnQzbkM2X1JCYkY5RGpwamRubEc4M3lPaFE?oc=5",
     "https://news.google.com/rss/articles/CBMibEFVX3lxTFBUM0VmeFZ2SjF1RGJlVENLazFvbHZxWjRIYUlNMFlKal9sRW1ySS1UQWo4djh3cWpLcXJLWWFuWXBmdkllMTd2aVRhWF9YZFM5ZGRmN3pxZW5nWERXMjREbTVDeGF2RXRfM3ZTUw?oc=5",
+    "https://news.google.com/rss/articles/CBMibkFVX3lxTE1ycUhlZzZ2V1lhd2pzVExlRFNUOVV5M0N6VHB5a2FuNFU2NDNaV0dSTV9hUVZTZHZCeVRjeWRWMnh0NUVIRW1vbmhfNFRsSVRqSWIwM21iUmMxTE4zYzhocm81ajd4U0x2R0R0Q1Bn?oc=5",
     "https://news.google.com/rss/articles/CBMic0FVX3lxTE9JdV9udFVVU0Z2UENEMWhuMjF3TlI1MVpua2hxbS1tNFZQV3VTUVpIcWNZZ21BdVd3bEpzR1VwYWhJeWY5QUo3NlJYSUxveDFvdExWa0g2SV84N05Gbm15WUlsRjVVZU9PVjB5MzlWaTJ4VTA?oc=5",
     "https://news.google.com/rss/articles/CBMid0FVX3lxTE1pLXJod0s3eUtuallCZ0l6OEhubmN0RjdDQWlFRWtOZ05xd3VXNl9aY05XLThkdVJDRS1GTE5DLW0ybktaVXdxTW00QTN2X3BhRGxXYmp6QW9pUjNFUGtkS2Q2TzVzbW5zMXZGR3ZPOFBRWXd1TEpN?oc=5",
     "https://news.google.com/rss/articles/CBMidEFVX3lxTE9WbGdyZjVxQ2FzZWM1aVNqcnZfcmNxM2NBS2J2WWg1UHU0OWNEcVNUaVkyTF9EN1BSX2phcmwxNl9VVUJpTjUxdWEzNDJKWWxzSW5aNnFQVDZnVVpHVkppU0dUZ3NmNDNxMzdSZ3N4ckFGS1dL?oc=5",
@@ -647,6 +659,7 @@
     "2026 arizona proposition 144 election live results - ap news",
     "2026 senate battleground polls: midterm primary trends - nbc news",
     "2026 u.s. house election results - ap news",
+    "2026 u.s. senate election results - ap news",
     "3 dead in midair crash of 2 helicopters near oregon airport: sheriff",
     "a.i. and its dangers are embedded in the midterm elections",
     "alaska governor election live results 2026 - ap news",
