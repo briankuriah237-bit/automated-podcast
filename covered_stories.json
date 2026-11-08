@@ -559,10 +559,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76238644",
       "covered_at": "2026-11-08T03:11:34.128879+00:00"
+    },
+    {
+      "story_id": "d23d07bbbf695818d85a21eb0574de6382736c0385c5ff6c165d59fd7450bff2",
+      "title": "2026 Washington Measure 638 Election Live Results - AP News",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE4tTFBxck1yQUZOejFWdUk0TUxZcDBlYjlRbnJIUWVXZ2YxZWUza2hIZUtHeFhzdkxyYU5ZcGcxZHl0RzdjYU1kYl9UeTZTY1ZybVJHU2xCcTJPVDJhel9VRDhpLVZjMUU0Q2RPRXVkYTRwOTBQNkc5YmE2UVJoS28?oc=5",
+      "source": "Associated Press via Google News",
+      "published_at": "2026-11-08T06:37:17+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76239917",
+      "covered_at": "2026-11-08T07:07:46.186271+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-08T03:11:34.128893+00:00",
+  "updated_at": "2026-11-08T07:07:46.186288+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -608,6 +618,7 @@
     "be5f08b5603989ed1871f3ffa72db93a43fb2e6dd50824a51368985f4c9917d7",
     "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
     "d1767680c1eaa50024d31cc55f338decb823d9bd157da197014e3882c735d230",
+    "d23d07bbbf695818d85a21eb0574de6382736c0385c5ff6c165d59fd7450bff2",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d79e7a4f9ed40e8de31b2fc36cb58218f3a663bdca374ad7c7b6cc7904aafae8",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
@@ -647,6 +658,7 @@
     "https://news.google.com/rss/articles/CBMidkFVX3lxTE1nWHBNNWZibldPNElQNFdGbHpZVmdlaFY0em9Va3BrSlZ6djdaV0ZYQWdXLVIyQm1rb2xpeVdueDdvRmRZdjc3SEJ4WFk0V1ZqWW1zUG12eEpoVmxnbXd1SlpITzBEMHVlZVNyTlE0ekYwVmRQS2c?oc=5",
     "https://news.google.com/rss/articles/CBMidkFVX3lxTE1zVnF6Z256eUxiRnVxdl8zOHZZc1hya2VseWs4elFvOV9fZGVkdW1iOGVyVXh5LWxMa3NET0ZOSHNhWGhQd21sWUw0dXVNaTlhMnVaaFlWbzBYbVVMX0d6aU9ub2RoQ2Q0RlRkbEpBVzNFYjNPekE?oc=5",
     "https://news.google.com/rss/articles/CBMie0FVX3lxTE5jYVE1T3A5aDdnXzNOWUhrRXoyZEhiX3dLRXlfTXhoNkFaUkh5c1U4TUw3eTZHY1NCSlhtVno2d0dDNUttSDBvYVY1NUl2LUNBYVRObmt3UVlueHY5TDU3YkI3WUhCQ0x4aHRJMXFLZmFfWmJqWGdZaE56NA?oc=5",
+    "https://news.google.com/rss/articles/CBMif0FVX3lxTE4tTFBxck1yQUZOejFWdUk0TUxZcDBlYjlRbnJIUWVXZ2YxZWUza2hIZUtHeFhzdkxyYU5ZcGcxZHl0RzdjYU1kYl9UeTZTY1ZybVJHU2xCcTJPVDJhel9VRDhpLVZjMUU0Q2RPRXVkYTRwOTBQNkc5YmE2UVJoS28?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5Hc0VQb0lGZm1CT3hLa0FOdzhkeWtfbGpxMkNIbWdyVnU3SEE3SXhFLVQxd0pzVUhmdmREYnByNjNSbWFTejI3Slc4a0lQdUhBbnFCNE1MQTdYclJmOThoaklzQ0x3RHFCQ0JHQzQtS2Q4X0ZETlZ2allsUUFTRzQ?oc=5",
     "https://news.google.com/rss/articles/CBMifkFVX3lxTE5JVUJocWhHTDlYQ1pMMkt0bWZ2VnNsWXZiOFdsVERnQVRERDFvV0FyanpkRWpKWVlNU3kzT18wcURiWjRWcm8xV01SS3FqV3hWYXcyUFlSZ1lsRzdWcnVDenBWUTY2MGpiWEZZbnpiQS1reDVBZ0ZpclBzWExSZw?oc=5",
     "https://news.google.com/rss/articles/CBMigAFBVV95cUxQYkNxSEF1NnM1amE2RS1PMEUyVkZlZk9EcnRQdU0zQVhnVkxwTHlYS0ZTMDlsV3dzSVZrX3A1eUl0SlRTT05yVU1tTzR0TEhGUXNoaGxpR3ZaRkl3Rjh6VnE4Mnp3OC1fWlg0WkF0YXVaOTJEeUxHcFlyMXNqNF9jVg?oc=5",
@@ -684,6 +696,7 @@
     "2026 senate battleground polls: midterm primary trends - nbc news",
     "2026 u.s. house election results - ap news",
     "2026 u.s. senate election results - ap news",
+    "2026 washington measure 638 election live results - ap news",
     "3 dead in midair crash of 2 helicopters near oregon airport: sheriff",
     "a.i. and its dangers are embedded in the midterm elections",
     "alaska governor election live results 2026 - ap news",
