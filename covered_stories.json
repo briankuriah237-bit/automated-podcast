@@ -569,10 +569,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76239917",
       "covered_at": "2026-11-08T07:07:46.186271+00:00"
+    },
+    {
+      "story_id": "760e66f5e4a3e724067826a2cc0c9c4f876909c4f19795a0423d636be261c8c4",
+      "title": "Nvidia investigates CEO Jensen Huang's relationship with alleged Chinese spy",
+      "url": "https://www.cnbc.com/2026/11/08/nvidia-jensen-huang-investigation-china-spy.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-08T22:22:18+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76250692",
+      "covered_at": "2026-11-08T22:58:41.542180+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-08T07:07:46.186288+00:00",
+  "updated_at": "2026-11-08T22:58:41.542192+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -601,6 +611,7 @@
     "6de3f1b666b428972666898f57191e74771a0791efe77010e6592265e48ddfcf",
     "71c87f8a6b713dabb59003e2964e6dfaf41fc44e27f59b49ead802d1f3ed49d9",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
+    "760e66f5e4a3e724067826a2cc0c9c4f876909c4f19795a0423d636be261c8c4",
     "7d19c0db9959055bf4aabc7a20eaaf46c42bc55e0915cc165eaa0108bfe50c38",
     "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
@@ -679,6 +690,7 @@
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPS2FCU1JLU21rSExaT0VkQ0lyME5UVGdBdzVKLTdidWVWdFZxTkV0ZDlOaHliNWQybWZBOHA3Yl9wNWFmTzB1bWVfeHhYVS1NNUdoQTFFc1VySW5QMFBaTlFTQWpJU1k1VEdydE5iNF9XWXVyS2QtT0gyQmpia29NMmVKUUdoSW8xTlpxVnZ0bWF4cTRhOEN2SVowX2haZHk4bXhkWE5MakxxRnNFRGIxaEFEeFFOSDl6aC1CTnpEbzJudw?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.cbsnews.com/live-updates/iran-war-trump-us-strait-hormuz-persian-gulf",
+    "https://www.cnbc.com/2026/11/08/nvidia-jensen-huang-investigation-china-spy.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -725,6 +737,7 @@
     "mike rogers claims he’s ahead by 7 percent on ballots returned so far ‘by our models’ - the hill",
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
     "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
+    "nvidia investigates ceo jensen huang's relationship with alleged chinese spy",
     "ohio ballot measures midterm vote 2026: live election results - nbc news",
     "ohio governor election live results 2026 - ap news",
     "oregon ducks parting ways with oc drew mehringer - ducks wire",
