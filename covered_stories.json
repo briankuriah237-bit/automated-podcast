@@ -619,10 +619,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76277766",
       "covered_at": "2026-11-10T03:09:14.542682+00:00"
+    },
+    {
+      "story_id": "9c59d8286917d886a7f4235babc0d98c04e9c1f7d463d90c3694129cdd406fea",
+      "title": "Anthropic Retracts Filing That Showed IPO Target, Reuters Says - Bloomberg.com",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQUGZJVjVla0UtT3MwdHFOTXpWLTdVWlEwSFFwaF9tSDg4R2VoY3pENS1NQ29UOURwUXN1UGxxdTB6NnBUOFowYks2Tktmb09IRGh3VEVmZzQ1NGp5U3hVZk1lallwdHJSZzRoMmdhNVU2WXdPSmgyUzZIVzJlQXUxaFdzbUxxcUJTQ3NfMDJIbDNTVGxUQ2syajBaS0F6R29ZMzZPWDBsaDIwcmJGcWsycHIxRQ?oc=5",
+      "source": "Bloomberg via Google News",
+      "published_at": "2026-11-10T06:27:00+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76279702",
+      "covered_at": "2026-11-10T07:12:29.309749+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-10T03:09:14.542699+00:00",
+  "updated_at": "2026-11-10T07:12:29.309761+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -663,6 +673,7 @@
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "948faff7cdaed7c371648ca4dc34b953f6ff14c1656a1564f62e0b0a07616462",
     "9a053346fb5b38e187aa7580433f5b177b20f191f25bcc2725524c086395f0bf",
+    "9c59d8286917d886a7f4235babc0d98c04e9c1f7d463d90c3694129cdd406fea",
     "9cf279bc2e70292e7a319fe950909f0fcab476187e3736cb22d8bb30eca359b9",
     "ad0aea9fca8e933039c0124d3e61044bd6b92caab3c8bc0f50d3aab04b17ae34",
     "b2bfc913b924b2a2becf8bf281bb6e2aa1f29cbe426d34a06bc3170f902844fa",
@@ -732,6 +743,7 @@
     "https://news.google.com/rss/articles/CBMipgFBVV95cUxPcmlKdFVDcEpQYV90YTRvTWRaMFBtUENmcERMUk9kWDVwd1M2clVxUkViUVNiV1M0ZjBEZHpwai1kaHdNOUE0cWZfQy1yMUIxVUlXUFVkTm54YnhWZEhyYmUyanNRbHZzU0ljSVBEZ1h5a0NYczdTMXpGQnNoaXFvWEtKTzUtdUViMkNlY3VIY1FWS2N3bWpqeUpTTHhjRy1JUVQ4NTNn?oc=5",
     "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNOG16VERxcVFNQThETVBBRV9VeWtaM2pzRndNVlN6VTV0TUJOMXJvMWxvTG01cUI5ZDR0WW9HYkQ0Y3VLQUVFMHZ1RUhVNUVBYXZoSTVLaUVsUUZ0VWpPeHlqX2NIQkNYbkVUZl9sWWJhdXpGQmUwZk5oR0U5d3l4UFFzOUd2WWhYUXFWTmVNRXdGX0NkcWZ2Y3RSbDFocVVQcTRaQVBISlQ?oc=5",
     "https://news.google.com/rss/articles/CBMirAFBVV95cUxPUlRWdElCT21MdGllQ29QbmxreHhfeTJvaUQ5Rjd2VndKSFRqSmJVMEhKY1VpOTNYWm1zZklsVWVjY0FHbDZxenZUa2NFaWQ0NEluY1ZXV1lqSWNPOWVyMXZ4eGhuQnkxLWVha01PVlhLb2l4Y2RzdENjSTQ0c3UweG5qTFZiOWE1MHFoVllsQjdqeURjUUxfSHpCWnlwNFdnR0N1Y2h1dUw5VElo?oc=5",
+    "https://news.google.com/rss/articles/CBMiswFBVV95cUxQUGZJVjVla0UtT3MwdHFOTXpWLTdVWlEwSFFwaF9tSDg4R2VoY3pENS1NQ29UOURwUXN1UGxxdTB6NnBUOFowYks2Tktmb09IRGh3VEVmZzQ1NGp5U3hVZk1lallwdHJSZzRoMmdhNVU2WXdPSmgyUzZIVzJlQXUxaFdzbUxxcUJTQ3NfMDJIbDNTVGxUQ2syajBaS0F6R29ZMzZPWDBsaDIwcmJGcWsycHIxRQ?oc=5",
     "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeTJpLXRiM0o5ci12VHV5MnlPYzVzWUF1MkZiOUktMnZMZzZscmNiNVA3UW1UY3piYUk4MlM1dV9MNVZlSjZ5eVo1SDM4TjZvS1JBOXVsaEh3X2hkak5CZVB4bmhPc3NnaW14X21Nd2IzLTQwTFlrM0ZvaW1rQ2ZIa0J4cWE2U0VySGFlSWRzYVFmNl9KU1VScl9TeG1KOFRJRlkwZjRraE1HTEZMcjNLTVR4eG0?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZHlITHluSTJxbUwzMHlYdThlWTdxVFZlWGdGV3VoZmhPdW5yTmRFQ2tXWEZxZHg5YkFVZzZERWVILThLWmFPSW9SSjVhTk9LUVowQk84U2JZdGtJVmF6VWRDUmNUV241UF90cm1EQ1dHc0N0UUh6enJrOS1Qa2ZqaWZsbGM1bkpQc2pTSmVvbVRCcC1WLXZmN3drRXlPZG5RaWtNdUhmWVQ5allzNlc1Y1NNT0hOV3hxOXFBMUpRWGJiUQ?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPS2FCU1JLU21rSExaT0VkQ0lyME5UVGdBdzVKLTdidWVWdFZxTkV0ZDlOaHliNWQybWZBOHA3Yl9wNWFmTzB1bWVfeHhYVS1NNUdoQTFFc1VySW5QMFBaTlFTQWpJU1k1VEdydE5iNF9XWXVyS2QtT0gyQmpia29NMmVKUUdoSW8xTlpxVnZ0bWF4cTRhOEN2SVowX2haZHk4bXhkWE5MakxxRnNFRGIxaEFEeFFOSDl6aC1CTnpEbzJudw?oc=5",
@@ -763,6 +775,7 @@
     "a.i. and its dangers are embedded in the midterm elections",
     "alaska governor election live results 2026 - ap news",
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
+    "anthropic retracts filing that showed ipo target, reuters says - bloomberg.com",
     "are brewers unbeatable? world series dream nearly complete with 2-0 lead - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
     "college football | latest news & updates - ap news",
