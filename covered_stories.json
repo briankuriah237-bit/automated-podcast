@@ -629,10 +629,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76279702",
       "covered_at": "2026-11-10T07:12:29.309749+00:00"
+    },
+    {
+      "story_id": "5a2f25afa8d23b9cdb6792b0b39f3d58987141326160e23ffff9a7ace07b91e7",
+      "title": "CoreWeave beats on revenue and lifts guidance, easing AI slowdown concerns",
+      "url": "https://www.cnbc.com/2026/11/10/coreweave-crwv-q3-earnings-report-2026.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-10T22:27:48+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76291831",
+      "covered_at": "2026-11-10T23:00:52.423530+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-10T07:12:29.309761+00:00",
+  "updated_at": "2026-11-10T23:00:52.423542+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -653,6 +663,7 @@
     "4786cd680b1de232c5bf2e9a2975a06f53d793cd61f263552754ab0cb40b99dc",
     "47f081073bd6b00481fc4433ac6cc10a8190ecd989a6f7795cc889975b56da65",
     "5480b17a821951daf48f973e4a02d934aeb308ccfd3c0104980e22d84edbdc62",
+    "5a2f25afa8d23b9cdb6792b0b39f3d58987141326160e23ffff9a7ace07b91e7",
     "5e709677b0578a8c90bfa9ebac76d1d676e70117026f3b9fa413c5d250c0351e",
     "5eb43f6ab0ef743b4f7bfc7263522e7ad0c7d6b5880115e2e44400d3092060b9",
     "5ef8e278710b838550acd8983c641718423a25411923f3444581fac9fd0f71b7",
@@ -751,6 +762,7 @@
     "https://www.cbsnews.com/live-updates/iran-war-trump-us-strait-hormuz-persian-gulf",
     "https://www.cbsnews.com/live-updates/iran-war-us-trump-deal-negotiations",
     "https://www.cnbc.com/2026/11/08/nvidia-jensen-huang-investigation-china-spy.html",
+    "https://www.cnbc.com/2026/11/10/coreweave-crwv-q3-earnings-report-2026.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -779,6 +791,7 @@
     "are brewers unbeatable? world series dream nearly complete with 2-0 lead - usa today",
     "chemical tank explodes in ohio, forcing evacuations",
     "college football | latest news & updates - ap news",
+    "coreweave beats on revenue and lifts guidance, easing ai slowdown concerns",
     "do you know signs of a stroke? be fast are the words to remember",
     "el-sayed responds to stevens’s fiancée endorsing rogers - the hill",
     "election 2026 live results: dems take back congress, jackson unseats sen. collins",
