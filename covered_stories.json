@@ -659,10 +659,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76295713",
       "covered_at": "2026-11-11T07:17:53.000438+00:00"
+    },
+    {
+      "story_id": "81705518ee18ada69734284e9e6af3d87d6b79d695ea8dd4891620ae871a53bd",
+      "title": "Mississippi Senate race leans Democratic as Colom's lead grows",
+      "url": "https://www.cbsnews.com/news/mississippi-senate-race-results-2026-midterms",
+      "source": "CBS News",
+      "published_at": "2026-11-11T22:41:03+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76307523",
+      "covered_at": "2026-11-11T22:56:58.388357+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-11T07:17:53.000448+00:00",
+  "updated_at": "2026-11-11T22:56:58.388366+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -698,6 +708,7 @@
     "760e66f5e4a3e724067826a2cc0c9c4f876909c4f19795a0423d636be261c8c4",
     "7d19c0db9959055bf4aabc7a20eaaf46c42bc55e0915cc165eaa0108bfe50c38",
     "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
+    "81705518ee18ada69734284e9e6af3d87d6b79d695ea8dd4891620ae871a53bd",
     "84c19465ff4be904928c28fe99e22a58dc5e8df254c4f9d168cfd1b89a6b6bb9",
     "8518d52c4aeea96f38cd6fa9425ddb102592e55d63a263cf21b058721bb67d91",
     "908e1da1a36e8a505a02bdf0beb4603da293535e233aef9697a8458f5266e514",
@@ -784,6 +795,7 @@
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.cbsnews.com/live-updates/iran-war-trump-us-strait-hormuz-persian-gulf",
     "https://www.cbsnews.com/live-updates/iran-war-us-trump-deal-negotiations",
+    "https://www.cbsnews.com/news/mississippi-senate-race-results-2026-midterms",
     "https://www.cnbc.com/2026/11/08/nvidia-jensen-huang-investigation-china-spy.html",
     "https://www.cnbc.com/2026/11/10/coreweave-crwv-q3-earnings-report-2026.html",
     "https://www.cnbc.com/2026/11/10/stock-market-today-live-updates.html",
@@ -836,6 +848,7 @@
     "los angeles, ca mayor nonpartisan runoff election election live results 2026 - ap news",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "mike rogers claims he’s ahead by 7 percent on ballots returned so far ‘by our models’ - the hill",
+    "mississippi senate race leans democratic as colom's lead grows",
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
     "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
     "nvidia investigates ceo jensen huang's relationship with alleged chinese spy",
