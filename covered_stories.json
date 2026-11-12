@@ -689,10 +689,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76310599",
       "covered_at": "2026-11-12T07:26:55.484962+00:00"
+    },
+    {
+      "story_id": "b98c2ecd7ee22945a2ba8375851e8d62bf05c0ff050d901ca2eca7de55d93c01",
+      "title": "Jared Verse believes a mental block is affecting his play, seeks psychiatrist's help to address it",
+      "url": "https://www.foxnews.com/outkick-sports/jared-verse-believes-mental-block-affecting-his-play-seeks-psychiatrist-help-address-it",
+      "source": "Fox News",
+      "published_at": "2026-11-12T22:30:06+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76325010",
+      "covered_at": "2026-11-12T22:57:40.167112+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-12T07:26:55.484974+00:00",
+  "updated_at": "2026-11-12T22:57:40.167139+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -745,6 +755,7 @@
     "b2bfc913b924b2a2becf8bf281bb6e2aa1f29cbe426d34a06bc3170f902844fa",
     "b41dcc84e96ecf29ae724b3f998680af0e295b042a13ab8bb7af75987ef26e68",
     "b50099f41bc093b957ce9b7596b079c8ba0728eb62601b970ff06f3028b29711",
+    "b98c2ecd7ee22945a2ba8375851e8d62bf05c0ff050d901ca2eca7de55d93c01",
     "be5f08b5603989ed1871f3ffa72db93a43fb2e6dd50824a51368985f4c9917d7",
     "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
     "d1767680c1eaa50024d31cc55f338decb823d9bd157da197014e3882c735d230",
@@ -825,6 +836,7 @@
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
+    "https://www.foxnews.com/outkick-sports/jared-verse-believes-mental-block-affecting-his-play-seeks-psychiatrist-help-address-it",
     "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
     "https://www.npr.org/2026/10/28/nx-s1-6021030/peptides-compounding-enforcement",
@@ -864,6 +876,7 @@
     "ice crackdown divides swing state candidates as gop nominee vows to mandate sheriff cooperation",
     "ilhan omar campaigns with hasan piker despite controversy - cnn",
     "iran live updates: us disables another ship trying to breach the iran naval blockade",
+    "jared verse believes a mental block is affecting his play, seeks psychiatrist's help to address it",
     "judge questions trump administration’s need to target noncitizen voters",
     "kansas governor election live results 2026 - ap news",
     "ken calvert defeats young kim in battle of house incumbents - politico",
