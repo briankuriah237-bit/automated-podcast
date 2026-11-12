@@ -669,10 +669,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76307523",
       "covered_at": "2026-11-11T22:56:58.388357+00:00"
+    },
+    {
+      "story_id": "a27233d83c2b9c8c59354507447a5f39f122e273decb077f8b907604c349b196",
+      "title": "Nvidia board reportedly preparing to oust CEO Jensen Huang after alleged affairs",
+      "url": "https://abcnews.com/US/nvidia-board-reportedly-preparing-oust-ceo-jensen-huang/story?id=138062059",
+      "source": "ABC News",
+      "published_at": "2026-11-12T02:42:23+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76309020",
+      "covered_at": "2026-11-12T03:10:23.269062+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-11T22:56:58.388366+00:00",
+  "updated_at": "2026-11-12T03:10:23.269076+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -719,6 +729,7 @@
     "9a053346fb5b38e187aa7580433f5b177b20f191f25bcc2725524c086395f0bf",
     "9c59d8286917d886a7f4235babc0d98c04e9c1f7d463d90c3694129cdd406fea",
     "9cf279bc2e70292e7a319fe950909f0fcab476187e3736cb22d8bb30eca359b9",
+    "a27233d83c2b9c8c59354507447a5f39f122e273decb077f8b907604c349b196",
     "ad0aea9fca8e933039c0124d3e61044bd6b92caab3c8bc0f50d3aab04b17ae34",
     "b2bfc913b924b2a2becf8bf281bb6e2aa1f29cbe426d34a06bc3170f902844fa",
     "b41dcc84e96ecf29ae724b3f998680af0e295b042a13ab8bb7af75987ef26e68",
@@ -749,6 +760,7 @@
     "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
     "https://abcnews.com/Politics/trump-offers-1m-reward-people-report-voter-fraud/story?id=137581908",
     "https://abcnews.com/US/2-helicopters-collide-mid-air-oregon-airport-faa/story?id=137690382",
+    "https://abcnews.com/US/nvidia-board-reportedly-preparing-oust-ceo-jensen-huang/story?id=138062059",
     "https://abcnews.com/US/wireStory/chemical-tank-explodes-ohio-forcing-evacuations-prompting-fears-137440182",
     "https://abcnews.com/video/137505771",
     "https://news.google.com/rss/articles/CBMi4gFBVV95cUxQMnBnNFZDVnVlUV8yMjZWRHRGR1lKOXNHMXVhVHdLUFlQLXhHTWMzbWd1Q1B0b1plOUNkb0RjdTNTcHU1ZnBiYml5ZERuMzdOalQ2Z1JwTlI0TFpPUzE2ZEhyNlA4NDFMMFRyYW11UnE1WEt4X3d5cGxnRXlTNENZMGpmUkhJN1Bob3l3UU9NbXl3Rl95UlpZRDh1NnpLaVNobmlOR0ZMU2V5TW5rV1Y2UERrN1UxOGZrVEhRZERpaFRCLTk5WHZzN09BU2FZR3h4dEhoay1fZ0JzbVFBNnhBVEZB?oc=5",
@@ -851,6 +863,7 @@
     "mississippi senate race leans democratic as colom's lead grows",
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
     "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
+    "nvidia board reportedly preparing to oust ceo jensen huang after alleged affairs",
     "nvidia investigates ceo jensen huang's relationship with alleged chinese spy",
     "ohio ballot measures midterm vote 2026: live election results - nbc news",
     "ohio governor election live results 2026 - ap news",
