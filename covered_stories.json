@@ -709,10 +709,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76328937",
       "covered_at": "2026-11-13T02:53:11.629179+00:00"
+    },
+    {
+      "story_id": "3fc4534f6a7b6ce8ce157738a43b40733895fff644451b245276045b339a9244",
+      "title": "Widespread Microsoft outage takes down Outlook and other 365 services",
+      "url": "https://www.cnbc.com/2026/11/12/microsoft-outage-outlook-aws-google.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-13T06:42:27+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76333127",
+      "covered_at": "2026-11-13T07:22:42.912419+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-13T02:53:11.629192+00:00",
+  "updated_at": "2026-11-13T07:22:42.912433+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -730,6 +740,7 @@
     "3039051e45081112c8e2d9813388f00283fc1ea979fb6c62596fb73281738d5f",
     "3a6258002d704a87b480eb3585fc9532ed730eddfc0b04a992f627034c803356",
     "3d236535726a3c0dcee1c634d67f369cbd1c8fbb0a7d03a387731acbd4cd49d5",
+    "3fc4534f6a7b6ce8ce157738a43b40733895fff644451b245276045b339a9244",
     "4508c513fe58b4351c7befab005fa24d901e522f1f36f82a15c888e58206bd55",
     "4786cd680b1de232c5bf2e9a2975a06f53d793cd61f263552754ab0cb40b99dc",
     "47f081073bd6b00481fc4433ac6cc10a8190ecd989a6f7795cc889975b56da65",
@@ -845,6 +856,7 @@
     "https://www.cnbc.com/2026/11/08/nvidia-jensen-huang-investigation-china-spy.html",
     "https://www.cnbc.com/2026/11/10/coreweave-crwv-q3-earnings-report-2026.html",
     "https://www.cnbc.com/2026/11/10/stock-market-today-live-updates.html",
+    "https://www.cnbc.com/2026/11/12/microsoft-outage-outlook-aws-google.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -929,6 +941,7 @@
     "viral massachusetts lesbian bar announces it will be 'soft closing' after easing mask rules",
     "watch: billy idol surprises students with musical instruments",
     "why everything should be electric, even if the power comes from coal - bloomberg.com",
+    "widespread microsoft outage takes down outlook and other 365 services",
     "world series champion milwaukee brewers finally the toast of baseball - usa today",
     "‘shove that ballroom up your a**’: protester interrupts trump rally - cnn"
   ]
