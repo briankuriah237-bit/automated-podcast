@@ -719,15 +719,26 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76333127",
       "covered_at": "2026-11-13T07:22:42.912419+00:00"
+    },
+    {
+      "story_id": "04f5087f279b994e08cf1b123b5c3acad33c2f1d62675b61b31a09e51db30f47",
+      "title": "DHS Secretary: No initial indication of threat to US after FAA outage - CNN",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNdlQxWThEV0dHbHdQU08xanZrRmM5X1pfMmFlZ1VkcWJ3c3J4X1FYeEFjR3JMM1Mta1hCMU9VS1hfdjNaWnVBbXEtV0ZRVElXc0R0U0ZpMldGWXlJZjFXY1lqY2lfd3dKaHc4VXJFNlcyN1c3QXFldkxPcUU1X3JhQlhfb04wVGtYZzZGajNSdFpOaTlpa1M0S21weGtBVmJzbDE4a1p3ZXVUek5tMVkxbXdVQVp2dw?oc=5",
+      "source": "CNN via Google News",
+      "published_at": "2026-11-13T22:31:44+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76349869",
+      "covered_at": "2026-11-13T23:04:00.617238+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-13T07:22:42.912433+00:00",
+  "updated_at": "2026-11-13T23:04:00.617253+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "025ab66d38555e88026188fe7a7c18ba66aeaf60417f8f44d5a3de38e58e7248",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
+    "04f5087f279b994e08cf1b123b5c3acad33c2f1d62675b61b31a09e51db30f47",
     "0636b41c12a38fdf1a81f1099bba2f612b0476d04b9f1d63c113caab63c7b632",
     "0713d34ed96b58c5bf4b2c42a8efd3f12880bb3bc4b2e057509a9ebc53fe75c9",
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
@@ -847,6 +858,7 @@
     "https://news.google.com/rss/articles/CBMirAFBVV95cUxPUlRWdElCT21MdGllQ29QbmxreHhfeTJvaUQ5Rjd2VndKSFRqSmJVMEhKY1VpOTNYWm1zZklsVWVjY0FHbDZxenZUa2NFaWQ0NEluY1ZXV1lqSWNPOWVyMXZ4eGhuQnkxLWVha01PVlhLb2l4Y2RzdENjSTQ0c3UweG5qTFZiOWE1MHFoVllsQjdqeURjUUxfSHpCWnlwNFdnR0N1Y2h1dUw5VElo?oc=5",
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxQUGZJVjVla0UtT3MwdHFOTXpWLTdVWlEwSFFwaF9tSDg4R2VoY3pENS1NQ29UOURwUXN1UGxxdTB6NnBUOFowYks2Tktmb09IRGh3VEVmZzQ1NGp5U3hVZk1lallwdHJSZzRoMmdhNVU2WXdPSmgyUzZIVzJlQXUxaFdzbUxxcUJTQ3NfMDJIbDNTVGxUQ2syajBaS0F6R29ZMzZPWDBsaDIwcmJGcWsycHIxRQ?oc=5",
     "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeTJpLXRiM0o5ci12VHV5MnlPYzVzWUF1MkZiOUktMnZMZzZscmNiNVA3UW1UY3piYUk4MlM1dV9MNVZlSjZ5eVo1SDM4TjZvS1JBOXVsaEh3X2hkak5CZVB4bmhPc3NnaW14X21Nd2IzLTQwTFlrM0ZvaW1rQ2ZIa0J4cWE2U0VySGFlSWRzYVFmNl9KU1VScl9TeG1KOFRJRlkwZjRraE1HTEZMcjNLTVR4eG0?oc=5",
+    "https://news.google.com/rss/articles/CBMitgFBVV95cUxNdlQxWThEV0dHbHdQU08xanZrRmM5X1pfMmFlZ1VkcWJ3c3J4X1FYeEFjR3JMM1Mta1hCMU9VS1hfdjNaWnVBbXEtV0ZRVElXc0R0U0ZpMldGWXlJZjFXY1lqY2lfd3dKaHc4VXJFNlcyN1c3QXFldkxPcUU1X3JhQlhfb04wVGtYZzZGajNSdFpOaTlpa1M0S21weGtBVmJzbDE4a1p3ZXVUek5tMVkxbXdVQVp2dw?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZHlITHluSTJxbUwzMHlYdThlWTdxVFZlWGdGV3VoZmhPdW5yTmRFQ2tXWEZxZHg5YkFVZzZERWVILThLWmFPSW9SSjVhTk9LUVowQk84U2JZdGtJVmF6VWRDUmNUV241UF90cm1EQ1dHc0N0UUh6enJrOS1Qa2ZqaWZsbGM1bkpQc2pTSmVvbVRCcC1WLXZmN3drRXlPZG5RaWtNdUhmWVQ5allzNlc1Y1NNT0hOV3hxOXFBMUpRWGJiUQ?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPS2FCU1JLU21rSExaT0VkQ0lyME5UVGdBdzVKLTdidWVWdFZxTkV0ZDlOaHliNWQybWZBOHA3Yl9wNWFmTzB1bWVfeHhYVS1NNUdoQTFFc1VySW5QMFBaTlFTQWpJU1k1VEdydE5iNF9XWXVyS2QtT0gyQmpia29NMmVKUUdoSW8xTlpxVnZ0bWF4cTRhOEN2SVowX2haZHk4bXhkWE5MakxxRnNFRGIxaEFEeFFOSDl6aC1CTnpEbzJudw?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
@@ -888,6 +900,7 @@
     "chemical tank explodes in ohio, forcing evacuations",
     "college football | latest news & updates - ap news",
     "coreweave beats on revenue and lifts guidance, easing ai slowdown concerns",
+    "dhs secretary: no initial indication of threat to us after faa outage - cnn",
     "do you know signs of a stroke? be fast are the words to remember",
     "el-sayed responds to stevens’s fiancée endorsing rogers - the hill",
     "election 2026 live results: dems take back congress, jackson unseats sen. collins",
