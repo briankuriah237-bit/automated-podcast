@@ -749,10 +749,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76359910",
       "covered_at": "2026-11-14T07:13:02.952307+00:00"
+    },
+    {
+      "story_id": "1a9f7fe4c4448e1bff1b70fbc7f0fb40cacf06774efd01cb5797c45b7d33a4e8",
+      "title": "After Relative Silence, Joe Rogan Said MAGA Has Lost the “Podcast Bros”",
+      "url": "https://www.nytimes.com/2026/11/14/style/after-relative-silence-joe-rogan-said-trumps-policies-have-lost-the-podcast-bros.html",
+      "source": "New York Times",
+      "published_at": "2026-11-14T22:21:02+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76375626",
+      "covered_at": "2026-11-14T22:52:11.623311+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-14T07:13:02.952321+00:00",
+  "updated_at": "2026-11-14T22:52:11.623328+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -764,6 +774,7 @@
     "0a81cf6d64987b89a68c19271f13f5b90eee24d979480f3acc236d42bad23e78",
     "0b599878bd463d608cff537f7b2809c5e650e50062d27cf94b57853348a1df39",
     "19d155f08394d75aad6f6e08ea84413a0e0a6479dd247eafbc6d677c4ac4849d",
+    "1a9f7fe4c4448e1bff1b70fbc7f0fb40cacf06774efd01cb5797c45b7d33a4e8",
     "253f6f9c33ac8b85c0108e444a05fdd74ec49270809f6fe88856e43deb12d69d",
     "26d3851e98699191aea4d1436584e2b7cde35ca8d54508831aadbf6870708c9a",
     "2b0739b25b8ff22923ce98a305fb9747c6f49fef98dc65cefa3711a34b57794e",
@@ -904,6 +915,7 @@
     "https://www.nytimes.com/2026/10/22/business/media/ai-disinfo-chatbots-elections.html",
     "https://www.nytimes.com/2026/10/27/us/politics/california-ballots-noncitizens.html",
     "https://www.nytimes.com/2026/11/12/world/asia/yamamoto-pearl-harbor-plane-bougainville-tourism.html",
+    "https://www.nytimes.com/2026/11/14/style/after-relative-silence-joe-rogan-said-trumps-policies-have-lost-the-podcast-bros.html",
     "https://www.pbs.org/newshour/politics/top-federal-prosecutor-in-alaska-says-criminal-probe-underway-over-would-be-spoiler-senate-candidate",
     "https://www.pbs.org/newshour/world/spains-transport-minister-steps-down-6-days-after-high-speed-train-crash-that-killed-69-people"
   ],
@@ -917,6 +929,7 @@
     "2026 washington measure 638 election live results - ap news",
     "3 dead in midair crash of 2 helicopters near oregon airport: sheriff",
     "a.i. and its dangers are embedded in the midterm elections",
+    "after relative silence, joe rogan said maga has lost the “podcast bros”",
     "alaska governor election live results 2026 - ap news",
     "another woman alleges sexual assault at fraternity near university of chicago - cnn",
     "anthropic retracts filing that showed ipo target, reuters says - bloomberg.com",
