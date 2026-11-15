@@ -779,14 +779,25 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76384723",
       "covered_at": "2026-11-15T07:10:03.275919+00:00"
+    },
+    {
+      "story_id": "02f7fb2230128a462a79a4164a399765c539958e59b500e0ac0d262ca74b1779",
+      "title": "Russell Brand says ‘I am not guilty’ in statement from prison read by his wife - NBC News",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQbU9rOFNxbDItXy1kaWpTT3lIbEprNHVuaFVyakoybTVvMjFVdGtiNGxMOS1PMlNMYUI1aDluYmstUVJQQU5RRjZqeFNyS3BsOGxzaGJ0enJ1ZFdoeGNXbDNjT2h4VDRKQko0RDYza0Rpd0x3WDN4UUFVQ2JNOUc0b2JvcHNLcUtxNU55dF9xMmkzNWtBRVF0aVZXd1pZRTI3bmRfVGJZZU1HSGNwWUFZbkdLT09Va1FNZ1V1LQ?oc=5",
+      "source": "NBC News via Google News",
+      "published_at": "2026-11-15T22:21:24+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76393212",
+      "covered_at": "2026-11-15T22:44:43.527311+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-15T07:10:03.275931+00:00",
+  "updated_at": "2026-11-15T22:44:43.527324+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
     "025ab66d38555e88026188fe7a7c18ba66aeaf60417f8f44d5a3de38e58e7248",
+    "02f7fb2230128a462a79a4164a399765c539958e59b500e0ac0d262ca74b1779",
     "03556dfb446d868779add6932e5a2bcfb91e1d47c103526347343a89351b6408",
     "04f5087f279b994e08cf1b123b5c3acad33c2f1d62675b61b31a09e51db30f47",
     "0636b41c12a38fdf1a81f1099bba2f612b0476d04b9f1d63c113caab63c7b632",
@@ -917,6 +928,7 @@
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxQUGZJVjVla0UtT3MwdHFOTXpWLTdVWlEwSFFwaF9tSDg4R2VoY3pENS1NQ29UOURwUXN1UGxxdTB6NnBUOFowYks2Tktmb09IRGh3VEVmZzQ1NGp5U3hVZk1lallwdHJSZzRoMmdhNVU2WXdPSmgyUzZIVzJlQXUxaFdzbUxxcUJTQ3NfMDJIbDNTVGxUQ2syajBaS0F6R29ZMzZPWDBsaDIwcmJGcWsycHIxRQ?oc=5",
     "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeTJpLXRiM0o5ci12VHV5MnlPYzVzWUF1MkZiOUktMnZMZzZscmNiNVA3UW1UY3piYUk4MlM1dV9MNVZlSjZ5eVo1SDM4TjZvS1JBOXVsaEh3X2hkak5CZVB4bmhPc3NnaW14X21Nd2IzLTQwTFlrM0ZvaW1rQ2ZIa0J4cWE2U0VySGFlSWRzYVFmNl9KU1VScl9TeG1KOFRJRlkwZjRraE1HTEZMcjNLTVR4eG0?oc=5",
     "https://news.google.com/rss/articles/CBMitgFBVV95cUxNdlQxWThEV0dHbHdQU08xanZrRmM5X1pfMmFlZ1VkcWJ3c3J4X1FYeEFjR3JMM1Mta1hCMU9VS1hfdjNaWnVBbXEtV0ZRVElXc0R0U0ZpMldGWXlJZjFXY1lqY2lfd3dKaHc4VXJFNlcyN1c3QXFldkxPcUU1X3JhQlhfb04wVGtYZzZGajNSdFpOaTlpa1M0S21weGtBVmJzbDE4a1p3ZXVUek5tMVkxbXdVQVp2dw?oc=5",
+    "https://news.google.com/rss/articles/CBMivAFBVV95cUxQbU9rOFNxbDItXy1kaWpTT3lIbEprNHVuaFVyakoybTVvMjFVdGtiNGxMOS1PMlNMYUI1aDluYmstUVJQQU5RRjZqeFNyS3BsOGxzaGJ0enJ1ZFdoeGNXbDNjT2h4VDRKQko0RDYza0Rpd0x3WDN4UUFVQ2JNOUc0b2JvcHNLcUtxNU55dF9xMmkzNWtBRVF0aVZXd1pZRTI3bmRfVGJZZU1HSGNwWUFZbkdLT09Va1FNZ1V1LQ?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZHlITHluSTJxbUwzMHlYdThlWTdxVFZlWGdGV3VoZmhPdW5yTmRFQ2tXWEZxZHg5YkFVZzZERWVILThLWmFPSW9SSjVhTk9LUVowQk84U2JZdGtJVmF6VWRDUmNUV241UF90cm1EQ1dHc0N0UUh6enJrOS1Qa2ZqaWZsbGM1bkpQc2pTSmVvbVRCcC1WLXZmN3drRXlPZG5RaWtNdUhmWVQ5allzNlc1Y1NNT0hOV3hxOXFBMUpRWGJiUQ?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPS2FCU1JLU21rSExaT0VkQ0lyME5UVGdBdzVKLTdidWVWdFZxTkV0ZDlOaHliNWQybWZBOHA3Yl9wNWFmTzB1bWVfeHhYVS1NNUdoQTFFc1VySW5QMFBaTlFTQWpJU1k1VEdydE5iNF9XWXVyS2QtT0gyQmpia29NMmVKUUdoSW8xTlpxVnZ0bWF4cTRhOEN2SVowX2haZHk4bXhkWE5MakxxRnNFRGIxaEFEeFFOSDl6aC1CTnpEbzJudw?oc=5",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
@@ -996,6 +1008,7 @@
     "politics: latest and breaking political news today - politico",
     "presidents cup hero jacob bridgeman joins president trump on stage in south carolina, leads clemson chant",
     "rep. ilhan omar says she will move out of her washington, dc, home after federal search - ap news",
+    "russell brand says ‘i am not guilty’ in statement from prison read by his wife - nbc news",
     "sitemap - october 2026 - cnn",
     "south carolina u.s. senate election live results 2026 - ap news",
     "spain's transport minister steps down 6 days after high-speed train crash that killed 69 people",
