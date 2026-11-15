@@ -759,10 +759,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76375626",
       "covered_at": "2026-11-14T22:52:11.623311+00:00"
+    },
+    {
+      "story_id": "79b2ad3bbdd910bac94974fc9fd9ab470032b3ae14528226479f777369eb1b8f",
+      "title": "This week on \"Sunday Morning\" (Nov. 15)",
+      "url": "https://www.cbsnews.com/news/this-week-on-sunday-morning-nov-15-2026",
+      "source": "CBS News",
+      "published_at": "2026-11-15T02:35:38+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76380911",
+      "covered_at": "2026-11-15T03:06:11.336829+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-14T22:52:11.623328+00:00",
+  "updated_at": "2026-11-15T03:06:11.336844+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -801,6 +811,7 @@
     "71c87f8a6b713dabb59003e2964e6dfaf41fc44e27f59b49ead802d1f3ed49d9",
     "72a99b447da8cf82829ba0fafe35ab2a115d049135802562006e4538d5d8db4c",
     "760e66f5e4a3e724067826a2cc0c9c4f876909c4f19795a0423d636be261c8c4",
+    "79b2ad3bbdd910bac94974fc9fd9ab470032b3ae14528226479f777369eb1b8f",
     "7d19c0db9959055bf4aabc7a20eaaf46c42bc55e0915cc165eaa0108bfe50c38",
     "80518f0f272933535df0c46095d8b3af68f636a5f735e4953c17c600f9ea2637",
     "81705518ee18ada69734284e9e6af3d87d6b79d695ea8dd4891620ae871a53bd",
@@ -900,6 +911,7 @@
     "https://www.cbsnews.com/live-updates/iran-war-trump-us-strait-hormuz-persian-gulf",
     "https://www.cbsnews.com/live-updates/iran-war-us-trump-deal-negotiations",
     "https://www.cbsnews.com/news/mississippi-senate-race-results-2026-midterms",
+    "https://www.cbsnews.com/news/this-week-on-sunday-morning-nov-15-2026",
     "https://www.cnbc.com/2026/11/08/nvidia-jensen-huang-investigation-china-spy.html",
     "https://www.cnbc.com/2026/11/10/coreweave-crwv-q3-earnings-report-2026.html",
     "https://www.cnbc.com/2026/11/10/stock-market-today-live-updates.html",
@@ -978,6 +990,7 @@
     "stock futures rise as market tries to recover from nvidia-led decline: live updates",
     "texas governor election live results 2026 - ap news",
     "the fight for battleground state pennsylvania - cnn",
+    "this week on \"sunday morning\" (nov. 15)",
     "top federal prosecutor in alaska says criminal probe underway over would-be spoiler senate candidate",
     "tourists brave a muddy jungle trek to see a famed world war ii wreck",
     "tracking the 2026 early vote: midterm elections - nbc news",
