@@ -809,10 +809,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76398224",
       "covered_at": "2026-11-16T08:35:54.942139+00:00"
+    },
+    {
+      "story_id": "a4261dadb1700386ef00d52d95bb1a31c99fec9a6cdd1b224c3a33639f34d7db",
+      "title": "Trump’s accounts traded up to $97.5 million in Nvidia as Huang gained White House access",
+      "url": "https://www.cnbc.com/2026/11/16/trump-nvidia-stock-trades-jensen-huang.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-16T22:37:45+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76410345",
+      "covered_at": "2026-11-16T23:08:51.294928+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-16T08:35:54.942152+00:00",
+  "updated_at": "2026-11-16T23:08:51.294941+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -868,6 +878,7 @@
     "9c59d8286917d886a7f4235babc0d98c04e9c1f7d463d90c3694129cdd406fea",
     "9cf279bc2e70292e7a319fe950909f0fcab476187e3736cb22d8bb30eca359b9",
     "a27233d83c2b9c8c59354507447a5f39f122e273decb077f8b907604c349b196",
+    "a4261dadb1700386ef00d52d95bb1a31c99fec9a6cdd1b224c3a33639f34d7db",
     "a7d403d64ff883695bffb8d047487526718758e91b506c87ff9a3141770d8c91",
     "ad0aea9fca8e933039c0124d3e61044bd6b92caab3c8bc0f50d3aab04b17ae34",
     "b2bfc913b924b2a2becf8bf281bb6e2aa1f29cbe426d34a06bc3170f902844fa",
@@ -964,6 +975,7 @@
     "https://www.cnbc.com/2026/11/10/stock-market-today-live-updates.html",
     "https://www.cnbc.com/2026/11/12/microsoft-outage-outlook-aws-google.html",
     "https://www.cnbc.com/2026/11/16/nvidia-jensen-huang-return-tech.html",
+    "https://www.cnbc.com/2026/11/16/trump-nvidia-stock-trades-jensen-huang.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -1052,6 +1064,7 @@
     "trump offers $1m reward for voter fraud tips that result in conviction",
     "trump says iran war at \"status quo,\" warns u.s. \"locked and loaded\"",
     "trump touts imminent decision on potential new attack on iran",
+    "trump’s accounts traded up to $97.5 million in nvidia as huang gained white house access",
     "u.s. department of justice - ap news",
     "us to mediate new round of negotiations to end russia-ukraine war - politico",
     "viral massachusetts lesbian bar announces it will be 'soft closing' after easing mask rules",
