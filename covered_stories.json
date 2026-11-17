@@ -839,10 +839,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76415999",
       "covered_at": "2026-11-17T07:11:50.843698+00:00"
+    },
+    {
+      "story_id": "6aa024c11514a244489d14d35912347390eb6f8b4de7eeb66d619b76638806c1",
+      "title": "Nvidia interim CEO Kress says it’s ‘business as usual’ at company: Live updates",
+      "url": "https://www.cnbc.com/2026/11/17/nvidia-nvda-earnings-report-q3-2027.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-17T22:41:13+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76428938",
+      "covered_at": "2026-11-17T23:12:23.611400+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-17T07:11:50.843714+00:00",
+  "updated_at": "2026-11-17T23:12:23.611413+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -878,6 +888,7 @@
     "5ef8e278710b838550acd8983c641718423a25411923f3444581fac9fd0f71b7",
     "6429b188e034e4371449dd0a11b015420bdd9be8b19ec9f2dccc80532ee4bbdd",
     "67892498dc545e155b185c5f8eb06b06a47bee7d6619ba0f0aaf2213443b2441",
+    "6aa024c11514a244489d14d35912347390eb6f8b4de7eeb66d619b76638806c1",
     "6aec92d1f873b95f6d77e71ce122409ac939b765da9a000a7b7275b2b9fc0bc0",
     "6da9300a30bfdb7f2de2c4ca2faa0a661d1b0e50340c1214269f673c0cc127e4",
     "6de3f1b666b428972666898f57191e74771a0791efe77010e6592265e48ddfcf",
@@ -1000,6 +1011,7 @@
     "https://www.cnbc.com/2026/11/12/microsoft-outage-outlook-aws-google.html",
     "https://www.cnbc.com/2026/11/16/nvidia-jensen-huang-return-tech.html",
     "https://www.cnbc.com/2026/11/16/trump-nvidia-stock-trades-jensen-huang.html",
+    "https://www.cnbc.com/2026/11/17/nvidia-nvda-earnings-report-q3-2027.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -1062,6 +1074,7 @@
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
     "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
     "nvidia board reportedly preparing to oust ceo jensen huang after alleged affairs",
+    "nvidia interim ceo kress says it’s ‘business as usual’ at company: live updates",
     "nvidia investigates ceo jensen huang's relationship with alleged chinese spy",
     "ohio ballot measures midterm vote 2026: live election results - nbc news",
     "ohio governor election live results 2026 - ap news",
