@@ -819,10 +819,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76410345",
       "covered_at": "2026-11-16T23:08:51.294928+00:00"
+    },
+    {
+      "story_id": "9df85fbce4136b212254ed34852f8e921764d6a5317b9c186c0a256e40181525",
+      "title": "The advice Biden got from Mitt Romney, and other takeaways from his memoir",
+      "url": "https://abcnews.com/Politics/advice-biden-mitt-romney-takeaways-memoir/story?id=138193017",
+      "source": "ABC News",
+      "published_at": "2026-11-17T02:38:21+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76413674",
+      "covered_at": "2026-11-17T03:04:16.861755+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-16T23:08:51.294941+00:00",
+  "updated_at": "2026-11-17T03:04:16.861770+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -877,6 +887,7 @@
     "9a053346fb5b38e187aa7580433f5b177b20f191f25bcc2725524c086395f0bf",
     "9c59d8286917d886a7f4235babc0d98c04e9c1f7d463d90c3694129cdd406fea",
     "9cf279bc2e70292e7a319fe950909f0fcab476187e3736cb22d8bb30eca359b9",
+    "9df85fbce4136b212254ed34852f8e921764d6a5317b9c186c0a256e40181525",
     "a27233d83c2b9c8c59354507447a5f39f122e273decb077f8b907604c349b196",
     "a4261dadb1700386ef00d52d95bb1a31c99fec9a6cdd1b224c3a33639f34d7db",
     "a7d403d64ff883695bffb8d047487526718758e91b506c87ff9a3141770d8c91",
@@ -910,6 +921,7 @@
   "urls": [
     "https://abcnews.com/GMA/Culture/hollywood-mourns-patrick-stewart-after-death-86/story?id=137685272",
     "https://abcnews.com/International/live-updates/iran-live-updates-trump-good-call-netanyahu?id=137762456",
+    "https://abcnews.com/Politics/advice-biden-mitt-romney-takeaways-memoir/story?id=138193017",
     "https://abcnews.com/Politics/live-updates/midterm-elections-live-updates?id=137782085",
     "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
     "https://abcnews.com/Politics/trump-offers-1m-reward-people-report-voter-fraud/story?id=137581908",
@@ -1052,6 +1064,7 @@
     "tech world's calls for jensen huang to return to nvidia are growing",
     "texas governor election live results 2026 - ap news",
     "thai gdp growth accelerates to 2.9% on ai, missing estimates - bloomberg",
+    "the advice biden got from mitt romney, and other takeaways from his memoir",
     "the fight for battleground state pennsylvania - cnn",
     "this week on \"sunday morning\" (nov. 15)",
     "top federal prosecutor in alaska says criminal probe underway over would-be spoiler senate candidate",
