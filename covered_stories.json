@@ -849,10 +849,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76428938",
       "covered_at": "2026-11-17T23:12:23.611400+00:00"
+    },
+    {
+      "story_id": "92235eb6cfa85e0d634a395e9d7566e6fb96acdd4f875bb951eaf50390638f1b",
+      "title": "Dollar May Rise Further Vs. Most Currencies on Resilient U.S. Growth, Other Tailwinds",
+      "url": "https://www.wsj.com/finance/currencies/asian-currencies-consolidate-but-may-be-weighed-by-risk-off-sentiment-d2acd03c?mod=rss_markets_main",
+      "source": "Wall Street Journal - Markets",
+      "published_at": "2026-11-18T02:36:00+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76434464",
+      "covered_at": "2026-11-18T03:01:45.561940+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-17T23:12:23.611413+00:00",
+  "updated_at": "2026-11-18T03:01:45.561951+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -903,6 +913,7 @@
     "8518d52c4aeea96f38cd6fa9425ddb102592e55d63a263cf21b058721bb67d91",
     "908e1da1a36e8a505a02bdf0beb4603da293535e233aef9697a8458f5266e514",
     "91118539b496a5c7e30317136720a72b8da753026d628e7f34640fb721f2464f",
+    "92235eb6cfa85e0d634a395e9d7566e6fb96acdd4f875bb951eaf50390638f1b",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "948faff7cdaed7c371648ca4dc34b953f6ff14c1656a1564f62e0b0a07616462",
@@ -1025,7 +1036,8 @@
     "https://www.nytimes.com/2026/11/12/world/asia/yamamoto-pearl-harbor-plane-bougainville-tourism.html",
     "https://www.nytimes.com/2026/11/14/style/after-relative-silence-joe-rogan-said-trumps-policies-have-lost-the-podcast-bros.html",
     "https://www.pbs.org/newshour/politics/top-federal-prosecutor-in-alaska-says-criminal-probe-underway-over-would-be-spoiler-senate-candidate",
-    "https://www.pbs.org/newshour/world/spains-transport-minister-steps-down-6-days-after-high-speed-train-crash-that-killed-69-people"
+    "https://www.pbs.org/newshour/world/spains-transport-minister-steps-down-6-days-after-high-speed-train-crash-that-killed-69-people",
+    "https://www.wsj.com/finance/currencies/asian-currencies-consolidate-but-may-be-weighed-by-risk-off-sentiment-d2acd03c?mod=rss_markets_main"
   ],
   "titles": [
     "2026 arizona proposition 144 election live results - ap news",
@@ -1047,6 +1059,7 @@
     "coreweave beats on revenue and lifts guidance, easing ai slowdown concerns",
     "dhs secretary: no initial indication of threat to us after faa outage - cnn",
     "do you know signs of a stroke? be fast are the words to remember",
+    "dollar may rise further vs. most currencies on resilient u.s. growth, other tailwinds",
     "el-sayed responds to stevens’s fiancée endorsing rogers - the hill",
     "election 2026 live results: dems take back congress, jackson unseats sen. collins",
     "faa grounds flights nationwide, disrupting nba, nhl and college football travel for the weekend - ap news",
