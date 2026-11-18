@@ -869,10 +869,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76439967",
       "covered_at": "2026-11-18T07:22:11.959844+00:00"
+    },
+    {
+      "story_id": "92b1fc1a68b541cc20d0205f5fe617f8c5d209ce8437060190cb5f63a4faceaf",
+      "title": "Mullin grilled about nationwide ground stop as FAA administrator says 'blame me'",
+      "url": "https://abcnews.com/Politics/mullin-faces-congressional-hearing-wake-historic-nationwide-ground/story?id=138226960",
+      "source": "ABC News",
+      "published_at": "2026-11-18T22:40:18+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76456285",
+      "covered_at": "2026-11-18T23:10:59.835341+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-18T07:22:11.959858+00:00",
+  "updated_at": "2026-11-18T23:10:59.835353+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -925,6 +935,7 @@
     "91118539b496a5c7e30317136720a72b8da753026d628e7f34640fb721f2464f",
     "92235eb6cfa85e0d634a395e9d7566e6fb96acdd4f875bb951eaf50390638f1b",
     "92531318ac792afa0757fd689ec9e121b42a44d6816787c7f250c90e12cb67f9",
+    "92b1fc1a68b541cc20d0205f5fe617f8c5d209ce8437060190cb5f63a4faceaf",
     "92f867436f7267a2ee68a095cfa2946caca3ad820d35307d240a4f9789c9c741",
     "93804f90e7263332a7d56e9dd8048daad6205d53076c510b0740c6e5b3385242",
     "948faff7cdaed7c371648ca4dc34b953f6ff14c1656a1564f62e0b0a07616462",
@@ -967,6 +978,7 @@
     "https://abcnews.com/International/live-updates/iran-live-updates-trump-good-call-netanyahu?id=137762456",
     "https://abcnews.com/Politics/advice-biden-mitt-romney-takeaways-memoir/story?id=138193017",
     "https://abcnews.com/Politics/live-updates/midterm-elections-live-updates?id=137782085",
+    "https://abcnews.com/Politics/mullin-faces-congressional-hearing-wake-historic-nationwide-ground/story?id=138226960",
     "https://abcnews.com/Politics/ohio-gov-mike-dewine-condemns-ramaswamy-ad-calls/story?id=137478294",
     "https://abcnews.com/Politics/trump-offers-1m-reward-people-report-voter-fraud/story?id=137581908",
     "https://abcnews.com/US/2-helicopters-collide-mid-air-oregon-airport-faa/story?id=137690382",
@@ -1097,6 +1109,7 @@
     "meet the 2028 potential presidential contenders - cnn",
     "mike rogers claims he’s ahead by 7 percent on ballots returned so far ‘by our models’ - the hill",
     "mississippi senate race leans democratic as colom's lead grows",
+    "mullin grilled about nationwide ground stop as faa administrator says 'blame me'",
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
     "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
     "nvidia board reportedly preparing to oust ceo jensen huang after alleged affairs",
