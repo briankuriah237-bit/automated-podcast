@@ -879,10 +879,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76456285",
       "covered_at": "2026-11-18T23:10:59.835341+00:00"
+    },
+    {
+      "story_id": "beba9f1d1790551c1d7354cd58a129043c1048db6ecde594c4289a469e49be16",
+      "title": "Musk says he's \"not MAGA,\" feels \"foolish\" about midterm spending",
+      "url": "https://www.cbsnews.com/news/elon-musk-not-maga-midterm-spending-trump",
+      "source": "CBS News",
+      "published_at": "2026-11-19T02:42:33+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76458181",
+      "covered_at": "2026-11-19T02:59:04.793853+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-18T23:10:59.835353+00:00",
+  "updated_at": "2026-11-19T02:59:04.793866+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -952,6 +962,7 @@
     "b50099f41bc093b957ce9b7596b079c8ba0728eb62601b970ff06f3028b29711",
     "b98c2ecd7ee22945a2ba8375851e8d62bf05c0ff050d901ca2eca7de55d93c01",
     "be5f08b5603989ed1871f3ffa72db93a43fb2e6dd50824a51368985f4c9917d7",
+    "beba9f1d1790551c1d7354cd58a129043c1048db6ecde594c4289a469e49be16",
     "c09a5795ae57409461f1f67e7c8b9f17fdfe04d49f8d301ba0fa1ffc30096815",
     "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
     "ce33adf283c1df331e3e8ee8b3db3b7a36ae905960dd7ad288fb867ce329a159",
@@ -1037,6 +1048,7 @@
     "https://www.cbsnews.com/live-updates/iran-war-trump-us-strait-hormuz-persian-gulf",
     "https://www.cbsnews.com/live-updates/iran-war-us-trump-deal-negotiations",
     "https://www.cbsnews.com/news/banks-online-service-outages-jpmorgan-chase-bank-of-america-wells-fargo",
+    "https://www.cbsnews.com/news/elon-musk-not-maga-midterm-spending-trump",
     "https://www.cbsnews.com/news/mississippi-senate-race-results-2026-midterms",
     "https://www.cbsnews.com/news/this-week-on-sunday-morning-nov-15-2026",
     "https://www.cnbc.com/2026/11/08/nvidia-jensen-huang-investigation-china-spy.html",
@@ -1110,6 +1122,7 @@
     "mike rogers claims he’s ahead by 7 percent on ballots returned so far ‘by our models’ - the hill",
     "mississippi senate race leans democratic as colom's lead grows",
     "mullin grilled about nationwide ground stop as faa administrator says 'blame me'",
+    "musk says he's \"not maga,\" feels \"foolish\" about midterm spending",
     "nba cup winners, losers: dillon brooks ejected for groin kick; giannis, heat get hot - usa today",
     "netanyahu’s party claims election ‘stolen’ as results show him losing majority - ap news",
     "nvidia board reportedly preparing to oust ceo jensen huang after alleged affairs",
