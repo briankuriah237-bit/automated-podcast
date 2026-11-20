@@ -61,6 +61,7 @@ def generate_content_with_retry(client, prompt, max_retries=6):
     )
 
     groq_key = os.getenv("GROQ_API_KEY")
+    groq_last_error = None
     if groq_key:
         groq_model = os.getenv("GROQ_TEXT_MODEL", "openai/gpt-oss-120b")
         for attempt in range(max_retries):
@@ -87,6 +88,7 @@ def generate_content_with_retry(client, prompt, max_retries=6):
                 print(f"Groq generation succeeded using {groq_model}.", flush=True)
                 return SimpleNamespace(text=content)
             except Exception as exc:
+                groq_last_error = exc
                 message = f"{type(exc).__name__}: {exc}".upper()
                 retryable = any(marker in message for marker in retryable_markers)
                 if not retryable or attempt == max_retries - 1:
@@ -105,6 +107,12 @@ def generate_content_with_retry(client, prompt, max_retries=6):
                 time.sleep(delay)
 
     if client is None:
+        if groq_last_error is not None:
+            raise RuntimeError(
+                "Groq generation failed: "
+                f"{type(groq_last_error).__name__}: {groq_last_error}. "
+                "Gemini fallback is unavailable because GEMINI_API_KEY is not configured."
+            ) from groq_last_error
         raise RuntimeError(
             "Groq generation failed and GEMINI_API_KEY is not configured."
         )
