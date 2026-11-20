@@ -344,6 +344,18 @@ Write only section {section_number}.
 """
 
 
+def is_retryable_generation_error(exc):
+    """Retry provider/network failures indefinitely; stop on clear configuration errors."""
+    message = f"{type(exc).__name__}: {exc}".upper()
+    permanent_markers = (
+        "401", "403", "404", "UNAUTHORIZED", "UNAUTHENTICATED",
+        "FORBIDDEN", "INVALID API KEY", "API KEY NOT VALID",
+        "PERMISSION DENIED", "INVALID_ARGUMENT", "BAD REQUEST",
+        "MODEL NOT FOUND", "NO SUCH MODEL",
+    )
+    return not any(marker in message for marker in permanent_markers)
+
+
 def generate_section(
     client,
     story,
@@ -360,63 +372,54 @@ def generate_section(
         is_conclusion=is_conclusion,
     )
 
-    for attempt in range(1, 4):
+    attempt = 0
+    while True:
+        attempt += 1
         label = "conclusion" if is_conclusion else "section"
-
         print(
-            f"Generating {label} {section_number} "
-            f"(attempt {attempt}/3)...",
+            f"Generating {label} {section_number} (attempt {attempt}; unlimited retries)...",
             flush=True,
         )
 
         try:
             response = generate_content_with_retry(client, prompt)
             narration = clean_response(response.text or "")
-
         except Exception as exc:
-            if attempt == 3:
+            if not is_retryable_generation_error(exc):
                 raise
-
+            delay = min(120, 5 * (2 ** min(attempt - 1, 5)))
             print(
-                f"Section request failed: {type(exc).__name__}: {exc}",
+                f"Generation failed: {type(exc).__name__}: {exc}. "
+                f"Retrying in {delay}s; no retry limit.",
                 flush=True,
             )
+            time.sleep(delay)
+            continue
+
+        if not narration:
             print(
-                "Retrying the section request in 5 seconds...",
+                "Provider returned an empty narration. Retrying in 5 seconds; no retry limit.",
                 flush=True,
             )
             time.sleep(5)
             continue
 
-        if narration:
-            tts_issues = find_tts_abbreviation_issues(narration)
-            if tts_issues:
-                print(
-                    "Draft rejected by spoken-language check: "
-                    + ", ".join(tts_issues)
-                    + ". Regenerating...",
-                    flush=True,
-                )
-                time.sleep(2)
-                continue
-
+        tts_issues = find_tts_abbreviation_issues(narration)
+        if tts_issues:
             print(
-                f"Section {section_number}: "
-                f"{len(narration)} characters. Accepted.",
+                "Draft rejected by spoken-language check: "
+                + ", ".join(tts_issues)
+                + ". Regenerating; no retry limit.",
                 flush=True,
             )
-            return narration
+            time.sleep(3)
+            continue
 
         print(
-            "Gemini returned no text. Retrying in 2 seconds.",
+            f"Section {section_number}: {len(narration)} characters. Accepted.",
             flush=True,
         )
-        time.sleep(2)
-
-    raise RuntimeError(
-        f"Section {section_number} returned no narration "
-        "after three attempts."
-    )
+        return narration
 
 
 def save_progress(path, story, sections):
