@@ -135,6 +135,21 @@ def generate_content_with_retry(client, prompt, max_retries=6):
 
     raise RuntimeError("Groq and Gemini generation attempts were exhausted.")
 
+def find_tts_abbreviation_issues(text):
+    """Detect shorthand that is unsuitable for narration and TTS."""
+    issues = []
+    checks = (
+        (r"\\b(?:[A-Za-z]\\.){2,}", "dotted initials"),
+        (r"\\b[A-Z]{2,}\\b", "uppercase acronym or initialism"),
+        (r"\\d", "numeric digit"),
+        (r"[%$£€]", "numeric or currency symbol"),
+    )
+    for pattern, label in checks:
+        if re.search(pattern, text):
+            issues.append(label)
+    return issues
+
+
 def make_prompt(
     story,
     section_number,
@@ -272,6 +287,40 @@ CURRENT-NEWS FOCUS
 25. Do not add unrelated headlines, old controversies, generic commentary,
     or speculative predictions to increase the script length.
 
+STRICT ABBREVIATION AND TEXT-TO-SPEECH RULES — MANDATORY
+
+Write every sentence for natural spoken delivery. The narration is converted
+into audio, so clarity and pronunciation are essential.
+
+1. Never use shortened abbreviations or initialisms in narration. Write the
+   complete spoken form instead. Examples: United States, United States of
+   America, United Kingdom, National Basketball Association, National Football
+   League, Fédération Internationale de Football Association, Union of
+   European Football Associations, and chief executive officer.
+2. Never put full stops between initials. Do not write dotted forms such as
+   U.S., N.B.A., F.B.I., or C.I.A.
+3. Expand abbreviations only when their exact meaning is established by the
+   story and context. Never guess an unfamiliar expansion. If unclear, rewrite
+   the sentence using a clear description that preserves the facts.
+4. Apply this rule to countries and nationalities; sports leagues, clubs,
+   teams and competitions; governing bodies; organizations; government
+   agencies and official positions; medical, legal, financial and technical
+   terms; statistics; measurements; and sporting terminology.
+5. Write numbers, dates, scores and measurements in words using natural spoken
+   wording. For example, say "three-nil" rather than "three to zero" or "3-0"
+   for a football score when that is the natural spoken form. Avoid digits,
+   percent signs, currency symbols, slash dates, and shorthand units in narration.
+6. Preserve factual accuracy. Never invent an expansion, change an official
+   organization name, or alter the meaning of a statement or quotation.
+7. Use complete words in the final narration. Do not rely on the text-to-speech
+   engine to interpret abbreviations or written shorthand.
+8. Before accepting a section, perform a spoken-language check. Search for
+   dotted initials, uppercase acronyms and initialisms, shortened technical
+   terms, digits, symbols, and abbreviated units. Rewrite anything that could
+   cause unnatural pronunciation, unnecessary pauses, or incorrect reading.
+9. The final narration must sound like a professional human news presenter,
+   not someone reading abbreviations, symbols, or written shorthand aloud.
+
 WRITING AND AUDIO STYLE
 26. Use clear, natural English that sounds professional when read aloud.
 27. Maintain a neutral, informative, measured news-analysis tone.
@@ -340,6 +389,17 @@ def generate_section(
             continue
 
         if narration:
+            tts_issues = find_tts_abbreviation_issues(narration)
+            if tts_issues:
+                print(
+                    "Draft rejected by spoken-language check: "
+                    + ", ".join(tts_issues)
+                    + ". Regenerating...",
+                    flush=True,
+                )
+                time.sleep(2)
+                continue
+
             print(
                 f"Section {section_number}: "
                 f"{len(narration)} characters. Accepted.",
