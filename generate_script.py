@@ -139,9 +139,9 @@ def find_tts_abbreviation_issues(text):
     """Detect shorthand that is unsuitable for narration and TTS."""
     issues = []
     checks = (
-        (r"\\b(?:[A-Za-z]\\.){2,}", "dotted initials"),
-        (r"\\b[A-Z]{2,}\\b", "uppercase acronym or initialism"),
-        (r"\\d", "numeric digit"),
+        (r"\b(?:[A-Za-z]\\.){2,}", "dotted initials"),
+        (r"\b[A-Z]{2,}\\b", "uppercase acronym or initialism"),
+        (r"\d", "numeric digit"),
         (r"[%$£€]", "numeric or currency symbol"),
     )
     for pattern, label in checks:
