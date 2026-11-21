@@ -939,10 +939,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76493417",
       "covered_at": "2026-11-21T03:22:15.246362+00:00"
+    },
+    {
+      "story_id": "d6ea4783c08e2a19f2d345d88ac5b8f172d3f05bc5703f658feeaf068a3a0e21",
+      "title": "Hakeem Jeffries Thinks He’s the Man for This Moment",
+      "url": "https://www.nytimes.com/2026/11/21/magazine/hakeem-jeffries-interview.html",
+      "source": "New York Times",
+      "published_at": "2026-11-21T13:54:12+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76499053",
+      "covered_at": "2026-11-21T14:16:39.024167+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-21T03:22:15.246373+00:00",
+  "updated_at": "2026-11-21T14:16:39.024178+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -1024,6 +1034,7 @@
     "d1b233728c51c2f6df1e253c5b76cf8d418e45073df9f3d7f448ce3463d5f371",
     "d23d07bbbf695818d85a21eb0574de6382736c0385c5ff6c165d59fd7450bff2",
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
+    "d6ea4783c08e2a19f2d345d88ac5b8f172d3f05bc5703f658feeaf068a3a0e21",
     "d79e7a4f9ed40e8de31b2fc36cb58218f3a663bdca374ad7c7b6cc7904aafae8",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
     "d979adbdf9242c075ed55ff2212d57188e192f43a890b51202c86d82c6038a32",
@@ -1130,6 +1141,7 @@
     "https://www.nytimes.com/2026/10/27/us/politics/california-ballots-noncitizens.html",
     "https://www.nytimes.com/2026/11/12/world/asia/yamamoto-pearl-harbor-plane-bougainville-tourism.html",
     "https://www.nytimes.com/2026/11/14/style/after-relative-silence-joe-rogan-said-trumps-policies-have-lost-the-podcast-bros.html",
+    "https://www.nytimes.com/2026/11/21/magazine/hakeem-jeffries-interview.html",
     "https://www.pbs.org/newshour/politics/top-federal-prosecutor-in-alaska-says-criminal-probe-underway-over-would-be-spoiler-senate-candidate",
     "https://www.pbs.org/newshour/world/spains-transport-minister-steps-down-6-days-after-high-speed-train-crash-that-killed-69-people",
     "https://www.wsj.com/finance/currencies/asian-currencies-consolidate-but-may-be-weighed-by-risk-off-sentiment-d2acd03c?mod=rss_markets_main",
@@ -1163,6 +1175,7 @@
     "faa grounds flights nationwide, disrupting nba, nhl and college football travel for the weekend - ap news",
     "former chiefs, falcons defensive end allen bailey dead at 37",
     "golden state valkyries make history with first wnba title in the team’s second year of existence - cnn",
+    "hakeem jeffries thinks he’s the man for this moment",
     "headlines - politico",
     "health insurance plan costs on healthcare.gov to rise by double digits in 2027 - the hill",
     "how to watch the us midterms like a pro - politico",
