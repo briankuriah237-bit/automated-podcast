@@ -929,10 +929,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76477616",
       "covered_at": "2026-11-20T07:27:43.257862+00:00"
+    },
+    {
+      "story_id": "f3586975d5f7bc0debd3bab3e6a571845a47886af046b812a24ee328965e9fa9",
+      "title": "LSU women's basketball star MiLaysia Fulwiley faces only misdemeanor charges after arrest",
+      "url": "https://www.foxnews.com/outkick-sports/lsu-womens-basketball-star-milaisia-fulwiley-faces-misdemeanor-charges-arrest",
+      "source": "Fox News",
+      "published_at": "2026-11-21T02:50:07+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76493417",
+      "covered_at": "2026-11-21T03:22:15.246362+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-20T07:27:43.257878+00:00",
+  "updated_at": "2026-11-21T03:22:15.246373+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -1022,6 +1032,7 @@
     "e6be5d49f1061e33f8d48c2d5151c8e87f25c574ee645856668dc7b7188e397f",
     "ec3ea83d70d4789d302ff07e45693a6e9407d82aa7ca542a77b0222321d9325a",
     "eeb765080bfe073c7f9621f1784ba621fa21174bf14a931d76ae7e785394c9a7",
+    "f3586975d5f7bc0debd3bab3e6a571845a47886af046b812a24ee328965e9fa9",
     "f3da90073cfde0a73cc07708e156b9d36aafcbdc24077c7c08ab07ecdb8de646",
     "f6b74bc39dffb7ded672043135c3b69c59299c82538ada09851ecf3b9405b91f",
     "f895a5dd3601687754d83432d1790129f8746a44a1e56b2caccd929a82cec22c",
@@ -1110,6 +1121,7 @@
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
     "https://www.foxnews.com/outkick-sports/jared-verse-believes-mental-block-affecting-his-play-seeks-psychiatrist-help-address-it",
+    "https://www.foxnews.com/outkick-sports/lsu-womens-basketball-star-milaisia-fulwiley-faces-misdemeanor-charges-arrest",
     "https://www.foxnews.com/outkick-sports/presidents-cup-hero-jacob-bridgeman-joins-president-trump-stage-south-carolina-leads-clemson-chant",
     "https://www.foxnews.com/politics/ice-crackdown-divides-swing-state-candidates-as-gop-nominee-vows-to-mandate-sheriff-cooperation",
     "https://www.npr.org/2026/10/28/nx-s1-6021030/peptides-compounding-enforcement",
@@ -1165,6 +1177,7 @@
     "kildunne drops to bench as england ring changes",
     "latest on politico - politico",
     "los angeles, ca mayor nonpartisan runoff election election live results 2026 - ap news",
+    "lsu women's basketball star milaysia fulwiley faces only misdemeanor charges after arrest",
     "major u.s. banks report widespread service outages",
     "mariah carey wins bitter legal battle with brother as $20m lawsuit over tell-all memoir is tossed",
     "marine corps hero under federal investigation",
