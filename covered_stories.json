@@ -979,10 +979,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76531918",
       "covered_at": "2026-11-23T02:31:55.946520+00:00"
+    },
+    {
+      "story_id": "cf5164636ad3b77e7fd65f0e948233582fa4e068271bbf544228a58c6f1deb43",
+      "title": "Jensen Huang reinstated as Nvidia CEO. Stock skyrockets 33%",
+      "url": "https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-ceo.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-23T16:49:27+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76540515",
+      "covered_at": "2026-11-23T17:16:31.756795+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-23T02:31:55.946534+00:00",
+  "updated_at": "2026-11-23T17:16:31.756810+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -1061,6 +1071,7 @@
     "c8a820586e326dd5d5124897b416ca65c59d415c8adb5310c4974a72f2f0759d",
     "caa706a93cd75b8fbb73dce7efc08a15c661cb695885f574f05cafd345e30b31",
     "ce33adf283c1df331e3e8ee8b3db3b7a36ae905960dd7ad288fb867ce329a159",
+    "cf5164636ad3b77e7fd65f0e948233582fa4e068271bbf544228a58c6f1deb43",
     "d1767680c1eaa50024d31cc55f338decb823d9bd157da197014e3882c735d230",
     "d1b233728c51c2f6df1e253c5b76cf8d418e45073df9f3d7f448ce3463d5f371",
     "d23d07bbbf695818d85a21eb0574de6382736c0385c5ff6c165d59fd7450bff2",
@@ -1164,6 +1175,7 @@
     "https://www.cnbc.com/2026/11/16/trump-nvidia-stock-trades-jensen-huang.html",
     "https://www.cnbc.com/2026/11/17/nvidia-nvda-earnings-report-q3-2027.html",
     "https://www.cnbc.com/2026/11/20/gta-vi-launch-streaming-content-economy.html",
+    "https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-ceo.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -1220,6 +1232,7 @@
     "ilhan omar campaigns with hasan piker despite controversy - cnn",
     "iran live updates: us disables another ship trying to breach the iran naval blockade",
     "jared verse believes a mental block is affecting his play, seeks psychiatrist's help to address it",
+    "jensen huang reinstated as nvidia ceo. stock skyrockets 33%",
     "judge questions trump administration’s need to target noncitizen voters",
     "kansas governor election live results 2026 - ap news",
     "ken calvert defeats young kim in battle of house incumbents - politico",
