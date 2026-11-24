@@ -999,10 +999,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76550889",
       "covered_at": "2026-11-24T06:05:16.781454+00:00"
+    },
+    {
+      "story_id": "4c5951a6a3ae55bd12d97be9dcdbecca7c70800cf7621e118403bccc9306aeeb",
+      "title": "Trump presenting Rudy Giuliani with Presidential Medal of Freedom",
+      "url": "https://www.cbsnews.com/news/trump-rudy-giuliani-presidential-medal-of-freedom-white-house",
+      "source": "CBS News",
+      "published_at": "2026-11-24T16:44:57+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76562367",
+      "covered_at": "2026-11-24T17:13:17.601457+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-24T06:05:16.781466+00:00",
+  "updated_at": "2026-11-24T17:13:17.601476+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -1032,6 +1042,7 @@
     "47f081073bd6b00481fc4433ac6cc10a8190ecd989a6f7795cc889975b56da65",
     "4821ffd0f4a1334aa9d955ab5592b1facaa5efb7757ea4cb11d6200a629a97b5",
     "4c3f5e88d18601ced96d5d7c3511a3c0acb0a1426843ebc7c3c09381153ed3e0",
+    "4c5951a6a3ae55bd12d97be9dcdbecca7c70800cf7621e118403bccc9306aeeb",
     "5480b17a821951daf48f973e4a02d934aeb308ccfd3c0104980e22d84edbdc62",
     "5767c3e54cefa251a8075d2ef98511bfacc293aca2d67f783730f5610bc517b3",
     "5a2f25afa8d23b9cdb6792b0b39f3d58987141326160e23ffff9a7ace07b91e7",
@@ -1178,6 +1189,7 @@
     "https://www.cbsnews.com/news/marine-corps-hero-brad-kasal-federal-investigation",
     "https://www.cbsnews.com/news/mississippi-senate-race-results-2026-midterms",
     "https://www.cbsnews.com/news/this-week-on-sunday-morning-nov-15-2026",
+    "https://www.cbsnews.com/news/trump-rudy-giuliani-presidential-medal-of-freedom-white-house",
     "https://www.cbsnews.com/news/trump-xi-putin-china-apec-summit",
     "https://www.cnbc.com/2026/11/08/nvidia-jensen-huang-investigation-china-spy.html",
     "https://www.cnbc.com/2026/11/10/coreweave-crwv-q3-earnings-report-2026.html",
@@ -1294,6 +1306,7 @@
     "trump administration will allow pharmacies to make popular peptides",
     "trump defends ramaswamy ad as top republicans call for taking it down",
     "trump offers $1m reward for voter fraud tips that result in conviction",
+    "trump presenting rudy giuliani with presidential medal of freedom",
     "trump says iran war at \"status quo,\" warns u.s. \"locked and loaded\"",
     "trump touts imminent decision on potential new attack on iran",
     "trump, xi, putin set for rare joint meeting in china",
