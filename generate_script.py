@@ -23,7 +23,7 @@ MODEL = os.getenv(
     "gemini-3.5-flash-lite",
 )
 
-MINIMUM_TOTAL_CHARACTERS = 13500
+MINIMUM_TOTAL_CHARACTERS = 40000
 
 SECTION_GOALS = [
     "Introduce the story, explain what happened, and establish why it matters.",
@@ -531,7 +531,7 @@ def main():
 
     minimum_total = max(
         MINIMUM_TOTAL_CHARACTERS,
-        int(config.get("minimum_narration_characters", 13500)),
+        int(config.get("minimum_narration_characters", 40000)),
     )
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
