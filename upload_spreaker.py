@@ -16,6 +16,8 @@ METADATA_FILE = OUTPUT_DIR / "youtube_metadata.json"
 RESULT_FILE = OUTPUT_DIR / "spreaker_upload.json"
 
 API_BASE = "https://api.spreaker.com/v2"
+EXPECTED_SHOW_ID = "6806102"
+EXPECTED_SHOW_TITLE = "OX News Daily"
 
 # Automatic Spreaker advertising markers.
 # Each marker allows a maximum of 4 advertisements.
@@ -44,6 +46,139 @@ def find_episode_id(data):
                 return found
 
     return None
+
+
+
+def find_model(data, identifier):
+    """Find a Spreaker model object containing its identifying field."""
+    if isinstance(data, dict):
+        if data.get(identifier) is not None:
+            return data
+
+        for value in data.values():
+            found = find_model(value, identifier)
+            if found is not None:
+                return found
+
+    elif isinstance(data, list):
+        for value in data:
+            found = find_model(value, identifier)
+            if found is not None:
+                return found
+
+    return None
+
+
+def verify_show_destination(show_id, headers):
+    """Fail before upload unless credentials target the intended OX News Daily show."""
+    if str(show_id) != EXPECTED_SHOW_ID:
+        raise RuntimeError(
+            "SPREAKER_SHOW_ID does not match the intended OX News Daily show "
+            f"({EXPECTED_SHOW_ID}). Update this repository's secret before uploading."
+        )
+
+    response = requests.get(
+        f"{API_BASE}/shows/{show_id}",
+        headers=headers,
+        timeout=(30, 60),
+    )
+
+    if not response.ok:
+        raise RuntimeError(
+            "Could not verify the configured Spreaker show. "
+            f"HTTP {response.status_code}: {response.text[:1200]}"
+        )
+
+    try:
+        payload = response.json()
+    except ValueError as exc:
+        raise RuntimeError("Spreaker returned invalid JSON for the show lookup.") from exc
+
+    show = find_model(payload, "show_id")
+    if show is None:
+        raise RuntimeError("Spreaker show lookup returned no show object.")
+
+    actual_id = str(show.get("show_id", ""))
+    actual_title = str(show.get("title", "")).strip()
+
+    if actual_id != EXPECTED_SHOW_ID:
+        raise RuntimeError(
+            f"Spreaker resolved show ID {actual_id}, expected {EXPECTED_SHOW_ID}."
+        )
+
+    if EXPECTED_SHOW_TITLE.casefold() not in actual_title.casefold():
+        raise RuntimeError(
+            "Spreaker show ID is not the expected OX News Daily show. "
+            f"Returned show title: {actual_title!r}"
+        )
+
+    print(
+        f"Verified Spreaker destination: {actual_title} "
+        f"(show ID {actual_id}).",
+        flush=True,
+    )
+
+
+def verify_uploaded_draft(episode_id, expected_show_id, headers):
+    """Read the uploaded episode back from Spreaker and verify its owner, show and type."""
+    response = requests.get(
+        f"{API_BASE}/episodes/{episode_id}",
+        headers=headers,
+        timeout=(30, 60),
+    )
+
+    if not response.ok:
+        raise RuntimeError(
+            "Spreaker accepted the audio upload but episode verification failed. "
+            f"HTTP {response.status_code}: {response.text[:1200]}"
+        )
+
+    try:
+        payload = response.json()
+    except ValueError as exc:
+        raise RuntimeError("Spreaker returned invalid JSON for the episode lookup.") from exc
+
+    episode = find_model(payload, "episode_id")
+    if episode is None:
+        raise RuntimeError(
+            f"Spreaker returned no episode object for episode {episode_id}."
+        )
+
+    actual_show_id = str(episode.get("show_id", ""))
+    episode_type = str(episode.get("type", "")).upper()
+    encoding_status = str(episode.get("encoding_status", "UNKNOWN")).upper()
+
+    if actual_show_id != str(expected_show_id):
+        raise RuntimeError(
+            f"Episode {episode_id} belongs to show {actual_show_id}, "
+            f"not expected show {expected_show_id}."
+        )
+
+    if episode_type != "DRAFT":
+        raise RuntimeError(
+            f"Episode {episode_id} is {episode_type or 'UNKNOWN'}, not DRAFT. "
+            "It was not published by this workflow."
+        )
+
+    if encoding_status == "ERROR":
+        raise RuntimeError(
+            f"Episode {episode_id} is a draft, but Spreaker audio processing failed."
+        )
+
+    result = {
+        "episode_id": str(episode_id),
+        "show_id": actual_show_id,
+        "type": episode_type,
+        "encoding_status": encoding_status,
+    }
+
+    print(
+        "Spreaker verification passed: "
+        f"episode {episode_id}, show {actual_show_id}, "
+        f"type {episode_type}, encoding {encoding_status}.",
+        flush=True,
+    )
+    return result
 
 
 def save_result(episode_id, show_id, title, status, details=None):
@@ -256,6 +391,9 @@ def main():
         "User-Agent": "OXNewsDaily-AutomatedPodcast/1.0",
     }
 
+    # Stop immediately if this repository's secret points to a different show.
+    verify_show_destination(show_id, headers)
+
     print("=" * 55, flush=True)
     print("SPREAKER DRAFT UPLOAD", flush=True)
     print(f"Show ID: {show_id}", flush=True)
@@ -367,8 +505,15 @@ def main():
     except ValueError:
         upload_data = {}
 
+    # Confirm the episode really exists on the intended show and remains unpublished.
+    episode_verification = verify_uploaded_draft(
+        episode_id=episode_id,
+        expected_show_id=EXPECTED_SHOW_ID,
+        headers=headers,
+    )
+
     print(
-        "Podcast audio successfully uploaded.",
+        "Podcast audio successfully uploaded and verified.",
         flush=True,
     )
 
@@ -411,6 +556,7 @@ def main():
                 duration_ms / 60000, 2
             ),
             "upload_response": upload_data,
+            "episode_verification": episode_verification,
             "advertising_markers": cuepoint_result,
         },
     )
