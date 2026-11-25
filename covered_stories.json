@@ -1009,10 +1009,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76562367",
       "covered_at": "2026-11-24T17:13:17.601457+00:00"
+    },
+    {
+      "story_id": "ec2d06653c0c0536f555a909a81b7a4c865383f90d571f8807928e9d254a339f",
+      "title": "Trump Says He’s Open to a Pardon for Jensen Huang - The Source with Kaitlan Collins - Podcast on CNN Podcasts - CNN",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNeDJzODBkLUpBakdHRk9lNHR6N1QtbjNJZTlHQi13Tmd5MEhEbWJPT1hyQXh2RkpOS0JaUlFvc2lWZUJfcXdpQ3VXdlhtemJTZDlQVlpXX010ME4xZWtkd0xocVBfYlZQaGRuYVYyM0VPMHNpelUtOEhPbWtQNEttcHkyM2JoSVBsOUMwTDMxYkh5MU9ZdWJQbXZpNDJxbVg3dHRvdXZOT05PZ0Nfd0ZrTHp3?oc=5",
+      "source": "CNN via Google News",
+      "published_at": "2026-11-25T04:38:03+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76578568",
+      "covered_at": "2026-11-25T04:57:27.590686+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-24T17:13:17.601476+00:00",
+  "updated_at": "2026-11-25T04:57:27.590698+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -1106,6 +1116,7 @@
     "de8eda64ba1cfa5a9240a3ac7d0b0e20f5e53da965aea05a4127014deee52bb6",
     "df03c2f67aaf1a05028d5ee19df78d8493970263d025a73f607ab10d9bd62665",
     "e6be5d49f1061e33f8d48c2d5151c8e87f25c574ee645856668dc7b7188e397f",
+    "ec2d06653c0c0536f555a909a81b7a4c865383f90d571f8807928e9d254a339f",
     "ec3ea83d70d4789d302ff07e45693a6e9407d82aa7ca542a77b0222321d9325a",
     "eeb765080bfe073c7f9621f1784ba621fa21174bf14a931d76ae7e785394c9a7",
     "f3586975d5f7bc0debd3bab3e6a571845a47886af046b812a24ee328965e9fa9",
@@ -1173,6 +1184,7 @@
     "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNdGVJYTFEbkdkZ2dJaTZBVVZ1RGUzQ2R4REdnZDQwNkN1M0hfY0N3alF5WFlhWmFLOXZWRmRZVWxmTFZaajNMLXZSbl8zQVJmYTRTN05iX1l0ZmJJUjdXQXRJR3VSVl9FWW81TWpzdUNFRU5XUXNRZ1FsdnNKUVNFWHRWMEdpZW0zZlNmcVppQXBoTFV5RHhGalhzeWpQUnVRR3JuVnRvODVtUmc?oc=5",
     "https://news.google.com/rss/articles/CBMirAFBVV95cUxPUlRWdElCT21MdGllQ29QbmxreHhfeTJvaUQ5Rjd2VndKSFRqSmJVMEhKY1VpOTNYWm1zZklsVWVjY0FHbDZxenZUa2NFaWQ0NEluY1ZXV1lqSWNPOWVyMXZ4eGhuQnkxLWVha01PVlhLb2l4Y2RzdENjSTQ0c3UweG5qTFZiOWE1MHFoVllsQjdqeURjUUxfSHpCWnlwNFdnR0N1Y2h1dUw5VElo?oc=5",
     "https://news.google.com/rss/articles/CBMirgFBVV95cUxNdGQ5WGRTdWVUNFZDdmxmdDBKaEQyamJ2WE1aQXQ1TGs3T0RFbmxKRlpaX3dIMWk5bzdVQlEtVWtyTU9yVXJabnlMbUZXVGxkMm9pWE5DWU9nMkVJTWxxM1NlZzl6UFIxQld1UUJxX041Z0d6dWRUcmZrSUVfV2ZobEhEZVpQRnZwSzlDZVBqZ01WcEt6NEZlWW5GWmNNaHVVd3BnZzFKZy1LZjR3X3c?oc=5",
+    "https://news.google.com/rss/articles/CBMisgFBVV95cUxNeDJzODBkLUpBakdHRk9lNHR6N1QtbjNJZTlHQi13Tmd5MEhEbWJPT1hyQXh2RkpOS0JaUlFvc2lWZUJfcXdpQ3VXdlhtemJTZDlQVlpXX010ME4xZWtkd0xocVBfYlZQaGRuYVYyM0VPMHNpelUtOEhPbWtQNEttcHkyM2JoSVBsOUMwTDMxYkh5MU9ZdWJQbXZpNDJxbVg3dHRvdXZOT05PZ0Nfd0ZrTHp3?oc=5",
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxPTl96ZmoxUFNXaGxBSVp4MVlQTGpTMjlWZjdPeEJQSm9McUpfSnhjZ0xTM1FVdlctNUVGQ2lQY0UzLXFIelh0ZGhnWW1zZXU4c0VUa1BhS2pIZmdfUUx5N01wSU5vZFdNaC0ybDg2Sl8yTTM4RW1zc1lHR29rdVRYQm9hMjk2eUdXSWlzNU94NVIwVGpXTXFGbENOMXpGUktBX05HV3RxaXFIcVh3dXk4WWM4aw?oc=5",
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxQUGZJVjVla0UtT3MwdHFOTXpWLTdVWlEwSFFwaF9tSDg4R2VoY3pENS1NQ29UOURwUXN1UGxxdTB6NnBUOFowYks2Tktmb09IRGh3VEVmZzQ1NGp5U3hVZk1lallwdHJSZzRoMmdhNVU2WXdPSmgyUzZIVzJlQXUxaFdzbUxxcUJTQ3NfMDJIbDNTVGxUQ2syajBaS0F6R29ZMzZPWDBsaDIwcmJGcWsycHIxRQ?oc=5",
     "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeTJpLXRiM0o5ci12VHV5MnlPYzVzWUF1MkZiOUktMnZMZzZscmNiNVA3UW1UY3piYUk4MlM1dV9MNVZlSjZ5eVo1SDM4TjZvS1JBOXVsaEh3X2hkak5CZVB4bmhPc3NnaW14X21Nd2IzLTQwTFlrM0ZvaW1rQ2ZIa0J4cWE2U0VySGFlSWRzYVFmNl9KU1VScl9TeG1KOFRJRlkwZjRraE1HTEZMcjNLTVR4eG0?oc=5",
@@ -1307,6 +1319,7 @@
     "trump defends ramaswamy ad as top republicans call for taking it down",
     "trump offers $1m reward for voter fraud tips that result in conviction",
     "trump presenting rudy giuliani with presidential medal of freedom",
+    "trump says he’s open to a pardon for jensen huang - the source with kaitlan collins - podcast on cnn podcasts - cnn",
     "trump says iran war at \"status quo,\" warns u.s. \"locked and loaded\"",
     "trump touts imminent decision on potential new attack on iran",
     "trump, xi, putin set for rare joint meeting in china",
