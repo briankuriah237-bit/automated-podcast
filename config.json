@@ -146,7 +146,7 @@
     }
   ],
   "max_story_age_hours": 24,
-  "minimum_narration_characters": 13500,
+  "minimum_narration_characters": 40000,
   "tts_enabled": true,
   "timezone": "Africa/Nairobi",
   "max_episodes_per_run": 1,
