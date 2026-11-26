@@ -1039,10 +1039,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76611726",
       "covered_at": "2026-11-26T04:15:01.594708+00:00"
+    },
+    {
+      "story_id": "d8b98fe4564bdaa225a5cb31a30b9789915b62b64441c2b022700ced66995cab",
+      "title": "The revolution created under Lyndon Johnson was resurrected in 2026",
+      "url": "https://thehill.com/opinion/campaign/6243531-johnson-civil-rights-revolution-resurrected",
+      "source": "The Hill - Latest News",
+      "published_at": "2026-11-26T16:00:00+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76625611",
+      "covered_at": "2026-11-26T16:20:16.042628+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-26T04:15:01.594723+00:00",
+  "updated_at": "2026-11-26T16:20:16.042643+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -1132,6 +1142,7 @@
     "d68c77b171a9b8824bb28a4c23ee5e5c4ef4c22ec29d528020a092a0914affe9",
     "d6ea4783c08e2a19f2d345d88ac5b8f172d3f05bc5703f658feeaf068a3a0e21",
     "d79e7a4f9ed40e8de31b2fc36cb58218f3a663bdca374ad7c7b6cc7904aafae8",
+    "d8b98fe4564bdaa225a5cb31a30b9789915b62b64441c2b022700ced66995cab",
     "d938cabc6cb3525c145a4e10e53f9fd57b837c4dbb6aba9f98ef0a21abaaa536",
     "d979adbdf9242c075ed55ff2212d57188e192f43a890b51202c86d82c6038a32",
     "da26fd5cf5fc6124cfc162a2223fce7547a72b9754f9c46d866b8127a5ae7290",
@@ -1216,6 +1227,7 @@
     "https://news.google.com/rss/articles/CBMivAFBVV95cUxQbU9rOFNxbDItXy1kaWpTT3lIbEprNHVuaFVyakoybTVvMjFVdGtiNGxMOS1PMlNMYUI1aDluYmstUVJQQU5RRjZqeFNyS3BsOGxzaGJ0enJ1ZFdoeGNXbDNjT2h4VDRKQko0RDYza0Rpd0x3WDN4UUFVQ2JNOUc0b2JvcHNLcUtxNU55dF9xMmkzNWtBRVF0aVZXd1pZRTI3bmRfVGJZZU1HSGNwWUFZbkdLT09Va1FNZ1V1LQ?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZHlITHluSTJxbUwzMHlYdThlWTdxVFZlWGdGV3VoZmhPdW5yTmRFQ2tXWEZxZHg5YkFVZzZERWVILThLWmFPSW9SSjVhTk9LUVowQk84U2JZdGtJVmF6VWRDUmNUV241UF90cm1EQ1dHc0N0UUh6enJrOS1Qa2ZqaWZsbGM1bkpQc2pTSmVvbVRCcC1WLXZmN3drRXlPZG5RaWtNdUhmWVQ5allzNlc1Y1NNT0hOV3hxOXFBMUpRWGJiUQ?oc=5",
     "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPS2FCU1JLU21rSExaT0VkQ0lyME5UVGdBdzVKLTdidWVWdFZxTkV0ZDlOaHliNWQybWZBOHA3Yl9wNWFmTzB1bWVfeHhYVS1NNUdoQTFFc1VySW5QMFBaTlFTQWpJU1k1VEdydE5iNF9XWXVyS2QtT0gyQmpia29NMmVKUUdoSW8xTlpxVnZ0bWF4cTRhOEN2SVowX2haZHk4bXhkWE5MakxxRnNFRGIxaEFEeFFOSDl6aC1CTnpEbzJudw?oc=5",
+    "https://thehill.com/opinion/campaign/6243531-johnson-civil-rights-revolution-resurrected",
     "https://www.bbc.co.uk/sport/rugby-union/articles/c3ewe42q4jqzo?at_medium=RSS&at_campaign=rss",
     "https://www.cbsnews.com/live-updates/iran-war-trump-us-strait-hormuz-persian-gulf",
     "https://www.cbsnews.com/live-updates/iran-war-us-trump-deal-negotiations",
@@ -1335,6 +1347,7 @@
     "thai gdp growth accelerates to 2.9% on ai, missing estimates - bloomberg",
     "the advice biden got from mitt romney, and other takeaways from his memoir",
     "the fight for battleground state pennsylvania - cnn",
+    "the revolution created under lyndon johnson was resurrected in 2026",
     "this week on \"sunday morning\" (nov. 15)",
     "top federal prosecutor in alaska says criminal probe underway over would-be spoiler senate candidate",
     "tourists brave a muddy jungle trek to see a famed world war ii wreck",
