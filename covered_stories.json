@@ -1059,10 +1059,20 @@
       "spreaker_show_id": "6806102",
       "spreaker_episode_id": "76633856",
       "covered_at": "2026-11-27T04:18:37.907931+00:00"
+    },
+    {
+      "story_id": "a8fb0d8f0fa85d72c3108907477bebf26a0b0eb86bc3ca1937f3b34068cb013b",
+      "title": "'The Traitors' ended with a $246,300 prize—here's who won and what they told us about spending it",
+      "url": "https://www.cnbc.com/make-it/2026/11/27/the-traitors-ends-with-246300-prize-heres-how-much-goes-to-taxes.html",
+      "source": "CNBC - Top News",
+      "published_at": "2026-11-27T15:49:29+00:00",
+      "spreaker_show_id": "6806102",
+      "spreaker_episode_id": "76646052",
+      "covered_at": "2026-11-27T16:05:13.386152+00:00"
     }
   ],
   "schema_version": 1,
-  "updated_at": "2026-11-27T04:18:37.907944+00:00",
+  "updated_at": "2026-11-27T16:05:13.386169+00:00",
   "story_ids": [
     "00aca441633c2d436f567757290b1dfd4b656a3d2735c8f417f2007387dc06c9",
     "0130d4b82678ad9f2f5270b833e34edec243e95e05ff9d9d9953c50b796bf104",
@@ -1134,6 +1144,7 @@
     "a27233d83c2b9c8c59354507447a5f39f122e273decb077f8b907604c349b196",
     "a4261dadb1700386ef00d52d95bb1a31c99fec9a6cdd1b224c3a33639f34d7db",
     "a7d403d64ff883695bffb8d047487526718758e91b506c87ff9a3141770d8c91",
+    "a8fb0d8f0fa85d72c3108907477bebf26a0b0eb86bc3ca1937f3b34068cb013b",
     "ad0aea9fca8e933039c0124d3e61044bd6b92caab3c8bc0f50d3aab04b17ae34",
     "b2bfc913b924b2a2becf8bf281bb6e2aa1f29cbe426d34a06bc3170f902844fa",
     "b41dcc84e96ecf29ae724b3f998680af0e295b042a13ab8bb7af75987ef26e68",
@@ -1260,6 +1271,7 @@
     "https://www.cnbc.com/2026/11/17/nvidia-nvda-earnings-report-q3-2027.html",
     "https://www.cnbc.com/2026/11/20/gta-vi-launch-streaming-content-economy.html",
     "https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-ceo.html",
+    "https://www.cnbc.com/make-it/2026/11/27/the-traitors-ends-with-246300-prize-heres-how-much-goes-to-taxes.html",
     "https://www.foxnews.com/entertainment/mariah-carey-wins-bitter-legal-battle-brother-20m-lawsuit-tell-all-memoir-tossed",
     "https://www.foxnews.com/media/viral-massachusetts-lesbian-bar-announces-soft-closing-after-easing-mask-rules",
     "https://www.foxnews.com/outkick-sports/former-chiefs-falcons-defensive-end-allen-bailey-dead-37",
@@ -1280,6 +1292,7 @@
     "https://www.wsj.com/finance/jgbs-edge-lower-ahead-of-20-year-auction-91707090?mod=rss_markets_main"
   ],
   "titles": [
+    "'the traitors' ended with a $246,300 prize—here's who won and what they told us about spending it",
     "2026 arizona proposition 144 election live results - ap news",
     "2026 california midterm election results - ap news",
     "2026 california proposition 41 election live results - ap news",
