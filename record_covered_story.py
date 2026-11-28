@@ -45,11 +45,11 @@ def main():
     upload_status = upload.get("status")
     upload_details = upload.get("details", {})
 
-    # Only mark a story covered when Spreaker confirms that its
-    # audio was uploaded to the draft.
-    if upload_status != "draft_audio_uploaded":
+    # Only mark a story covered after Spreaker confirms that its episode
+    # has been published and is publicly visible.
+    if upload_status != "published":
         raise RuntimeError(
-            "Spreaker has not confirmed an audio upload. "
+            "Spreaker has not confirmed a public episode. "
             f"Current upload status: {upload_status!r}. "
             "The story will not be added to history."
         )
@@ -58,6 +58,17 @@ def main():
         raise RuntimeError(
             "The Spreaker upload result does not confirm audio_uploaded. "
             "The story will not be added to history."
+        )
+
+    published_verification = upload_details.get("published_verification", {})
+    if (
+        published_verification.get("type") != "RECORDED"
+        or published_verification.get("visibility") != "PUBLIC"
+        or str(published_verification.get("show_id", "")) != str(upload.get("show_id", ""))
+    ):
+        raise RuntimeError(
+            "The Spreaker upload result does not verify a public episode "
+            "on the configured show. The story will not be added to history."
         )
 
     story_id = str(story.get("story_id", "")).strip()
