@@ -3,7 +3,6 @@ import json
 import os
 import sys
 import wave
-from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
@@ -118,69 +117,6 @@ def verify_show_destination(show_id, headers):
         f"(show ID {actual_id}).",
         flush=True,
     )
-
-
-def verify_uploaded_draft(episode_id, expected_show_id, headers):
-    """Read the uploaded episode back from Spreaker and verify its owner, show and type."""
-    response = requests.get(
-        f"{API_BASE}/episodes/{episode_id}",
-        headers=headers,
-        timeout=(30, 60),
-    )
-
-    if not response.ok:
-        raise RuntimeError(
-            "Spreaker accepted the audio upload but episode verification failed. "
-            f"HTTP {response.status_code}: {response.text[:1200]}"
-        )
-
-    try:
-        payload = response.json()
-    except ValueError as exc:
-        raise RuntimeError("Spreaker returned invalid JSON for the episode lookup.") from exc
-
-    episode = find_model(payload, "episode_id")
-    if episode is None:
-        raise RuntimeError(
-            f"Spreaker returned no episode object for episode {episode_id}."
-        )
-
-    actual_show_id = str(episode.get("show_id", ""))
-    episode_type = str(episode.get("type", "")).upper()
-    encoding_status = str(episode.get("encoding_status", "UNKNOWN")).upper()
-
-    if actual_show_id != str(expected_show_id):
-        raise RuntimeError(
-            f"Episode {episode_id} belongs to show {actual_show_id}, "
-            f"not expected show {expected_show_id}."
-        )
-
-    if episode_type != "DRAFT":
-        raise RuntimeError(
-            f"Episode {episode_id} is {episode_type or 'UNKNOWN'}, not DRAFT. "
-            "It was not published by this workflow."
-        )
-
-    if encoding_status == "ERROR":
-        raise RuntimeError(
-            f"Episode {episode_id} is a draft, but Spreaker audio processing failed."
-        )
-
-    result = {
-        "episode_id": str(episode_id),
-        "show_id": actual_show_id,
-        "type": episode_type,
-        "encoding_status": encoding_status,
-    }
-
-    print(
-        "Spreaker verification passed: "
-        f"episode {episode_id}, show {actual_show_id}, "
-        f"type {episode_type}, encoding {encoding_status}.",
-        flush=True,
-    )
-    return result
-
 
 
 def verify_published_episode(episode_id, expected_show_id, headers):
@@ -471,7 +407,7 @@ def main():
     verify_show_destination(show_id, headers)
 
     print("=" * 55, flush=True)
-    print("SPREAKER PUBLISHING UPLOAD", flush=True)
+    print("SPREAKER DIRECT PUBLIC UPLOAD", flush=True)
     print(f"Show ID: {show_id}", flush=True)
     print(f"Episode title: {title}", flush=True)
     print(
@@ -483,70 +419,23 @@ def main():
         f"Audio duration: {duration_ms / 60000:.2f} minutes",
         flush=True,
     )
-    print("Publishing mode: PUBLISH IMMEDIATELY", flush=True)
+    print("Publishing mode: PUBLIC RECORDED EPISODE", flush=True)
     print("=" * 55, flush=True)
 
-    # STEP 1: Create an unpublished Spreaker draft.
-    draft_response = requests.post(
-        f"{API_BASE}/episodes/drafts",
-        headers=headers,
-        data={
-            "title": title,
-            "show_id": show_id,
-            "description": description,
-            "tags": tags_text,
-            "ai_generated": "1",
-        },
-        timeout=(30, 120),
-    )
-
-    if not draft_response.ok:
-        raise RuntimeError(
-            "Spreaker draft creation failed. "
-            f"HTTP {draft_response.status_code}: "
-            f"{draft_response.text[:2000]}"
-        )
-
-    try:
-        draft_data = draft_response.json()
-    except ValueError as exc:
-        raise RuntimeError(
-            "Spreaker returned an invalid JSON response "
-            "when creating the draft."
-        ) from exc
-
-    episode_id = find_episode_id(draft_data)
-
-    if episode_id is None:
-        raise RuntimeError(
-            "Spreaker created a response but no episode ID "
-            "could be found. Response: "
-            + json.dumps(draft_data)[:2000]
-        )
-
-    # Save episode ID immediately in case a later step fails.
-    save_result(
-        episode_id=episode_id,
-        show_id=show_id,
-        title=title,
-        status="draft_created",
-        details={
-            "audio_uploaded": False
-        },
-    )
-
-    print(
-        f"Draft created. Episode ID: {episode_id}",
-        flush=True,
-    )
-
-    # STEP 2: Upload audio to the unpublished draft.
-    print("Uploading podcast.wav to the Spreaker episode...", flush=True)
+    # STEP 1: Upload directly as a recorded episode.
+    # Spreaker's recorded-episode endpoint publishes immediately by default.
+    print("Uploading and publishing the recorded episode directly...", flush=True)
 
     with AUDIO_FILE.open("rb") as audio:
         upload_response = requests.post(
-            f"{API_BASE}/episodes/{episode_id}",
+            f"{API_BASE}/shows/{show_id}/episodes",
             headers=headers,
+            data={
+                "title": title,
+                "description": description,
+                "tags": tags_text,
+                "ai_generated": "1",
+            },
             files={
                 "media_file": (
                     AUDIO_FILE.name,
@@ -559,37 +448,54 @@ def main():
 
     if not upload_response.ok:
         save_result(
-            episode_id=episode_id,
+            episode_id="",
             show_id=show_id,
             title=title,
-            status="draft_created_audio_upload_failed",
+            status="upload_failed",
             details={
                 "audio_uploaded": False,
                 "http_status": upload_response.status_code,
                 "error": upload_response.text[:1500],
             },
         )
-
         raise RuntimeError(
-            "The draft exists, but its audio upload failed. "
+            "Spreaker recorded-episode upload failed. "
             f"HTTP {upload_response.status_code}: "
             f"{upload_response.text[:2000]}"
         )
 
     try:
         upload_data = upload_response.json()
-    except ValueError:
-        upload_data = {}
+    except ValueError as exc:
+        raise RuntimeError(
+            "Spreaker returned invalid JSON after the recorded-episode upload."
+        ) from exc
 
-    # Confirm the episode really exists on the intended show and remains unpublished.
-    episode_verification = verify_uploaded_draft(
+    episode_id = find_episode_id(upload_data)
+    if episode_id is None:
+        raise RuntimeError(
+            "Spreaker accepted the upload but returned no episode ID. "
+            "Response: " + json.dumps(upload_data)[:2000]
+        )
+
+    save_result(
+        episode_id=episode_id,
+        show_id=show_id,
+        title=title,
+        status="recorded_created",
+        details={"audio_uploaded": True},
+    )
+
+    print(f"Recorded episode created. Episode ID: {episode_id}", flush=True)
+
+    published_verification = verify_published_episode(
         episode_id=episode_id,
         expected_show_id=EXPECTED_SHOW_ID,
         headers=headers,
     )
 
     print(
-        "Podcast audio successfully uploaded and verified.",
+        "Podcast audio uploaded and public visibility verified.",
         flush=True,
     )
 
@@ -607,46 +513,7 @@ def main():
             flush=True,
         )
 
-    # STEP 4: Publish the uploaded draft immediately.
-    # Spreaker publishes a draft when published_at is set to the current UTC time.
-    published_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-    print(f"Publishing episode at {published_at} UTC...", flush=True)
-
-    publish_response = requests.post(
-        f"{API_BASE}/episodes/{episode_id}",
-        headers=headers,
-        data={"published_at": published_at},
-        timeout=(30, 120),
-    )
-
-    if not publish_response.ok:
-        save_result(
-            episode_id=episode_id,
-            show_id=show_id,
-            title=title,
-            status="publish_failed",
-            details={
-                "audio_uploaded": True,
-                "upload_response": upload_data,
-                "draft_verification": episode_verification,
-                "cuepoint_result": cuepoint_result,
-                "http_status": publish_response.status_code,
-                "error": publish_response.text[:1500],
-            },
-        )
-        raise RuntimeError(
-            "Audio uploaded successfully, but Spreaker rejected the publish request. "
-            "The episode may still be a draft. "
-            f"HTTP {publish_response.status_code}: {publish_response.text[:2000]}"
-        )
-
-    published_verification = verify_published_episode(
-        episode_id=episode_id,
-        expected_show_id=EXPECTED_SHOW_ID,
-        headers=headers,
-    )
-
-    # STEP 5: Save the verified public episode and advertising marker details.
+    # STEP 4: Save the verified public episode and advertising marker details.
     save_result(
         episode_id=episode_id,
         show_id=show_id,
@@ -660,7 +527,6 @@ def main():
                 duration_ms / 60000, 2
             ),
             "upload_response": upload_data,
-            "draft_verification": episode_verification,
             "published_verification": published_verification,
             "advertising_markers": cuepoint_result,
         },
