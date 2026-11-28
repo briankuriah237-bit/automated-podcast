@@ -23,7 +23,56 @@ MODEL = os.getenv(
 )
 
 AI_DISCLOSURE = "contains AI"
-FORBIDDEN_PUBLICATION_NAMES = ("CNN", "BBC", "Reuters", "Fox News")
+
+# News publishers, broadcasters, newspapers, magazines, and digital outlets
+# that must never appear in episode descriptions.
+FORBIDDEN_PUBLICATION_NAMES = (
+    "ABC News", "Al Jazeera", "Associated Press", "AP News", "Axios",
+    "BBC News", "BBC", "Bloomberg", "Boston Globe", "Breitbart",
+    "Business Insider", "CBS News", "CBC News", "Chicago Tribune",
+    "Christian Science Monitor", "CNBC", "CNN", "CTV News", "Daily Beast",
+    "Daily Mail", "Daily Telegraph", "Deutsche Welle", "DW News",
+    "Euronews", "Financial Times", "Forbes", "Fox Business", "Fox News",
+    "France 24", "Global News", "Hindustan Times", "HuffPost",
+    "ITV News", "LA Times", "Los Angeles Times", "Miami Herald",
+    "NBC News", "New York Post", "New York Times", "Newsmax", "Newsweek",
+    "NHK", "NPR", "OANN", "One America News", "PBS NewsHour", "PBS",
+    "Politico", "ProPublica", "Reuters", "Sky News",
+    "South China Morning Post", "TechCrunch", "The Atlantic",
+    "The Daily Beast", "The Economist", "The Epoch Times", "The Guardian",
+    "The Hill", "The Hindu", "The Independent", "The Japan Times",
+    "The New Yorker", "The Sun", "The Telegraph", "The Times", "The Verge",
+    "Time Magazine", "Times of India", "USA Today", "Vanity Fair",
+    "Wall Street Journal", "Washington Post", "Wired", "CNET", "Engadget",
+    "The Washington Post", "The Wall Street Journal", "The New York Times",
+    "The New York Post",
+)
+
+PUBLICATION_NAME_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])(?:"
+    + "|".join(
+        re.escape(name)
+        for name in sorted(FORBIDDEN_PUBLICATION_NAMES, key=len, reverse=True)
+    )
+    + r")(?![A-Za-z0-9])",
+    flags=re.IGNORECASE,
+)
+WEBSITE_PATTERN = re.compile(
+    r"(?:https?://|www\\.)|(?:\\b[a-z0-9-]+\\.)+(?:com|org|net|news|co|io|tv|uk|us)\\b",
+    flags=re.IGNORECASE,
+)
+
+
+def find_publication_violations(description):
+    """Return publisher names or website references forbidden in descriptions."""
+    violations = [
+        match.group(0)
+        for match in PUBLICATION_NAME_PATTERN.finditer(description)
+    ]
+    if WEBSITE_PATTERN.search(description):
+        violations.append("website URL/domain")
+    return sorted(set(violations), key=str.casefold)
+
 
 MAX_ATTEMPTS = 6
 
@@ -210,8 +259,10 @@ You create accurate, engaging YouTube metadata for news podcasts.
 STORY HEADLINE
 {story.get("title", "News podcast episode")}
 
-NEWS PUBLISHER
-{story.get("source", "Not specified")}
+SOURCE-HANDLING RULE
+The RSS publisher identity is internal workflow information. Do not name or
+acknowledge any publisher, news outlet, broadcaster, newspaper, magazine,
+media company, news website, or publication in the episode description.
 
 EPISODE NARRATION
 {episode_context}
@@ -220,8 +271,7 @@ Create these three items.
 
 TITLE:
 Write one compelling, accurate, search-friendly YouTube title
-under 100 characters. Do not use misleading clickbait. Do not mention
-CNN, BBC, Reuters, Fox News, or any other major news publication.
+under 100 characters. Do not use misleading clickbait.
 
 DESCRIPTION:
 The description must begin with this exact lowercase text on its own line:
@@ -231,8 +281,17 @@ After one blank line, write a useful description of this specific
 episode. Explain the main story, important background, major issues,
 and why the topic matters. Use readable paragraphs and relevant search
 terms naturally. Do not invent facts, quotations, dates, or statistics.
-Do not claim to have checked sources that were not supplied. Do not
-mention CNN, BBC, Reuters, Fox News, or any other major news publication.
+Do not claim to have checked sources that were not supplied.
+
+STRICT DESCRIPTION EXCLUSION:
+Do not name or mention any publication, news outlet, broadcaster,
+newspaper, magazine, media company, source brand, or news website.
+Do not include publisher credits, citations, source lists, URLs, or domains.
+This rule applies even when a publisher is mentioned in the source material
+or narration. Describe the news event itself without naming who published
+or reported it. The description will be rejected and regenerated if it
+contains a prohibited publisher name or any website address.
+
 End with two to four relevant hashtags.
 
 TAGS:
@@ -260,51 +319,69 @@ Return valid JSON only in this exact structure:
         flush=True,
     )
 
-    metadata = generate_metadata(client, prompt)
+    # A description that names a publisher or contains a website address is
+    # rejected. Keep generating a fresh description until it passes.
+    metadata_prompt = prompt
+    description_attempt = 0
 
-    title = str(metadata.get("title", "")).strip()
-    description = str(metadata.get("description", "")).strip()
-    tags = metadata.get("tags", [])
+    while True:
+        description_attempt += 1
+        print(
+            f"Metadata quality attempt {description_attempt}; "
+            "publication-name checks are mandatory.",
+            flush=True,
+        )
+        metadata = generate_metadata(client, metadata_prompt)
 
-    if not title:
-        raise ValueError("No YouTube title was generated.")
+        title = str(metadata.get("title", "")).strip()
+        description = str(metadata.get("description", "")).strip()
+        tags = metadata.get("tags", [])
 
-    if len(title) > 100:
-        title = title[:97].rstrip() + "..."
+        if not title:
+            raise ValueError("No YouTube title was generated.")
+        if not description:
+            raise ValueError("No YouTube description was generated.")
 
-    if not description:
-        raise ValueError("No YouTube description was generated.")
+        if len(title) > 100:
+            title = title[:97].rstrip() + "..."
 
-    # Remove any disclosure-like first line Gemini may have supplied,
-    # including the previous longer disclosure, then enforce the exact
-    # required lowercase disclosure and one blank line.
-    description = re.sub(
-        r"^\s*contains\s+ai[^\r\n]*(?:\r?\n|$)",
-        "",
-        description,
-        count=1,
-        flags=re.IGNORECASE,
-    ).strip()
+        # Enforce the exact AI disclosure before checking the full description.
+        description = re.sub(
+            r"^\\s*contains\\s+ai[^\\r\\n]*(?:\\r?\\n|$)",
+            "",
+            description,
+            count=1,
+            flags=re.IGNORECASE,
+        ).strip()
+        description = AI_DISCLOSURE + "\\n\\n" + description
 
-    description = AI_DISCLOSURE + "\n\n" + description
-
-    # Preserve the publication-name restriction for both title and description.
-    publication_pattern = re.compile(
-        r"\b(?:" + "|".join(
-            re.escape(name) for name in FORBIDDEN_PUBLICATION_NAMES
-        ) + r")\b",
-        flags=re.IGNORECASE,
-    )
-    for field_name, field_value in (
-        ("title", title),
-        ("description", description),
-    ):
-        match = publication_pattern.search(field_value)
-        if match:
-            raise ValueError(
-                f"Generated {field_name} mentions a prohibited news "
-                f"publication: {match.group(0)}"
+        violations = find_publication_violations(description)
+        if not violations:
+            print(
+                f"Description accepted after {description_attempt} "
+                "quality attempt(s): no publisher names or website addresses.",
+                flush=True,
             )
+            break
+
+        print(
+            "Description rejected because it contains prohibited "
+            + ", ".join(violations)
+            + ". Generating a different description; no retry limit.",
+            file=sys.stderr,
+            flush=True,
+        )
+        metadata_prompt = (
+            prompt
+            + "\\n\\nPREVIOUS DESCRIPTION REJECTED. "
+            + "Generate a completely different description. Do not mention "
+            + "any publisher, news outlet, broadcaster, newspaper, magazine, "
+            + "media company, website, URL, or domain. Never repeat the "
+            + "prohibited terms from the previous attempt. Avoid source "
+            + "credits, citations, and publication attributions. "
+            + "This is a strict acceptance requirement."
+        )
+        time.sleep(min(10, description_attempt))
 
     if not isinstance(tags, list):
         raise ValueError("Generated tags are not in list format.")
