@@ -45,7 +45,19 @@ FORBIDDEN_PUBLICATION_NAMES = (
     "Time Magazine", "Times of India", "USA Today", "Vanity Fair",
     "Wall Street Journal", "Washington Post", "Wired", "CNET", "Engadget",
     "The Washington Post", "The Wall Street Journal", "The New York Times",
-    "The New York Post",
+    "The New York Post", "MSNBC", "MSN", "Google News", "Yahoo News",
+    "NewsNation", "Scripps News", "The Daily Caller", "Washington Examiner",
+    "The Intercept", "The Globe and Mail", "Toronto Star", "Vancouver Sun",
+    "Sydney Morning Herald", "The Age", "The Australian", "The Straits Times",
+    "The Korea Herald", "The Korea Times", "Channel NewsAsia", "The Irish Times",
+    "The Sunday Times", "Middle East Eye", "Middle East Monitor", "Al-Monitor",
+    "The National", "MarketWatch", "Barron's", "Fortune", "Fortune Magazine",
+    "Sports Illustrated", "The Athletic", "ESPN", "Bleacher Report", "Variety",
+    "Rolling Stone", "People", "The Hollywood Reporter", "Deadline",
+    "The Daily Wire", "The Blaze", "Semafor", "Vox", "Ars Technica",
+    "Mashable", "Gizmodo", "The Federalist", "The Bulwark", "The Dispatch",
+    "The Free Press", "The Wrap", "The Daily Dot", "The Register",
+    "Al Monitor", "The Conversation", "The New York Daily News",
 )
 
 PUBLICATION_NAME_PATTERN = re.compile(
@@ -58,7 +70,7 @@ PUBLICATION_NAME_PATTERN = re.compile(
     flags=re.IGNORECASE,
 )
 WEBSITE_PATTERN = re.compile(
-    r"(?:https?://|www\.)|(?:\b[a-z0-9-]+\.)+(?:com|org|net|news|co|io|tv|uk|us)\b",
+    r"(?:https?://|www\.)|(?:\b[a-z0-9-]+\.)+(?:com|org|net|news|co|io|tv|uk|us|gov|edu|info|biz|app|ai)\b",
     flags=re.IGNORECASE,
 )
 
