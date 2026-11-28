@@ -499,7 +499,7 @@ def main():
         flush=True,
     )
 
-    # STEP 3: Add automatic advertising markers.
+    # STEP 2: Add automatic advertising markers.
     cuepoint_result = add_ad_cuepoints(
         episode_id=episode_id,
         headers=headers,
@@ -509,11 +509,11 @@ def main():
     if not cuepoint_result.get("success"):
         print(
             "WARNING: Advertising markers were not fully applied. "
-            "Continuing with episode publication.",
+            "The episode is already public; continuing with the remaining steps.",
             flush=True,
         )
 
-    # STEP 4: Save the verified public episode and advertising marker details.
+    # STEP 3: Save the verified public episode and advertising marker details.
     save_result(
         episode_id=episode_id,
         show_id=show_id,
@@ -522,7 +522,7 @@ def main():
         details={
             "audio_uploaded": True,
             "visibility": "PUBLIC",
-            "published_at": published_at,
+            "published_at": published_verification.get("published_at"),
             "audio_duration_minutes": round(
                 duration_ms / 60000, 2
             ),
