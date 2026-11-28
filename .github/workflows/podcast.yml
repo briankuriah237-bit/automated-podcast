@@ -4,7 +4,7 @@ name: Automated Podcast
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 1,5,9 * * *"
+    - cron: "0 */4 * * *"
       timezone: "Africa/Nairobi"
 
 permissions:
@@ -144,13 +144,13 @@ jobs:
           OPENBLAS_NUM_THREADS: "4"
         run: python generate_audio.py
 
-      - name: Upload episode to Spreaker as an unpublished draft
+      - name: Upload and publish episode on Spreaker
         env:
           SPREAKER_ACCESS_TOKEN: ${{ secrets.SPREAKER_ACCESS_TOKEN }}
           SPREAKER_SHOW_ID: ${{ secrets.SPREAKER_SHOW_ID }}
         run: python upload_spreaker.py
 
-      - name: Upload thumbnail to Spreaker draft
+      - name: Upload thumbnail to published Spreaker episode
         env:
           SPREAKER_ACCESS_TOKEN: ${{ secrets.SPREAKER_ACCESS_TOKEN }}
         run: python upload_thumbnail.py
