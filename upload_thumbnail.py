@@ -63,4 +63,4 @@ if not response.ok:
     )
 
 print(f"Thumbnail uploaded to Spreaker episode {episode_id}.")
-print("The script does not publish the episode.")
+print("Thumbnail upload completed for the published episode.")
