@@ -58,7 +58,7 @@ PUBLICATION_NAME_PATTERN = re.compile(
     flags=re.IGNORECASE,
 )
 WEBSITE_PATTERN = re.compile(
-    r"(?:https?://|www\\.)|(?:\\b[a-z0-9-]+\\.)+(?:com|org|net|news|co|io|tv|uk|us)\\b",
+    r"(?:https?://|www\.)|(?:\b[a-z0-9-]+\.)+(?:com|org|net|news|co|io|tv|uk|us)\b",
     flags=re.IGNORECASE,
 )
 
@@ -347,13 +347,13 @@ Return valid JSON only in this exact structure:
 
         # Enforce the exact AI disclosure before checking the full description.
         description = re.sub(
-            r"^\\s*contains\\s+ai[^\\r\\n]*(?:\\r?\\n|$)",
+            r"^\s*contains\s+ai[^\r\n]*(?:\r?\n|$)",
             "",
             description,
             count=1,
             flags=re.IGNORECASE,
         ).strip()
-        description = AI_DISCLOSURE + "\\n\\n" + description
+        description = AI_DISCLOSURE + "\n\n" + description
 
         violations = find_publication_violations(description)
         if not violations:
@@ -373,7 +373,7 @@ Return valid JSON only in this exact structure:
         )
         metadata_prompt = (
             prompt
-            + "\\n\\nPREVIOUS DESCRIPTION REJECTED. "
+            + "\n\nPREVIOUS DESCRIPTION REJECTED. "
             + "Generate a completely different description. Do not mention "
             + "any publisher, news outlet, broadcaster, newspaper, magazine, "
             + "media company, website, URL, or domain. Never repeat the "
