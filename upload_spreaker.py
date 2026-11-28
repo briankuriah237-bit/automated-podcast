@@ -689,8 +689,8 @@ def main():
         )
     else:
         print(
-            "WARNING: Episode uploaded, but its duration "
-            "was too short for the configured markers.",
+            "WARNING: Episode was published, but advertising markers "
+            "were not fully applied.",
             flush=True,
         )
 
