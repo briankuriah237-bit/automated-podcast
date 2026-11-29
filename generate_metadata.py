@@ -8,7 +8,7 @@ from pathlib import Path
 
 import requests
 
-from publication_policy import find_publication_mentions
+from publication_policy import find_publication_mentions as shared_find_publication_mentions
 
 from google import genai
 from google.genai import types
@@ -379,7 +379,7 @@ Return valid JSON only in this exact structure:
             candidate_parts.extend(str(tag) for tag in tags)
         else:
             candidate_parts.append(str(tags))
-        violations = find_publication_mentions("\\n".join(candidate_parts), story)
+        violations = shared_find_publication_mentions("\\n".join(candidate_parts), story)
         if not violations:
             print(
                 f"Description accepted after {description_attempt} "
@@ -431,7 +431,7 @@ Return valid JSON only in this exact structure:
     if not cleaned_tags:
         raise ValueError("No usable tags were generated.")
 
-    final_publication_issues = find_publication_mentions(
+    final_publication_issues = shared_find_publication_mentions(
         "\\n".join([title, description] + cleaned_tags),
         story,
     )
