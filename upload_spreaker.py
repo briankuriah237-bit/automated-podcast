@@ -169,10 +169,18 @@ def verify_published_episode(episode_id, expected_show_id, headers):
     hidden = episode.get("hidden")
     published_at = episode.get("published_at")
 
-    # The recorded-upload endpoint created the episode, but Spreaker's
-    # immediate read-back may omit visibility. Explicitly set public state
-    # through the documented episode-update endpoint before verifying again.
-    if visibility != "PUBLIC" or hidden is True or not published_at:
+    def is_confirmed_public():
+        # Spreaker's Episode API defines hidden=false as publicly accessible
+        # on its website or RSS feeds. Some read-back responses omit the
+        # separate visibility field, so accept that documented public signal
+        # when the episode also has a published_at timestamp.
+        if visibility == "PUBLIC":
+            return hidden is not True and bool(published_at)
+        return not visibility and hidden is False and bool(published_at)
+
+    # Do not rewrite an episode that is already public. Only send the
+    # explicit publish update when the current API state is not public.
+    if not is_confirmed_public():
         from datetime import datetime, timezone
 
         publish_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
@@ -211,10 +219,14 @@ def verify_published_episode(episode_id, expected_show_id, headers):
             f"Episode {episode_id} has type {episode_type or 'UNKNOWN'}, "
             "not RECORDED after the publish update."
         )
-    if visibility != "PUBLIC":
+    public_via_hidden_flag = (
+        not visibility and hidden is False and bool(published_at)
+    )
+    if visibility != "PUBLIC" and not public_via_hidden_flag:
         raise RuntimeError(
-            f"Episode {episode_id} visibility is {visibility or 'UNKNOWN'}, "
-            "not PUBLIC after explicit publish update."
+            f"Episode {episode_id} visibility is {visibility or 'UNKNOWN'} "
+            "and Spreaker did not confirm public access "
+            "(hidden must be false and published_at must be set)."
         )
     if hidden is True:
         raise RuntimeError(
@@ -227,11 +239,18 @@ def verify_published_episode(episode_id, expected_show_id, headers):
             f"Episode {episode_id} is public but Spreaker audio processing failed."
         )
 
+    effective_visibility = "PUBLIC" if public_via_hidden_flag else visibility
+    verification_method = (
+        "hidden=false plus published_at (visibility field omitted by API)"
+        if public_via_hidden_flag
+        else "visibility=PUBLIC"
+    )
     result = {
         "episode_id": str(episode_id),
         "show_id": actual_show_id,
         "type": episode_type,
-        "visibility": visibility,
+        "visibility": effective_visibility,
+        "visibility_verification": verification_method,
         "hidden": hidden,
         "encoding_status": encoding_status,
         "published_at": published_at,
@@ -239,7 +258,8 @@ def verify_published_episode(episode_id, expected_show_id, headers):
     print(
         "Spreaker public verification passed: "
         f"episode {episode_id}, show {actual_show_id}, "
-        f"type {episode_type}, visibility {visibility}, "
+        f"type {episode_type}, visibility {effective_visibility} "
+        f"(verified by {verification_method}), "
         f"encoding {encoding_status}.",
         flush=True,
     )
