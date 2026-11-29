@@ -4,7 +4,7 @@ name: Automated Podcast
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 */4 * * *"
+    - cron: "23 0,4,8,12,16,20 * * *"
       timezone: "Africa/Nairobi"
 
 permissions:
