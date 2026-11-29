@@ -7,6 +7,8 @@ from pathlib import Path
 
 import requests
 
+from publication_policy import find_publication_mentions
+
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT_DIR = ROOT / "output" / "episode"
@@ -424,6 +426,36 @@ def main():
     title = str(metadata.get("title", "")).strip()
     description = str(metadata.get("description", "")).strip()
     tags = metadata.get("tags", [])
+
+    # Final fail-closed check before any Spreaker request.
+    publication_check_parts = [title, description]
+    if isinstance(tags, list):
+        publication_check_parts.extend(str(tag) for tag in tags)
+    else:
+        publication_check_parts.append(str(tags))
+
+    story_path = ROOT / "output" / "selected_story.json"
+    story = {}
+    if story_path.exists():
+        with story_path.open("r", encoding="utf-8") as story_file:
+            story = json.load(story_file)
+
+    narration_path = OUTPUT_DIR / "narration.txt"
+    if narration_path.exists():
+        publication_check_parts.append(
+            narration_path.read_text(encoding="utf-8")
+        )
+
+    publication_issues = find_publication_mentions(
+        " ".join(publication_check_parts),
+        story,
+    )
+    if publication_issues:
+        raise ValueError(
+            "Spreaker upload blocked: publication/source reference found in "
+            "episode content: " + ", ".join(publication_issues[:8])
+        )
+
 
     if not title:
         raise ValueError("Episode title is missing.")
