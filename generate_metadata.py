@@ -8,6 +8,8 @@ from pathlib import Path
 
 import requests
 
+from publication_policy import find_publication_mentions
+
 from google import genai
 from google.genai import types
 
@@ -263,6 +265,16 @@ def main():
     prompt = f"""
 You create accurate, engaging YouTube metadata for news podcasts.
 
+ABSOLUTE PUBLICATION EXCLUSION — EVERY OUTPUT FIELD
+Do not mention or identify any publication, publisher, newspaper, magazine,
+news website, broadcaster, news agency, newsletter, media outlet, journalist,
+reporter, article, byline, source credit, URL, or domain in the title,
+description, hashtags, or tags. This prohibition covers every outlet, not
+only major or familiar names. Do not name a publication even when it is the
+subject of the story. Use only the underlying facts. If a story cannot be
+described accurately without naming a publication, omit that story.
+
+
 STORY HEADLINE
 {story.get("title", "News podcast episode")}
 
@@ -362,7 +374,12 @@ Return valid JSON only in this exact structure:
         ).strip()
         description = AI_DISCLOSURE + "\n\n" + description
 
-        violations = find_publication_violations(description)
+        candidate_parts = [title, description]
+        if isinstance(tags, list):
+            candidate_parts.extend(str(tag) for tag in tags)
+        else:
+            candidate_parts.append(str(tags))
+        violations = find_publication_mentions("\\n".join(candidate_parts), story)
         if not violations:
             print(
                 f"Description accepted after {description_attempt} "
@@ -413,6 +430,16 @@ Return valid JSON only in this exact structure:
 
     if not cleaned_tags:
         raise ValueError("No usable tags were generated.")
+
+    final_publication_issues = find_publication_mentions(
+        "\\n".join([title, description] + cleaned_tags),
+        story,
+    )
+    if final_publication_issues:
+        raise ValueError(
+            "Publication/source exclusion failed after metadata validation: "
+            + ", ".join(final_publication_issues)
+        )
 
     metadata = {
         "title": title,
