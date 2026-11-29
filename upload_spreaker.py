@@ -120,55 +120,106 @@ def verify_show_destination(show_id, headers):
 
 
 def verify_published_episode(episode_id, expected_show_id, headers):
-    """Read the episode back and require a public, recorded Spreaker episode."""
-    response = requests.get(
-        f"{API_BASE}/episodes/{episode_id}",
-        headers=headers,
-        timeout=(30, 60),
-    )
+    """Ensure the recorded episode is explicitly public, then read it back."""
+    episode_url = f"{API_BASE}/episodes/{episode_id}"
 
-    if not response.ok:
-        raise RuntimeError(
-            "Spreaker accepted the publish request but public verification failed. "
-            f"HTTP {response.status_code}: {response.text[:1200]}"
+    def read_episode():
+        response = requests.get(
+            episode_url,
+            headers=headers,
+            timeout=(30, 60),
         )
+        if not response.ok:
+            raise RuntimeError(
+                "Spreaker episode lookup failed. "
+                f"HTTP {response.status_code}: {response.text[:1200]}"
+            )
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise RuntimeError(
+                "Spreaker returned invalid JSON while verifying the episode."
+            ) from exc
+        episode_data = find_model(payload, "episode_id")
+        if episode_data is None:
+            raise RuntimeError(
+                f"Spreaker returned no episode object for episode {episode_id}."
+            )
+        return episode_data
 
-    try:
-        payload = response.json()
-    except ValueError as exc:
-        raise RuntimeError(
-            "Spreaker returned invalid JSON while verifying the published episode."
-        ) from exc
-
-    episode = find_model(payload, "episode_id")
-    if episode is None:
-        raise RuntimeError(
-            f"Spreaker returned no episode object for episode {episode_id}."
-        )
-
+    episode = read_episode()
     actual_show_id = str(episode.get("show_id", ""))
     episode_type = str(episode.get("type", "")).upper()
-    visibility = str(episode.get("visibility", "")).upper()
-    encoding_status = str(episode.get("encoding_status", "UNKNOWN")).upper()
 
     if actual_show_id != str(expected_show_id):
         raise RuntimeError(
-            f"Published episode {episode_id} belongs to show {actual_show_id}, "
+            f"Episode {episode_id} belongs to show {actual_show_id}, "
             f"not expected show {expected_show_id}."
         )
 
     if episode_type != "RECORDED":
         raise RuntimeError(
             f"Episode {episode_id} has type {episode_type or 'UNKNOWN'}, "
-            "not RECORDED after the publish request."
+            "not RECORDED."
         )
 
+    visibility = str(episode.get("visibility") or "").upper()
+    hidden = episode.get("hidden")
+    published_at = episode.get("published_at")
+
+    # The recorded-upload endpoint created the episode, but Spreaker's
+    # immediate read-back may omit visibility. Explicitly set public state
+    # through the documented episode-update endpoint before verifying again.
+    if visibility != "PUBLIC" or hidden is True or not published_at:
+        from datetime import datetime, timezone
+
+        publish_time = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        update_response = requests.post(
+            episode_url,
+            headers=headers,
+            data={
+                "visibility": "PUBLIC",
+                "hidden": "false",
+                "published_at": publish_time,
+            },
+            timeout=(30, 90),
+        )
+        if not update_response.ok:
+            raise RuntimeError(
+                "Spreaker accepted the audio upload but could not explicitly "
+                "set the episode to public. "
+                f"HTTP {update_response.status_code}: "
+                f"{update_response.text[:1500]}"
+            )
+
+        episode = read_episode()
+        actual_show_id = str(episode.get("show_id", ""))
+        episode_type = str(episode.get("type", "")).upper()
+        visibility = str(episode.get("visibility") or "").upper()
+        hidden = episode.get("hidden")
+        published_at = episode.get("published_at")
+
+    if actual_show_id != str(expected_show_id):
+        raise RuntimeError(
+            f"Published episode {episode_id} belongs to show {actual_show_id}, "
+            f"not expected show {expected_show_id}."
+        )
+    if episode_type != "RECORDED":
+        raise RuntimeError(
+            f"Episode {episode_id} has type {episode_type or 'UNKNOWN'}, "
+            "not RECORDED after the publish update."
+        )
     if visibility != "PUBLIC":
         raise RuntimeError(
             f"Episode {episode_id} visibility is {visibility or 'UNKNOWN'}, "
-            "not PUBLIC after the publish request."
+            "not PUBLIC after explicit publish update."
+        )
+    if hidden is True:
+        raise RuntimeError(
+            f"Episode {episode_id} is marked hidden despite PUBLIC visibility."
         )
 
+    encoding_status = str(episode.get("encoding_status") or "UNKNOWN").upper()
     if encoding_status == "ERROR":
         raise RuntimeError(
             f"Episode {episode_id} is public but Spreaker audio processing failed."
@@ -179,10 +230,10 @@ def verify_published_episode(episode_id, expected_show_id, headers):
         "show_id": actual_show_id,
         "type": episode_type,
         "visibility": visibility,
+        "hidden": hidden,
         "encoding_status": encoding_status,
-        "published_at": episode.get("published_at"),
+        "published_at": published_at,
     }
-
     print(
         "Spreaker public verification passed: "
         f"episode {episode_id}, show {actual_show_id}, "
