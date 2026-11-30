@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   generate:
+    # PAUSED: job-level guard prevents scheduled and manual runs.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
 
