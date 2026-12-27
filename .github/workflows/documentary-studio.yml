@@ -8,6 +8,10 @@ on:
         required: true
         type: boolean
         default: false
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/documentary-studio.yml"
 
 permissions:
   contents: read
@@ -57,6 +61,15 @@ jobs:
           PY
           bash -n 07_RUNPOD/image/entrypoint.sh
           bash -n 07_RUNPOD/deploy/build_image.sh
+
+      - name: Review workstation image definition
+        working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
+        run: |
+          for file in 07_RUNPOD/image/Dockerfile 07_RUNPOD/image/entrypoint.sh 07_RUNPOD/deploy/build_image.sh; do
+            test -s "$file"
+            echo "===== $file ====="
+            cat "$file"
+          done
 
   publish-workstation-image:
     if: inputs.publish_image
