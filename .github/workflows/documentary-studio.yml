@@ -34,6 +34,17 @@ jobs:
       - name: Extract documentary source
         run: unzip -q US_Investigative_Documentary_Studio_v9.2.1.zip -d .studio
 
+      - name: Apply Ubuntu 24.04 workstation compatibility fix
+        run: |
+          DOCKERFILE=".studio/US_Investigative_Documentary_Studio_v9.2.1/07_RUNPOD/image/Dockerfile"
+          # Firefox ESR is not packaged in Ubuntu 24.04's default repositories.
+          # The user's local Chrome session remains the only YouTube Studio uploader.
+          sed -i 's/firefox-esr //' "$DOCKERFILE"
+          if grep -q 'firefox-esr' "$DOCKERFILE"; then
+            echo "::error::Ubuntu 24.04 compatibility patch did not remove firefox-esr."
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -65,6 +76,7 @@ jobs:
       - name: Review workstation image definition
         working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
         run: |
+          grep -n 'firefox-esr' 07_RUNPOD/image/Dockerfile && exit 1 || true
           for file in 07_RUNPOD/image/Dockerfile 07_RUNPOD/image/entrypoint.sh 07_RUNPOD/deploy/build_image.sh; do
             test -s "$file"
             echo "===== $file ====="
@@ -95,10 +107,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Link image package to source repository
+      - name: Apply Ubuntu 24.04 fix and link image to source repository
         working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
         run: |
-          sed -i '/^FROM /a LABEL org.opencontainers.image.source="https://github.com/${GITHUB_REPOSITORY}"' 07_RUNPOD/image/Dockerfile
+          DOCKERFILE="07_RUNPOD/image/Dockerfile"
+          sed -i 's/firefox-esr //' "$DOCKERFILE"
+          printf '\nLABEL org.opencontainers.image.source="https://github.com/%s"\n' "$GITHUB_REPOSITORY" >> "$DOCKERFILE"
 
       - name: Build and publish workstation image
         uses: docker/build-push-action@v6
