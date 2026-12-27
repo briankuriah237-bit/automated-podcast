@@ -1,0 +1,94 @@
+name: Documentary Studio — Validate / Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_image:
+        description: "Build and publish the Runpod workstation image to GHCR"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check source archive exists
+        run: |
+          test -f US_Investigative_Documentary_Studio_v9.2.1.zip || {
+            echo "::error::Upload US_Investigative_Documentary_Studio_v9.2.1.zip to the repository root first."
+            exit 1
+          }
+
+      - name: Extract documentary source
+        run: unzip -q US_Investigative_Documentary_Studio_v9.2.1.zip -d .studio
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test dependency
+        run: python -m pip install --disable-pip-version-check pillow
+
+      - name: Compile Python and run regression tests
+        working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
+        run: |
+          python -m compileall -q scripts tests
+          python -m unittest discover -s tests -v
+
+      - name: Validate JSON and shell scripts
+        working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = list(Path('.').rglob('*.json'))
+          for file in files:
+              json.loads(file.read_text(encoding='utf-8'))
+          print(f'Validated {len(files)} JSON files')
+          PY
+          bash -n 07_RUNPOD/image/entrypoint.sh
+          bash -n 07_RUNPOD/deploy/build_image.sh
+
+  publish-workstation-image:
+    if: inputs.publish_image
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract documentary source
+        run: unzip -q US_Investigative_Documentary_Studio_v9.2.1.zip -d .studio
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish workstation image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./.studio/US_Investigative_Documentary_Studio_v9.2.1
+          file: ./.studio/US_Investigative_Documentary_Studio_v9.2.1/07_RUNPOD/image/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/documentary-studio:v9.2.1
+            ghcr.io/${{ github.repository_owner }}/documentary-studio:sha-${{ github.sha }}
