@@ -72,7 +72,7 @@ jobs:
           done
 
   publish-workstation-image:
-    if: inputs.publish_image
+    if: inputs.publish_image || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-image]'))
     needs: validate
     runs-on: ubuntu-latest
     permissions:
@@ -94,6 +94,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Link image package to source repository
+        working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
+        run: |
+          sed -i '/^FROM /a LABEL org.opencontainers.image.source="https://github.com/${GITHUB_REPOSITORY}"' 07_RUNPOD/image/Dockerfile
 
       - name: Build and publish workstation image
         uses: docker/build-push-action@v6
