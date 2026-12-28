@@ -416,8 +416,8 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
             (project_dir / "audio_plan_candidate.json").write_text(
                 json.dumps({"loudness_target": "-16 LUFS"}), encoding="utf-8",
             )
-            (project_dir / "source_extracts.json").write_text(
-                json.dumps({"sources": [{"source_id": "src1", "text": "Public source extract"}]}),
+            (project_dir / "verified_evidence_register.json").write_text(
+                json.dumps({"evidence_items": [{"source_id": "src1", "exact_excerpt": "A short verified excerpt."}]}),
                 encoding="utf-8",
             )
             (project_dir / "asset_rights_register_template.csv").write_text(
@@ -435,7 +435,7 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
                 job = json.loads(archive.read("production_job.json"))
                 self.assertEqual(job["asset_rights_gate"]["status"], "blocked_unacquired_assets")
                 self.assertFalse(job["production_gates"]["publishable"])
-                self.assertIn("source_extracts.json", archive.namelist())
+                self.assertIn("verified_evidence_register.json", archive.namelist())
                 self.assertIn("SHA256SUMS.json", archive.namelist())
 
     def test_production_handoff_fails_closed_when_required_artifacts_missing(self):
