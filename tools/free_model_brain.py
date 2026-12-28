@@ -135,7 +135,7 @@ class FreeModelBrain:
                 text = text[:-len(fence)]
         decoder = json.JSONDecoder()
         candidates = []
-        for match in re.finditer(r"\\{", text):
+        for match in re.finditer(r"\{", text):
             try:
                 parsed, _ = decoder.raw_decode(text[match.start():])
             except json.JSONDecodeError:
