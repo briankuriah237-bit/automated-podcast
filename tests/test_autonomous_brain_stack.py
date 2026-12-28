@@ -21,7 +21,7 @@ from tools.autonomous_documentary_orchestrator import (
     create_project_research_plan, draft_project_artifacts, generate_missing_production_plans,
     _split_text, _merge_stage_reviews, _copy_handoff_artifact,
 )
-from tools.guarded_self_improvement import validate_patch, load_context, _read_recent_history, ALLOWED_FILES
+from tools.guarded_self_improvement import validate_patch, load_context, _read_recent_history, _compact_text_items, _compact_stage_assessments, ALLOWED_FILES
 from tools.production_handoff import build_handoff
 from tools.autonomous_topic_scout import score_candidate, _normalise_topic
 
@@ -774,6 +774,22 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
         self.assertEqual(len(recent), 2)
         self.assertEqual(context["recent_self_improvement_history"][0]["rejection_reason"], "regression test failed")
         self.assertTrue(context["recent_self_improvement_history"][1]["test_passed"])
+
+    def test_self_improvement_model_context_is_compact_and_stage_specific(self):
+        compact_text = _compact_text_items(["x" * 1000, "short"], limit=1, max_chars=120)
+        compact_stages = _compact_stage_assessments([{
+            "stage": "07_editing",
+            "priority": "P1",
+            "gaps": ["g" * 1000, "second gap"],
+            "measurable_qc": "q" * 1000,
+            "unneeded_large_field": "z" * 10000,
+        }], limit=1)
+        self.assertEqual(len(compact_text), 1)
+        self.assertEqual(len(compact_text[0]), 120)
+        self.assertEqual(compact_stages[0]["stage"], "07_editing")
+        self.assertLessEqual(len(compact_stages[0]["gaps"][0]), 180)
+        self.assertLessEqual(len(compact_stages[0]["measurable_target"]), 220)
+        self.assertNotIn("unneeded_large_field", compact_stages[0])
 
     def test_self_improvement_allowlist_covers_all_control_plane_stages_but_not_brain_or_workflows(self):
         self.assertTrue({
