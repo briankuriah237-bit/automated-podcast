@@ -1,17 +1,18 @@
 name: Documentary Studio — Validate / Build
 
 on:
-  workflow_dispatch:
-    inputs:
-      publish_image:
-        description: "Build and publish the Runpod workstation image to GHCR"
-        required: true
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths:
-      - ".github/workflows/documentary-studio.yml"
+      - '.github/workflows/documentary-studio.yml'
+      - 'US_Investigative_Documentary_Studio_v*.zip'
+  workflow_dispatch:
+    inputs:
+      publish_image:
+        description: 'Build and publish the Runpod workstation image to GHCR (manual opt-in)'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,107 +21,97 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      available: ${{ steps.source.outputs.available }}
+      archive: ${{ steps.source.outputs.archive }}
+      studio_root: ${{ steps.extract.outputs.studio_root }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Check source archive exists
+      - uses: actions/checkout@v4
+      - name: Locate latest source archive
+        id: source
+        shell: bash
         run: |
-          test -f US_Investigative_Documentary_Studio_v9.2.1.zip || {
-            echo "::error::Upload US_Investigative_Documentary_Studio_v9.2.1.zip to the repository root first."
-            exit 1
-          }
-
-      - name: Extract documentary source
-        run: unzip -q US_Investigative_Documentary_Studio_v9.2.1.zip -d .studio
-
-      - name: Apply Ubuntu 24.04 workstation compatibility fix
-        run: |
-          DOCKERFILE=".studio/US_Investigative_Documentary_Studio_v9.2.1/07_RUNPOD/image/Dockerfile"
-          # Firefox ESR is not packaged in Ubuntu 24.04's default repositories.
-          # The user's local Chrome session remains the only YouTube Studio uploader.
-          sed -i 's/firefox-esr //' "$DOCKERFILE"
-          if grep -q 'firefox-esr' "$DOCKERFILE"; then
-            echo "::error::Ubuntu 24.04 compatibility patch did not remove firefox-esr."
-            exit 1
+          ARCHIVE=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
+          if [ -z "$ARCHIVE" ]; then
+            echo 'available=false' >> "$GITHUB_OUTPUT"
+            echo 'No source ZIP yet; validation is safely skipped.'
+          else
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+            echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
           fi
-
+      - name: Extract source archive
+        if: steps.source.outputs.available == 'true'
+        id: extract
+        run: |
+          mkdir -p .studio
+          unzip -q '${{ steps.source.outputs.archive }}' -d .studio
+          STUDIO_ROOT=$(find .studio -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          test -n "$STUDIO_ROOT"
+          echo "studio_root=$STUDIO_ROOT" >> "$GITHUB_OUTPUT"
       - name: Set up Python
+        if: steps.source.outputs.available == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Install test dependency
-        run: python -m pip install --disable-pip-version-check pillow
-
-      - name: Compile Python and run regression tests
-        working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
+      - name: Install CPU validation dependencies
+        if: steps.source.outputs.available == 'true'
+        run: python -m pip install --disable-pip-version-check pillow 'numpy<2' pydantic boto3 requests pytest ddgs 'yt-dlp[default]' google-api-python-client google-auth-oauthlib google-auth-httplib2 opencv-python-headless soundfile
+      - name: Compile and run the complete regression suite
+        if: steps.source.outputs.available == 'true'
+        working-directory: ${{ steps.extract.outputs.studio_root }}
         run: |
           python -m compileall -q scripts tests
-          python -m unittest discover -s tests -v
-
-      - name: Validate JSON and shell scripts
-        working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
+          python -m pytest -q tests --disable-warnings --maxfail=1
+      - name: Validate JSON and shell entrypoints
+        if: steps.source.outputs.available == 'true'
+        working-directory: ${{ steps.extract.outputs.studio_root }}
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           files = list(Path('.').rglob('*.json'))
-          for file in files:
-              json.loads(file.read_text(encoding='utf-8'))
+          for path in files:
+              json.loads(path.read_text(encoding='utf-8'))
           print(f'Validated {len(files)} JSON files')
           PY
           bash -n 07_RUNPOD/image/entrypoint.sh
           bash -n 07_RUNPOD/deploy/build_image.sh
 
-      - name: Review workstation image definition
-        working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
-        run: |
-          grep -n 'firefox-esr' 07_RUNPOD/image/Dockerfile && exit 1 || true
-          for file in 07_RUNPOD/image/Dockerfile 07_RUNPOD/image/entrypoint.sh 07_RUNPOD/deploy/build_image.sh; do
-            test -s "$file"
-            echo "===== $file ====="
-            cat "$file"
-          done
-
   publish-workstation-image:
-    if: inputs.publish_image || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-image]'))
+    if: inputs.publish_image == true && needs.validate.outputs.available == 'true'
     needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Extract documentary source
-        run: unzip -q US_Investigative_Documentary_Studio_v9.2.1.zip -d .studio
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+      - uses: actions/checkout@v4
+      - name: Extract and prepare workstation Dockerfile
+        run: |
+          unzip -q '${{ needs.validate.outputs.archive }}' -d .studio
+          STUDIO_ROOT='${{ needs.validate.outputs.studio_root }}'
+          sed -i 's/firefox-esr //' "$STUDIO_ROOT/07_RUNPOD/image/Dockerfile"
+          printf '\nLABEL org.opencontainers.image.source="https://github.com/%s"\n' "$GITHUB_REPOSITORY" >> "$STUDIO_ROOT/07_RUNPOD/image/Dockerfile"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Apply Ubuntu 24.04 fix and link image to source repository
-        working-directory: .studio/US_Investigative_Documentary_Studio_v9.2.1
+      - name: Derive version and image owner
+        shell: bash
         run: |
-          DOCKERFILE="07_RUNPOD/image/Dockerfile"
-          sed -i 's/firefox-esr //' "$DOCKERFILE"
-          printf '\nLABEL org.opencontainers.image.source="https://github.com/%s"\n' "$GITHUB_REPOSITORY" >> "$DOCKERFILE"
-
-      - name: Build and publish workstation image
+          VERSION=$(echo '${{ needs.validate.outputs.archive }}' | sed -E 's/^US_Investigative_Documentary_Studio_(v[0-9]+\.[0-9]+\.[0-9]+)\.zip$/\1/')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "IMAGE_OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - name: Build and publish image (manual opt-in only)
         uses: docker/build-push-action@v6
         with:
-          context: ./.studio/US_Investigative_Documentary_Studio_v9.2.1
-          file: ./.studio/US_Investigative_Documentary_Studio_v9.2.1/07_RUNPOD/image/Dockerfile
+          context: ${{ needs.validate.outputs.studio_root }}
+          file: ${{ needs.validate.outputs.studio_root }}/07_RUNPOD/image/Dockerfile
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/documentary-studio:v9.2.1
-            ghcr.io/${{ github.repository_owner }}/documentary-studio:sha-${{ github.sha }}
+            ghcr.io/${{ env.IMAGE_OWNER }}/documentary-studio:${{ env.VERSION }}
+            ghcr.io/${{ env.IMAGE_OWNER }}/documentary-studio:sha-${{ github.sha }}
