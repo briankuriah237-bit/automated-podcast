@@ -182,7 +182,7 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
     }
 
 
-def _source_context(sources: list[dict], limit: int = 8) -> list[dict]:
+def _source_context(sources: list[dict], limit: int = 8, excerpt_chars: int = 1000) -> list[dict]:
     ordered = sorted(
         sources,
         key=lambda item: (
@@ -199,16 +199,16 @@ def _source_context(sources: list[dict], limit: int = 8) -> list[dict]:
         "publication_date": source.get("publication_date"),
         "source_type_hint": source.get("source_type_hint"),
         "url": source.get("canonical_url"),
-        "text_excerpt": str(source.get("text") or "")[:1000],
+        "text_excerpt": str(source.get("text") or "")[:excerpt_chars],
     } for source in ordered[:limit]]
 
 
 def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Path,
-                            brain: FreeModelBrain) -> dict:
+                            brain: FreeModelBrain, existing_outline: str | None = None) -> dict:
     title = str(manifest.get("title") or manifest.get("topic") or "").strip()
     target_minutes = float(manifest.get("target_runtime_minutes", 25))
     target_words = int(target_minutes * float(manifest.get("narration_words_per_minute", 145)))
-    source_context = _source_context(sources, 8)
+    source_context = _source_context(sources, 6, 500)
     if not title or not source_context:
         return {"status": "blocked_missing_title_or_sources", "generated_artifacts": []}
 
@@ -220,7 +220,7 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
         "narrative_turn, target_words, source_ids, questions_to_resolve), counter_evidence_to_include, "
         "legal_and_fairness_risks, open_questions, ending_resolution. "
         "Use only supplied source IDs. Do not present a hypothesis as established fact. "
-        "Plan for the requested word count and runtime.",
+        "Plan for the requested word count and runtime. If an existing outline is supplied, assess and improve its structure rather than disregarding it; preserve good ideas but do not treat its factual claims as verified.",
         {
             "title": title,
             "topic": manifest.get("topic", title),
@@ -229,6 +229,7 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
             "target_runtime_minutes": target_minutes,
             "target_script_words": target_words,
             "sources": source_context,
+            "existing_outline": (existing_outline or "")[:5000],
         },
         max_output_tokens=1800,
         temperature=0.2,
@@ -281,7 +282,7 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
                     selected_sources.append(source)
                 if len(selected_sources) >= 3:
                     break
-        context_sources = _source_context(selected_sources, 3)
+        context_sources = _source_context(selected_sources, 3, 900)
         result = brain.call_json(
             "script_writer",
             "Write this one section of an original US investigative documentary. Return JSON keys: "
@@ -340,7 +341,11 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
             "runtime_minutes": target_minutes,
             "outline": outline,
             "script_sections": [{"title": section["title"], "purpose": section["purpose"], "source_ids": section["source_ids"]} for section in sections],
-            "source_register": source_context,
+            "source_register": [
+                {key: source.get(key) for key in ("source_id", "title", "author", "publisher_host",
+                                                    "publication_date", "source_type_hint", "url")}
+                for source in source_context[:6]
+            ],
         },
         max_output_tokens=1500,
         temperature=0.2,
@@ -627,7 +632,7 @@ def generate_missing_production_plans(
     if not script_text.strip():
         return {"status": "blocked_missing_script", "generated": []}
     chunks = _split_text(script_text, max_chars=3400, overlap=120)
-    source_context = _source_context(sources, 5)
+    source_context = _source_context(sources, 3, 450)
     known_source_ids = {str(source.get("source_id")) for source in sources if source.get("source_id")}
     usage = []
     outline_sections = []
@@ -815,35 +820,75 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     source_manifest = [{k: v for k, v in source.items() if k != "text"} for source in sources]
     _save_json(output_root / "source_register.json", {"sources": source_manifest, "failures": failures})
 
-    # 3. Generate missing story/script/visual/audio candidates from the evidence gathered.
-    manifest_script_path = safe_project_path(workspace, manifest.get("script_path"))
+    # 3. Resolve supplied artefacts and generate missing items automatically.
+    def existing_project_file(field: str) -> Path | None:
+        path = safe_project_path(workspace, manifest.get(field))
+        if path and not path.is_file():
+            report["warnings"].append(f"{field} points to a missing file: {manifest.get(field)}")
+            return None
+        return path
+
+    manifest_script_path = existing_project_file("script_path")
+    story_outline_path = existing_project_file("story_outline_path")
+    visual_plan_path = existing_project_file("visual_plan_path")
+    audio_plan_path = existing_project_file("audio_plan_path")
+    supplied_outline = _read_text(story_outline_path)
+
     generated_artifacts = {"status": "not_needed", "generated_artifacts": []}
     if not manifest_script_path and sources and (manifest.get("title") or manifest.get("topic")):
-        generated_artifacts = draft_project_artifacts(manifest, sources, output_root, brain)
+        generated_artifacts = draft_project_artifacts(
+            manifest, sources, output_root, brain, existing_outline=supplied_outline
+        )
         report["stages"]["creative_generation"] = generated_artifacts
         if generated_artifacts.get("status") != "completed":
             report["blockers"].append("AI story/script/production-plan generation did not complete all required sections.")
+
     script_path = manifest_script_path or (
         safe_project_path(workspace, generated_artifacts["script_path"])
         if generated_artifacts.get("script_path") else None
     )
-    story_outline_path = safe_project_path(workspace, manifest.get("story_outline_path")) or (
+    story_outline_path = story_outline_path or (
         safe_project_path(workspace, generated_artifacts["outline_path"])
         if generated_artifacts.get("outline_path") else None
     )
-    visual_plan_path = safe_project_path(workspace, manifest.get("visual_plan_path")) or (
+    visual_plan_path = visual_plan_path or (
         safe_project_path(workspace, generated_artifacts["visual_plan_path"])
         if generated_artifacts.get("visual_plan_path") else None
     )
-    audio_plan_path = safe_project_path(workspace, manifest.get("audio_plan_path")) or (
+    audio_plan_path = audio_plan_path or (
         safe_project_path(workspace, generated_artifacts["audio_plan_path"])
         if generated_artifacts.get("audio_plan_path") else None
     )
 
+    script = _read_text(script_path)
+    missing_plans = {
+        "need_outline": not bool(story_outline_path and story_outline_path.is_file()),
+        "need_visual_plan": not bool(visual_plan_path and visual_plan_path.is_file()),
+        "need_audio_plan": not bool(audio_plan_path and audio_plan_path.is_file()),
+    }
+    if script and any(missing_plans.values()):
+        plan_completion = generate_missing_production_plans(
+            script, manifest, sources, output_root, brain, **missing_plans
+        )
+        report["stages"]["missing_plan_generation"] = plan_completion
+        if plan_completion.get("status") != "completed":
+            report["blockers"].append("One or more missing production plans could not be generated completely.")
+        story_outline_path = story_outline_path or (
+            safe_project_path(workspace, plan_completion["outline_path"])
+            if plan_completion.get("outline_path") else None
+        )
+        visual_plan_path = visual_plan_path or (
+            safe_project_path(workspace, plan_completion["visual_plan_path"])
+            if plan_completion.get("visual_plan_path") else None
+        )
+        audio_plan_path = audio_plan_path or (
+            safe_project_path(workspace, plan_completion["audio_plan_path"])
+            if plan_completion.get("audio_plan_path") else None
+        )
+
     # 4. Claim extraction or user-supplied claim register, then independent AI cross-check.
     claims_path = safe_project_path(workspace, manifest.get("claims_path"))
     claims_data = _read_json(claims_path, default=None)
-    script = _read_text(script_path)
     if claims_data is None and script:
         claims_data = extract_claims_from_script(script, brain)
         _save_json(output_root / "extracted_claims.json", claims_data)
