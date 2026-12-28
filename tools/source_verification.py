@@ -538,6 +538,137 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
                     "missing_evidence": ["No valid model review returned for this claim."],
                 })
 
+    # A second model independently challenges DeepSeek's verdicts. It may
+    # downgrade claims, but it cannot introduce new sources or evidence excerpts.
+    second_opinion_failures = []
+    second_opinion_usage = []
+    if getattr(brain, "supports_independent_review", False):
+        review_by_id = {review["claim_id"]: review for review in reviews}
+        claim_by_id = {claim["claim_id"]: claim for claim in clean_claims}
+        claims_for_review = [
+            claim for claim in clean_claims
+            if claim["claim_id"] in review_by_id
+            and review_by_id[claim["claim_id"]].get("verdict") in valid_verdicts
+        ]
+        for offset in range(0, len(claims_for_review), 2):
+            batch = claims_for_review[offset:offset + 2]
+            context_reviews = []
+            for claim in batch:
+                primary_review = review_by_id[claim["claim_id"]]
+                context_reviews.append({
+                    "claim_id": claim["claim_id"],
+                    "claim_text": claim["text"],
+                    "event_date_asserted": claim.get("event_date_asserted"),
+                    "risk_level": claim.get("risk_level"),
+                    "deepseek_first_pass_verdict": primary_review["verdict"],
+                    "deepseek_confidence": primary_review.get("confidence", 0),
+                    "verbatim_evidence_already_validated": [
+                        {
+                            "source_id": item["source_id"],
+                            "publisher_host": item.get("publisher_host"),
+                            "source_type_hint": item.get("source_type_hint"),
+                            "exact_excerpt": item.get("exact_excerpt"),
+                        }
+                        for item in primary_review.get("evidence", [])
+                    ],
+                    "corroboration_status": primary_review.get("corroboration_status"),
+                    "missing_evidence": primary_review.get("missing_evidence", []),
+                    "chronology_notes": primary_review.get("chronology_notes", []),
+                })
+            second_result = brain.call_json(
+                "fact_checker_second_opinion",
+                "Independently challenge each first-pass fact-check. Do not trust its verdict. Reassess only "
+                "using the supplied claim and already validated source excerpts/metadata. You cannot add sources, "
+                "citations, page locators or quotations. Check whether the excerpt actually supports the exact "
+                "claim, whether contrary evidence or chronology problems are overlooked, and whether the "
+                "corroboration standard is met. Return JSON key independent_reviews (array of objects with "
+                "claim_id, verdict from supported/contradicted/mixed/insufficient, confidence 0-1, "
+                "disagreement_reason, issues array). Missing/unclear evidence must be insufficient.",
+                {"claims_for_independent_review": context_reviews},
+                purpose=purpose,
+                max_output_tokens=min(1100, max(600, len(batch) * 400)),
+                temperature=0.05,
+            )
+            if second_result.usage:
+                second_opinion_usage.append(second_result.usage)
+            if second_result.status != "completed" or not second_result.data:
+                second_opinion_failures.append({
+                    "claim_ids": [claim["claim_id"] for claim in batch],
+                    "status": second_result.status,
+                    "error": second_result.error,
+                })
+                for claim in batch:
+                    primary_review = review_by_id[claim["claim_id"]]
+                    primary_review["first_pass_verdict"] = primary_review["verdict"]
+                    primary_review["verdict"] = "insufficient"
+                    primary_review["model_consensus"] = "second_opinion_unavailable"
+                    primary_review["missing_evidence"] = list(primary_review.get("missing_evidence", [])) + [
+                        "Independent Qwen second opinion was unavailable; claim remains blocked."
+                    ]
+                continue
+            returned = {
+                item.get("claim_id"): item
+                for item in second_result.data.get("independent_reviews", [])
+                if isinstance(item, dict) and item.get("claim_id") in {x["claim_id"] for x in batch}
+            }
+            for claim in batch:
+                claim_id = claim["claim_id"]
+                primary_review = review_by_id[claim_id]
+                second = returned.get(claim_id)
+                first_verdict = primary_review["verdict"]
+                primary_review["first_pass_verdict"] = first_verdict
+                if not second:
+                    second_opinion_failures.append({
+                        "claim_ids": [claim_id],
+                        "status": "missing_claim_review",
+                        "error": "Qwen returned no independent verdict for this claim.",
+                    })
+                    primary_review["verdict"] = "insufficient"
+                    primary_review["model_consensus"] = "missing_second_opinion"
+                    primary_review["missing_evidence"] = list(primary_review.get("missing_evidence", [])) + [
+                        "No independent Qwen verdict was returned."
+                    ]
+                    continue
+                second_verdict = str(second.get("verdict", "insufficient")).lower()
+                if second_verdict not in valid_verdicts:
+                    second_verdict = "insufficient"
+                try:
+                    second_confidence = max(0.0, min(1.0, float(second.get("confidence", 0))))
+                except (TypeError, ValueError):
+                    second_confidence = 0.0
+                primary_review["second_model_verdict"] = second_verdict
+                primary_review["second_model_confidence"] = second_confidence
+                primary_review["independent_review_rationale"] = str(second.get("disagreement_reason") or "")[:700]
+                primary_review["independent_review_issues"] = [
+                    str(item)[:300] for item in second.get("issues", [])[:8]
+                ]
+                if first_verdict == second_verdict:
+                    consensus = first_verdict
+                    primary_review["model_consensus"] = "agreement"
+                elif "insufficient" in {first_verdict, second_verdict}:
+                    consensus = "insufficient"
+                    primary_review["model_consensus"] = "insufficient_due_to_model_disagreement"
+                elif "mixed" in {first_verdict, second_verdict}:
+                    consensus = "mixed"
+                    primary_review["model_consensus"] = "mixed_due_to_model_disagreement"
+                else:
+                    consensus = "mixed"
+                    primary_review["model_consensus"] = "verdict_conflict"
+                primary_review["verdict"] = consensus
+                primary_review["confidence"] = min(
+                    float(primary_review.get("confidence", 0)), second_confidence
+                )
+                if consensus != first_verdict:
+                    primary_review["missing_evidence"] = list(primary_review.get("missing_evidence", [])) + [
+                        "Independent model review disagreed with the first-pass verdict; manual source re-examination is required."
+                    ]
+    else:
+        # Compatibility for deterministic unit-test fakes/legacy callers; the production
+        # FreeModelBrain declares supports_independent_review=True.
+        for review in reviews:
+            review["model_consensus"] = "single_model_mode"
+        second_opinion_failures = []
+
     reviewed_ids = {review["claim_id"] for review in reviews}
     for claim in clean_claims:
         if claim["claim_id"] not in reviewed_ids:
@@ -565,7 +696,9 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
         "claim_reviews": [] if all_batches_failed else reviews,
         "unresolved_questions": [],
         "overall_assessment": "Batch evidence review completed; inspect each claim record and unresolved issues.",
-        "usage": usage_records,
+        "usage": usage_records + second_opinion_usage,
+        "independent_second_opinion_failures": second_opinion_failures,
+        "models_in_verification": ["deepseek7", "qwen7"] if getattr(brain, "supports_independent_review", False) else ["configured_primary_model"],
         "note": "AI-assisted assessment, not a guarantee of truth or legal clearance. Quotes must match retrieved source text exactly. High-risk claims require a primary/official candidate and at least two distinct publisher hosts. Distinct hostnames do not by themselves prove independent ownership or editorial independence; source ownership and relationships must be checked. Incomplete review never passes a claim.",
     }
 
