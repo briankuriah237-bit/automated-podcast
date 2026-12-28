@@ -18,10 +18,10 @@ Repository: https://github.com/briankuriah237-bit/automated-podcast
 
 ## Latest automated validation
 
-The fast engine regression run [52278376039](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52278376039) on commit `14f047cc854b0ad777444f2f24f98b83f2a96f4e` succeeded:
+The latest fast engine regression run [52279352029](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52279352029) on commit `28ea02bc0765b76c321b3e79de7bad9087453ad8` succeeded:
 
 - Python compilation: passed.
-- Full repository root Python test suite: **88 passed**.
+- Full repository root Python test suite: **91 passed, 1 warning**.
 - `git diff --check`: passed.
 
 The suite covers source-verification provenance and quote matching, high-risk corroboration thresholds, subtitle/audio/video QC, missing-plan generation, checksummed production handoff, topic selection and duplication checks, and patch-policy restrictions.
@@ -31,6 +31,7 @@ The full v9.8.0 studio ZIP had previously passed its separate package validation
 ## Not yet proven / not yet connected
 
 - The first complete three-model CPU smoke test passed at run [52277601277](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52277601277). Qwen 7B measured 2.282 tokens/sec; Qwen 14B 1.028 tokens/sec; DeepSeek 7B 7.146 tokens/sec. All three returned valid JSON and inference cost was $0.
+- The first weekly topic-scout execution [52278703303](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52278703303) is running its live search and model-selection stage. A selected topic and downstream full project run have not yet been confirmed.
 - A complete project run that researches a real topic, drafts the full script, verifies all claims with live model inference, and creates a successful production handoff has not yet been completed.
 - Full final video rendering on a funded Runpod GPU with measured quality output.
 - Secure YouTube upload/publishing adapter and private channel analytics connection.
