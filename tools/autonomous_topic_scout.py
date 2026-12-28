@@ -140,8 +140,8 @@ def score_candidate(data: dict, discovered: list[dict], previous: list[dict]) ->
         if url in available and url not in selected_urls:
             selected_urls.append(url)
     domains = {urlsplit(url).hostname for url in selected_urls}
-    if len(selected_urls) < 4 or len(domains) < 2:
-        return None, "Candidate needs at least four discovered URLs across two different hosts."
+    if len(selected_urls) < 4 or len(domains) < 3:
+        return None, "Candidate needs at least four discovered URLs across three different hosts."
     title = str(data.get("working_title") or "").strip()
     topic = str(data.get("topic") or "").strip()
     angle = str(data.get("defensible_angle") or "").strip()
