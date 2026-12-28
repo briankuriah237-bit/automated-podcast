@@ -1,4 +1,5 @@
 {
-  "status": "blocked_dirty_worktree",
-  "message": "Self-improvement requires a clean worktree."
+  "status": "blocked_context_overflow",
+  "error": "Estimated prompt is too large for 8192 context tokens; trim or split the task.",
+  "baseline_commit": "313a9d897c11905d812457d71aaa061a2809d9f9"
 }
