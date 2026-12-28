@@ -77,6 +77,7 @@ ROLE_MODEL = {
     "visual_director": "qwen14",
     "sound_editor": "qwen14",
     "technical_director": "deepseek7",
+    "implementation_reviewer": "qwen14",
     "self_improvement_engineer": "qwen7",
     "performance_analyst": "qwen7",
 }
@@ -240,7 +241,8 @@ class FreeModelBrain:
             {
                 "role": "system",
                 "content": SYSTEM_GUARDRAILS + "\n\nSPECIALIST LENS: "
-                           + MODEL_LENSES[model_key] + "\n\nTASK ROLE: " + role,
+                           + MODEL_LENSES[model_key] + "\n\nTASK ROLE: " + role
+                           + ("\nYou are conducting an independent engineering review of a code change. Assess maintainability, reliability, tests, regression risk and production readiness. Never approve a change that weakens safeguards." if role == "implementation_reviewer" else ""),
             },
             {
                 "role": "user",
