@@ -216,6 +216,22 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
             report["status"] = "rejected_independent_review"
             git(["reset", "--hard", baseline])
             return report
+
+        architecture_review = brain.call_json(
+            "implementation_reviewer",
+            "Perform a second, independent engineering review of this isolated patch. Return JSON keys: decision (approve or reject), maintainability, architecture_risks, test_quality, performance_risks, evidence_of_improvement. Reject if the change is speculative, difficult to maintain, untested, not clearly beneficial, or weakens any guardrail.",
+            {"patch": diff[:22000], "test_results": test_results,
+             "hypothesis": report["hypothesis"], "first_review": review.data},
+            purpose="research",
+            max_output_tokens=1800,
+            temperature=0.05,
+        )
+        report["architecture_review"] = architecture_review.data
+        if (architecture_review.status != "completed" or not architecture_review.data
+                or str(architecture_review.data.get("decision", "")).lower() != "approve"):
+            report["status"] = "rejected_architecture_review"
+            git(["reset", "--hard", baseline])
+            return report
         if commit:
             git(["config", "user.name", "documentary-ai-engineer"])
             git(["config", "user.email", "documentary-ai-engineer@users.noreply.github.com"])
