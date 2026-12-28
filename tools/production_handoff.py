@@ -26,7 +26,7 @@ OPTIONAL = {
     "extracted_claims.json",
     "final_output_qc.json",
     "orchestration_report.json",
-    "source_extracts.json",
+    "verified_evidence_register.json",
     "asset_rights_register_template.csv",
     "autonomous_repair_and_learning_plan.json",
 }
