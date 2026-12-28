@@ -687,7 +687,7 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
     def test_self_improvement_accepts_allowlisted_patch_with_new_test(self):
         patch = (
             "--- a/tools/source_verification.py\n+++ b/tools/source_verification.py\n@@ -1 +1 @@\n-a = 1\n+b = 2\n"
-            "--- a/tests/test_source_verification.py\n+++ b/tests/test_source_verification.py\n@@ -1 +1,3 @@\n-x = 1\n+x = 2\n+def test_added_regression():\n+    assert x == 2\n"
+            "--- a/tests/test_source_verification.py\n+++ b/tests/test_source_verification.py\n@@ -0,0 +1,2 @@\n+def test_added_regression():\n+    assert 2 == 2\n"
         )
         valid, reason, meta = validate_patch(patch)
         self.assertTrue(valid, reason)
@@ -702,6 +702,15 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
         self.assertTrue(valid, reason)
         self.assertIn("tools/autonomous_topic_scout.py", metadata["paths"])
         self.assertEqual(metadata["new_test_functions"], 1)
+
+    def test_self_improvement_rejects_rewriting_existing_regression_assertions(self):
+        patch = (
+            "--- a/tools/source_verification.py\n+++ b/tools/source_verification.py\n@@ -1 +1 @@\n-a = 1\n+b = 2\n"
+            "--- a/tests/test_source_verification.py\n+++ b/tests/test_source_verification.py\n@@ -10 +10,2 @@\n-self.assertTrue(result)\n+def test_new_case():\n+    self.assertIsNone(result)\n"
+        )
+        valid, reason, _ = validate_patch(patch)
+        self.assertFalse(valid)
+        self.assertIn("append-only", reason)
 
     def test_self_improvement_rejects_workflow_changes(self):
         patch = (
