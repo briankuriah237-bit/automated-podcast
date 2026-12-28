@@ -242,7 +242,7 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
         diff = git(["diff", "--cached", "--", *sorted(ALLOWED_FILES)]).stdout
         test_lines = [
             line.strip() for line in (test_results["pytest_stdout"] + "\\n" + test_results["pytest_stderr"]).splitlines()
-            if re.search(r"\\b(passed|failed|error|warnings?)\\b", line, re.IGNORECASE)
+            if re.search(r"\b(passed|failed|error|warnings?)\b", line, re.IGNORECASE)
         ]
         compact_test_evidence = {
             "compile_returncode": test_results["compile_returncode"],
