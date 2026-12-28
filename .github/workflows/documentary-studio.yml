@@ -152,7 +152,7 @@ jobs:
         env:
           ARCHIVE: ${{ needs.validate.outputs.archive }}
         run: |
-          VERSION=$(echo "$ARCHIVE" | sed -E 's/^US_Investigative_Documentary_Studio_(v[0-9]+\.[0-9]+\.[0-9]+)\.zip$/\\1/')
+          VERSION=$(echo "$ARCHIVE" | sed -E 's/^US_Investigative_Documentary_Studio_(v[0-9]+\.[0-9]+\.[0-9]+)\.zip$/\1/')
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "IMAGE_OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
       - name: Build and publish image (manual opt-in only)
