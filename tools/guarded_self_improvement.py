@@ -147,7 +147,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
         except (OSError, json.JSONDecodeError):
             findings = {"warning": "Findings file was unreadable."}
     if isinstance(findings, list):
-        findings = findings[:10]
+        findings = findings[:5]
     elif isinstance(findings, dict):
         findings = {
             key: value for key, value in findings.items()
@@ -155,7 +155,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
                        "resource_count", "video_count", "findings", "backlog"}
         }
         if isinstance(findings.get("findings"), list):
-            findings["findings"] = findings["findings"][:10]
+            findings["findings"] = findings["findings"][:6]
         if isinstance(findings.get("backlog"), list):
             findings["backlog"] = findings["backlog"][:10]
 
@@ -171,7 +171,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
 
     history = _read_recent_history(
         root / "reports" / "ai-brain" / "improvement_history.jsonl",
-        limit=10,
+        limit=6,
     )
     compact_history = [{
         "timestamp": item.get("timestamp"),
@@ -192,10 +192,10 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
         )[:10],
         "model_disagreements": (
             (brain_report.get("final_independent_review") or {}).get("model_disagreements", [])
-        )[:8],
+        )[:5],
         "research_stage_assessments": (
             (brain_report.get("normalised_strategy") or {}).get("stage_assessments", [])
-        )[:12],
+        )[:6],
         "creative_stage_assessments": (
             (brain_report.get("normalised_creative_review") or {}).get("stage_assessments", [])
         )[:12],
@@ -222,7 +222,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
         path = root / relative
         if path.is_file():
             source = path.read_text(encoding="utf-8")
-            code_context[relative] = source[:1000] + "\n... middle omitted for context budget ...\n" + source[-3500:]
+            code_context[relative] = source[:300] + "\n... middle omitted ...\n" + source[-700:]
     relevant_tests = [
         "tests/test_continuous_improvement_engine.py",
         "tests/test_autonomous_brain_stack.py",
@@ -234,7 +234,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
     for relative in relevant_tests:
         path = root / relative
         if path.is_file():
-            test_context[relative] = path.read_text(encoding="utf-8")[-1000:]
+            test_context[relative] = path.read_text(encoding="utf-8")[-500:]
     return {
         "latest_audit_findings": findings,
         "daily_three_model_brain": brain_context,
