@@ -9,7 +9,7 @@
     "discovery_score": 81,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:33+00:00",
+    "discovered_at": "2026-12-28T09:39:12+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -26,8 +26,8 @@
     ]
   },
   {
-    "title": "YouTube Channel Monetisation Policies - YouTube Help",
-    "url": "https://support.google.com/youtube/answer/1311392?p=reused_content&hl=en-GB",
+    "title": "Advertiser-friendly content guidelines - YouTube Help",
+    "url": "https://support.google.com/youtube/answer/6162278?hl=en",
     "area": "10_youtube_publishing",
     "candidate_types": [
       "reference_for_review"
@@ -35,7 +35,7 @@
     "discovery_score": 80,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:41+00:00",
+    "discovered_at": "2026-12-28T09:39:44+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -61,85 +61,7 @@
     "discovery_score": 78,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:33+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "1202:2025 Mastering - Library of Congress",
-    "url": "https://loc.gov/nls/wp-content/uploads/2025/02/1202-2025_mastering-PRINT.pdf",
-    "area": "06_narration",
-    "candidate_types": [
-      "software_or_tool"
-    ],
-    "discovery_score": 78,
-    "source_type_hint": "primary_or_official_candidate",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:26+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Metrics | YouTube Analytics and Reporting APIs | Google for ...",
-    "url": "https://developers.google.com/youtube/reporting/v1/reports/metrics",
-    "area": "11_analytics_learning",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 77,
-    "source_type_hint": "primary_or_official_candidate",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:42+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Impressions & click-through-rate FAQs - YouTube Help",
-    "url": "https://support.google.com/youtube/answer/7628154?hl=en",
-    "area": "11_analytics_learning",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 77,
-    "source_type_hint": "primary_or_official_candidate",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:42+00:00",
+    "discovered_at": "2026-12-28T09:39:12+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -165,7 +87,7 @@
     "discovery_score": 77,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:39+00:00",
+    "discovered_at": "2026-12-28T09:39:32+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -182,16 +104,42 @@
     ]
   },
   {
-    "title": "Advertiser-friendly content guidelines - YouTube Help",
-    "url": "https://support.google.com/youtube/answer/6162278?hl=en",
+    "title": "Impressions & click-through-rate FAQs - YouTube Help",
+    "url": "https://support.google.com/youtube/answer/7628154?hl=en",
+    "area": "11_analytics_learning",
+    "candidate_types": [
+      "reference_for_review"
+    ],
+    "discovery_score": 74,
+    "source_type_hint": "primary_or_official_candidate",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:50+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "YouTube Channel Monetisation Policies - YouTube Help",
+    "url": "https://support.google.com/youtube/answer/1311392?p=reused_content&hl=en-GB",
     "area": "10_youtube_publishing",
     "candidate_types": [
       "reference_for_review"
     ],
-    "discovery_score": 77,
+    "discovery_score": 74,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:41+00:00",
+    "discovered_at": "2026-12-28T09:39:44+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -208,42 +156,16 @@
     ]
   },
   {
-    "title": "FOIA - SEC.gov",
-    "url": "https://sec.gov/foia",
-    "area": "01_research",
+    "title": "Thumbnail & title tips - YouTube Help - Google Help",
+    "url": "https://support.google.com/youtube/answer/12340300?hl=en",
+    "area": "05_thumbnail_title",
     "candidate_types": [
       "reference_for_review"
     ],
-    "discovery_score": 75,
+    "discovery_score": 74,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:04+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Search Filings - SEC.gov",
-    "url": "https://sec.gov/search-filings",
-    "area": "01_research",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 75,
-    "source_type_hint": "primary_or_official_candidate",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:04+00:00",
+    "discovered_at": "2026-12-28T09:38:35+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -266,10 +188,10 @@
     "candidate_types": [
       "reference_for_review"
     ],
-    "discovery_score": 74,
+    "discovery_score": 71,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:42+00:00",
+    "discovered_at": "2026-12-28T09:39:50+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -286,42 +208,16 @@
     ]
   },
   {
-    "title": "REST Resource: captions | YouTube Data API | Google for ...",
-    "url": "https://developers.google.com/youtube/data/reference/rest/v3/captions",
-    "area": "10_youtube_publishing",
-    "candidate_types": [
-      "production_technique"
-    ],
-    "discovery_score": 74,
-    "source_type_hint": "primary_or_official_candidate",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:39+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Freedom of Information Act (FOIA) | National Archives",
-    "url": "https://archives.gov/foia",
-    "area": "01_research",
+    "title": "Metrics | YouTube Analytics and Reporting APIs | Google for ...",
+    "url": "https://developers.google.com/youtube/reporting/v1/reports/metrics",
+    "area": "11_analytics_learning",
     "candidate_types": [
       "reference_for_review"
     ],
-    "discovery_score": 72,
+    "discovery_score": 71,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:04+00:00",
+    "discovered_at": "2026-12-28T09:39:50+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -347,7 +243,7 @@
     "discovery_score": 71,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:39+00:00",
+    "discovered_at": "2026-12-28T09:39:32+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -364,17 +260,44 @@
     ]
   },
   {
-    "title": "[2507.19356] Enhancing Speech Emotion Recognition Leveraging ...FA-Bench: A Benchmark for Word-Level and Phone-Level Forced ...GitHub - m-bain/whisperX: WhisperX: Automatic Speech ...How precisely do speech systems time words? - nyra labs(PDF) Enhancing Speech Emotion Recognition Leveraging ...Enhancing Speech Emotion Recognition Leveraging Aligning ...",
+    "title": "[2507.19356] Enhancing Speech Emotion Recognition Leveraging ...GitHub - m-bain/whisperX: WhisperX: Automatic Speech ...How precisely do speech systems time words? - nyra labsFA-Bench: A Benchmark for Word-Level and Phone-Level Forced ...Enhancing Speech Emotion Recognition Leveraging Aligning ...(PDF) Enhancing Speech Emotion Recognition Leveraging ...",
     "url": "https://arxiv.org/abs/2507.19356",
     "area": "06_narration",
     "candidate_types": [
       "software_or_tool",
-      "research_or_benchmark"
+      "research_or_benchmark",
+      "production_technique"
     ],
     "discovery_score": 71,
     "source_type_hint": "institutional_or_research",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:25+00:00",
+    "discovered_at": "2026-12-28T09:38:50+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "1202:2025 Mastering - Library of Congress",
+    "url": "https://loc.gov/nls/wp-content/uploads/2025/02/1202-2025_mastering-PRINT.pdf",
+    "area": "06_narration",
+    "candidate_types": [
+      "software_or_tool"
+    ],
+    "discovery_score": 71,
+    "source_type_hint": "primary_or_official_candidate",
+    "published": null,
+    "discovered_at": "2026-12-28T09:38:51+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -400,33 +323,7 @@
     "discovery_score": 71,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:20+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Thumbnail & title tips - YouTube Help - Google Help",
-    "url": "https://support.google.com/youtube/answer/12340300?hl=en",
-    "area": "05_thumbnail_title",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 71,
-    "source_type_hint": "primary_or_official_candidate",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:20+00:00",
+    "discovered_at": "2026-12-28T09:38:35+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -452,7 +349,7 @@
     "discovery_score": 69,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:29+00:00",
+    "discovered_at": "2026-12-28T09:38:53+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -473,13 +370,12 @@
     "url": "https://arxiv.org/abs/2609.32396",
     "area": "06_narration",
     "candidate_types": [
-      "software_or_tool",
       "research_or_benchmark"
     ],
     "discovery_score": 68,
     "source_type_hint": "institutional_or_research",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:25+00:00",
+    "discovered_at": "2026-12-28T09:38:50+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -505,7 +401,34 @@
     "discovery_score": 67,
     "source_type_hint": "primary_or_official_candidate",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:17+00:00",
+    "discovered_at": "2026-12-28T09:38:17+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Captioning Quality Guidelines | Digital Accessibility Office ...Tips for Accurate Video Captions and Subtitles - LinkedInQuality Control of Subtitles: A Study of Subtitlers ...Quality Assurance in Subtitling - AmberscriptSubtitle QC: Best Practices for Accuracy - Video Tap",
+    "url": "https://colorado.edu/digital-accessibility/captioning-service/captioning-quality",
+    "area": "09_quality_control",
+    "candidate_types": [
+      "research_or_benchmark",
+      "production_technique"
+    ],
+    "discovery_score": 62,
+    "source_type_hint": "institutional_or_research",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:26+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -532,7 +455,7 @@
     "discovery_score": 61,
     "source_type_hint": "institutional_or_research",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:38+00:00",
+    "discovered_at": "2026-12-28T09:39:26+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -549,16 +472,43 @@
     ]
   },
   {
-    "title": "FOIA.gov - Freedom of Information Act",
-    "url": "https://foia.gov/",
-    "area": "01_research",
+    "title": "Ensuring Reproducibility in Generative AI Systems for General ...",
+    "url": "https://arxiv.org/pdf/2505.02854",
+    "area": "09_quality_control",
     "candidate_types": [
-      "reference_for_review"
+      "software_or_tool",
+      "research_or_benchmark"
     ],
     "discovery_score": 61,
     "source_type_hint": "institutional_or_research",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:04+00:00",
+    "discovered_at": "2026-12-28T09:39:26+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Measuring Prosody Diversity in Zero-Shot TTS: A New Metric ...",
+    "url": "https://arxiv.org/html/2509.19928v3",
+    "area": "06_narration",
+    "candidate_types": [
+      "research_or_benchmark"
+    ],
+    "discovery_score": 61,
+    "source_type_hint": "institutional_or_research",
+    "published": null,
+    "discovered_at": "2026-12-28T09:38:43+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -584,7 +534,7 @@
     "discovery_score": 60,
     "source_type_hint": "institutional_or_research",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:17+00:00",
+    "discovered_at": "2026-12-28T09:38:17+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -601,120 +551,17 @@
     ]
   },
   {
-    "title": "Automated Reproducibility Testing in R Markdown | Collabra ...",
-    "url": "https://online.ucpress.edu/collabra/article/11/1/138638/212090/Automated-Reproducibility-Testing-in-R-Markdown",
-    "area": "09_quality_control",
+    "title": "Cohort Revenue & Retention Analysis: A Bayesian Approach",
+    "url": "https://arxiv.org/html/2504.16216v1",
+    "area": "11_analytics_learning",
     "candidate_types": [
+      "software_or_tool",
       "production_technique"
     ],
-    "discovery_score": 59,
+    "discovery_score": 57,
     "source_type_hint": "institutional_or_research",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:38+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Geolocation Techniques in OSINT Investigations - McAfee Institute",
-    "url": "https://mcafeeinstitute.edu/blog/geolocation-techniques-osint-investigations",
-    "area": "01_research",
-    "candidate_types": [
-      "production_technique"
-    ],
-    "discovery_score": 59,
-    "source_type_hint": "institutional_or_research",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:06+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Measuring Prosody Diversity in Zero-Shot TTS: A New Metric ...",
-    "url": "https://arxiv.org/html/2509.19928v3",
-    "area": "06_narration",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 58,
-    "source_type_hint": "institutional_or_research",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:24+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "YouTube Policies Crafted for Openness - How YouTube Works",
-    "url": "https://youtube.com/intl/ALL_usa/howyoutubeworks/our-policies/",
-    "area": "10_youtube_publishing",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 54,
-    "source_type_hint": "video",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:41+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Cite Checking - Source Pulling and Cite Checking for Journal ...",
-    "url": "https://guides.law.stanford.edu/c.php?g=1203858&p=8805203",
-    "area": "03_scriptwriting",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 54,
-    "source_type_hint": "institutional_or_research",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:15+00:00",
+    "discovered_at": "2026-12-28T09:39:58+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -738,10 +585,10 @@
       "research_or_benchmark",
       "production_technique"
     ],
-    "discovery_score": 53,
+    "discovery_score": 56,
     "source_type_hint": "video",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:31+00:00",
+    "discovered_at": "2026-12-28T09:39:00+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -758,17 +605,70 @@
     ]
   },
   {
-    "title": "GitHub - cgwire/awesome-cg-vfx-pipeline: List of open-source ...",
-    "url": "https://github.com/cgwire/awesome-cg-vfx-pipeline",
-    "area": "07_editing",
+    "title": "GitHub - m-bain/whisperX: WhisperX: Automatic Speech ...How precisely do speech systems time words? - nyra labsFA-Bench: A Benchmark for Word-Level and Phone-Level Forced ...Enhancing Speech Emotion Recognition Leveraging Aligning ...(PDF) Enhancing Speech Emotion Recognition Leveraging ...",
+    "url": "https://github.com/m-bain/whisperX",
+    "area": "06_narration",
     "candidate_types": [
       "software_or_tool",
+      "research_or_benchmark",
       "production_technique"
+    ],
+    "discovery_score": 54,
+    "source_type_hint": "code_repository",
+    "published": null,
+    "discovered_at": "2026-12-28T09:38:50+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Documentary Editing: Interview & B-Roll WorkflowHow to Use B-Roll in an Interview Documentary: A Practical ...B-Roll Explained: Practical Shooting Tips for Documentary and ...Documentary Script Breakdown: Interviews, B-Roll, and Archive",
+    "url": "https://youtube.com/watch?v=9ViJS-sp9Q0",
+    "area": "07_editing",
+    "candidate_types": [
+      "production_technique"
+    ],
+    "discovery_score": 53,
+    "source_type_hint": "video",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:00+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "video-restoration · GitHub Topics · GitHub",
+    "url": "https://github.com/topics/video-restoration",
+    "area": "04_visual_research",
+    "candidate_types": [
+      "software_or_tool"
     ],
     "discovery_score": 52,
     "source_type_hint": "code_repository",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:30+00:00",
+    "discovered_at": "2026-12-28T09:38:30+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -794,7 +694,7 @@
     "discovery_score": 51,
     "source_type_hint": "video",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:11+00:00",
+    "discovered_at": "2026-12-28T09:38:14+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -820,7 +720,7 @@
     "discovery_score": 51,
     "source_type_hint": "video",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:11+00:00",
+    "discovered_at": "2026-12-28T09:38:14+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -837,68 +737,18 @@
     ]
   },
   {
-    "title": "Plumber Raises $2 Million Seed To Secure CI/CD Pipelines Against Software Supply Chain Attacks",
-    "url": "https://pulse2.com/plumber-raises-2-million-seed/",
-    "area": "12_reliability_security",
+    "title": "Documentary Techniques: 10 Ways to Tell a Story Visually(PDF) Visual Storytelling with Maps: An Empirical Study on ...A Visual Data Storytelling Framework - MDPIDocumentary narrative visualization: Features and modes of ...Data Visualization in Infographics: Techniques and Examples",
+    "url": "https://docfilmacademy.com/blog/10-powerful-documentary-storytelling-techniques",
+    "area": "04_visual_research",
     "candidate_types": [
-      "software_or_tool"
-    ],
-    "discovery_score": 49,
-    "source_type_hint": "secondary_or_unknown",
-    "published": "2026-12-18T09:35:46+00:00",
-    "discovered_at": "2026-12-28T09:35:46+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Documentary Editing: Interview & B-Roll WorkflowHow to Use B-Roll in an Interview Documentary: A Practical ...B-Roll Explained: Practical Shooting Tips for Documentary and ...Documentary Script Breakdown: Interviews, B-Roll, and Archive",
-    "url": "https://youtube.com/watch?v=9ViJS-sp9Q0",
-    "area": "07_editing",
-    "candidate_types": [
+      "software_or_tool",
+      "research_or_benchmark",
       "production_technique"
     ],
-    "discovery_score": 49,
-    "source_type_hint": "video",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:31+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "MORE INFO! Adsense Guidelines: Repetitious and Reused Content",
-    "url": "https://youtube.com/watch?v=DPxKcGj_BOY",
-    "area": "10_youtube_publishing",
-    "candidate_types": [
-      "reference_for_review"
-    ],
     "discovery_score": 48,
-    "source_type_hint": "video",
+    "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:41+00:00",
+    "discovered_at": "2026-12-28T09:38:24+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -924,7 +774,7 @@
     "discovery_score": 47,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:41+00:00",
+    "discovered_at": "2026-12-28T09:39:39+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -951,33 +801,7 @@
     "discovery_score": 47,
     "source_type_hint": "code_repository",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:29+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "GitHub - m-bain/whisperX: WhisperX: Automatic Speech ...",
-    "url": "https://github.com/m-bain/whisperX",
-    "area": "06_narration",
-    "candidate_types": [
-      "software_or_tool"
-    ],
-    "discovery_score": 47,
-    "source_type_hint": "code_repository",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:25+00:00",
+    "discovered_at": "2026-12-28T09:38:53+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1003,7 +827,7 @@
     "discovery_score": 47,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:26+00:00",
+    "discovered_at": "2026-12-28T09:38:51+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1029,7 +853,7 @@
     "discovery_score": 47,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:22+00:00",
+    "discovered_at": "2026-12-28T09:38:42+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1046,16 +870,16 @@
     ]
   },
   {
-    "title": "YouTube Duciumentary Thumbnail Design - Behance",
-    "url": "https://behance.net/gallery/257903313/YouTube-Duciumentary-Thumbnail-Design",
-    "area": "05_thumbnail_title",
+    "title": "GitHub - HerRei/local-upscale: Free, open-source desktop app ...",
+    "url": "https://github.com/HerRei/local-upscale",
+    "area": "04_visual_research",
     "candidate_types": [
-      "reference_for_review"
+      "software_or_tool"
     ],
     "discovery_score": 47,
-    "source_type_hint": "secondary_or_unknown",
+    "source_type_hint": "code_repository",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:22+00:00",
+    "discovered_at": "2026-12-28T09:38:30+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1072,122 +896,16 @@
     ]
   },
   {
-    "title": "A Study on Video Thumbnails Design Attributes and Their ...Documentary Thumbnail Design - PinterestHow to Structure an Effective Typographic Hierarchy - ToptalVisual Hierarchy in Design: A Complete GuideThe ultimate guide to visual hierarchy - Canva",
-    "url": "https://researchgate.net/publication/378963846_A_Study_on_Video_Thumbnails_Design_Attributes_and_Their_Influence_to_the_Outcome_of_the_Video",
-    "area": "05_thumbnail_title",
-    "candidate_types": [
-      "software_or_tool",
-      "research_or_benchmark"
-    ],
-    "discovery_score": 47,
-    "source_type_hint": "secondary_or_unknown",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:22+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "EBU R128 & ITU-R BS.1770-3/-4/-5 Loudness Explained (2026)",
-    "url": "https://forasoft.com/learn/audio-for-video/articles-audio/loudness-normalization-ebu-r128-bs1770-atsc-a85",
-    "area": "08_audio",
-    "candidate_types": [
-      "research_or_benchmark"
-    ],
-    "discovery_score": 46,
-    "source_type_hint": "secondary_or_unknown",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:33+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Video Storytelling Structure: Hook, Story, Payoff",
-    "url": "https://samfusion.com/video-storytelling-structure/",
-    "area": "03_scriptwriting",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 46,
-    "source_type_hint": "secondary_or_unknown",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:16+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "5 Software Supply Chain Security Best Practices | Docker",
-    "url": "https://docker.com/blog/software-supply-chain-security-best-practices/",
-    "area": "12_reliability_security",
-    "candidate_types": [
-      "software_or_tool",
-      "production_technique"
-    ],
-    "discovery_score": 45,
-    "source_type_hint": "secondary_or_unknown",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:46+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "YouTube Experiments: Title and Thumbnail Tests That Teach",
-    "url": "https://mentionx.ai/learn/youtube/youtube-experiments-title-thumbnail-tests",
-    "area": "05_thumbnail_title",
+    "title": "YouTube Policies Crafted for Openness - How YouTube Works",
+    "url": "https://youtube.com/intl/ALL_usa/howyoutubeworks/our-policies/",
+    "area": "10_youtube_publishing",
     "candidate_types": [
       "reference_for_review"
     ],
     "discovery_score": 45,
-    "source_type_hint": "secondary_or_unknown",
+    "source_type_hint": "video",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:20+00:00",
+    "discovered_at": "2026-12-28T09:39:44+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1213,7 +931,7 @@
     "discovery_score": 44,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:35+00:00",
+    "discovered_at": "2026-12-28T09:39:19+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1230,9 +948,35 @@
     ]
   },
   {
-    "title": "FA-Bench: A Benchmark for Word-Level and Phone-Level Forced ...",
-    "url": "https://microsoft.com/en-us/research/publication/fa-bench-a-benchmark-for-word-level-and-phone-level-forced-alignment-and-asr-timestamps-under-clean-and-noisy-conditions/",
-    "area": "06_narration",
+    "title": "EBU R128 & ITU-R BS.1770-3/-4/-5 Loudness Explained (2026)",
+    "url": "https://forasoft.com/learn/audio-for-video/articles-audio/loudness-normalization-ebu-r128-bs1770-atsc-a85",
+    "area": "08_audio",
+    "candidate_types": [
+      "reference_for_review"
+    ],
+    "discovery_score": 44,
+    "source_type_hint": "secondary_or_unknown",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:12+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "A Study on Video Thumbnails Design Attributes and Their ...YouTube Thumbnail Design: Hierarchy & Contrast GuideDocumentary Thumbnail Design - PinterestUltimate Guide to Thumbnail Composition | ThumbnailCreatorYouTube thumbnail design principles: hierarchy and contrast",
+    "url": "https://researchgate.net/publication/378963846_A_Study_on_Video_Thumbnails_Design_Attributes_and_Their_Influence_to_the_Outcome_of_the_Video",
+    "area": "05_thumbnail_title",
     "candidate_types": [
       "software_or_tool",
       "research_or_benchmark"
@@ -1240,59 +984,7 @@
     "discovery_score": 44,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:25+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "How to Fact-Check a Conflict Documentary: Footage, Sources ...",
-    "url": "https://documentarytube.com/blog/how-to-check-whether-a-documentary-about-conflict-is-accurate/",
-    "area": "01_research",
-    "candidate_types": [
-      "reference_for_review"
-    ],
-    "discovery_score": 44,
-    "source_type_hint": "secondary_or_unknown",
-    "published": null,
-    "discovered_at": "2026-12-28T09:35:08+00:00",
-    "evaluation_state": "candidate_only_not_verified",
-    "licence_status": "unknown_review_required",
-    "security_status": "not_reviewed",
-    "compatibility_status": "not_tested",
-    "benchmark_status": "not_run",
-    "adoption_approved": false,
-    "required_next_steps": [
-      "Open and verify the original source and publication date.",
-      "Confirm licence, terms, provenance and permitted use.",
-      "Review dependencies, supply-chain risk and security.",
-      "Check hardware/runtime compatibility and full cost.",
-      "Benchmark against the current studio baseline in an isolated workspace.",
-      "Record results and approve or reject before production adoption."
-    ]
-  },
-  {
-    "title": "Launch of NetRise Provenance Reveals Who and What Are Behind Open Source, And How Risk Propagates Through the Supply Chain",
-    "url": "https://wboc.com/online_features/press_releases/launch-of-netrise-provenance-reveals-who-and-what-are-behind-open-source-and-how-risk/article_0d2b0ae3-a2aa-5d02-93d9-5a206a2bc4a8.html",
-    "area": "12_reliability_security",
-    "candidate_types": [
-      "software_or_tool"
-    ],
-    "discovery_score": 43,
-    "source_type_hint": "secondary_or_unknown",
-    "published": "2026-03-24T00:00:00+00:00",
-    "discovered_at": "2026-12-28T09:35:46+00:00",
+    "discovered_at": "2026-12-28T09:38:42+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1319,7 +1011,59 @@
     "discovery_score": 43,
     "source_type_hint": "secondary_or_unknown",
     "published": "2025-05-21T00:00:00+00:00",
-    "discovered_at": "2026-12-28T09:35:46+00:00",
+    "discovered_at": "2026-12-28T09:39:59+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Frontier AI is rewriting the economics of software supply chain security",
+    "url": "https://venturebeat.com/security/frontier-ai-is-rewriting-the-economics-of-software-supply-chain-security",
+    "area": "12_reliability_security",
+    "candidate_types": [
+      "software_or_tool"
+    ],
+    "discovery_score": 43,
+    "source_type_hint": "secondary_or_unknown",
+    "published": "2026-06-25T00:00:00+00:00",
+    "discovered_at": "2026-12-28T09:39:59+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "AI is changing the economics of software supply chain attacks",
+    "url": "https://venturebeat.com/security/ai-is-changing-the-economics-of-software-supply-chain-attacks",
+    "area": "12_reliability_security",
+    "candidate_types": [
+      "software_or_tool"
+    ],
+    "discovery_score": 43,
+    "source_type_hint": "secondary_or_unknown",
+    "published": "2026-09-15T00:00:00+00:00",
+    "discovered_at": "2026-12-28T09:39:59+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1345,7 +1089,7 @@
     "discovery_score": 43,
     "source_type_hint": "video",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:39+00:00",
+    "discovered_at": "2026-12-28T09:39:32+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1371,7 +1115,7 @@
     "discovery_score": 43,
     "source_type_hint": "secondary_or_unknown",
     "published": "2026-11-18T00:00:00+00:00",
-    "discovered_at": "2026-12-28T09:35:32+00:00",
+    "discovered_at": "2026-12-28T09:39:06+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1397,7 +1141,7 @@
     "discovery_score": 43,
     "source_type_hint": "secondary_or_unknown",
     "published": "2026-11-20T00:00:00+00:00",
-    "discovered_at": "2026-12-28T09:35:32+00:00",
+    "discovered_at": "2026-12-28T09:39:06+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1414,16 +1158,16 @@
     ]
   },
   {
-    "title": "Accentize | Dialogue Restoration & Audio Cleanup Plugins",
-    "url": "https://accentize.com/",
-    "area": "08_audio",
+    "title": "Blender - Open OnDemand",
+    "url": "https://openondemand.org/software/blender",
+    "area": "07_editing",
     "candidate_types": [
-      "reference_for_review"
+      "software_or_tool"
     ],
     "discovery_score": 43,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:34+00:00",
+    "discovered_at": "2026-12-28T09:38:59+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1449,7 +1193,7 @@
     "discovery_score": 43,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:20+00:00",
+    "discovered_at": "2026-12-28T09:38:35+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1475,7 +1219,7 @@
     "discovery_score": 43,
     "source_type_hint": "secondary_or_unknown",
     "published": "2026-11-27T00:00:00+00:00",
-    "discovered_at": "2026-12-28T09:35:17+00:00",
+    "discovered_at": "2026-12-28T09:38:18+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1492,16 +1236,16 @@
     ]
   },
   {
-    "title": "Supply Chain Security - Software Supply Chain, Secured",
-    "url": "https://bing.com/aclick?ld=e8N19r2zvs-LZsM-yz53qKxjVUCUye3snaSXwXEjJvfgkxeT9lzaVtqrsqWO0rcO5IhwEcfqZmJxq8rA5ssng__HhknLZ-M-AceGm1R5WNDpqXSrCVP9SwFL6uvH6kVhUapeeYtrR5FwC53dLo8j_qJEDvqGy9T2Sfy4ihmibGS7hu-Im8_73PCRlxxpyi4HLp2J7xHQ&u=aHR0cHMlM2ElMmYlMmZ3d3cub3Bzd2F0LmNvbSUyZnJlc291cmNlcyUyZmd1aWRlcyUyZnNib20taW4tMjAyNi1hLXN0cmF0ZWdpYy1hc3NldC1ub3QtanVzdC1hLWxpc3QlM2Z1dG1fbWVkaXVtJTNkcGFpZF9zZWFyY2glMjZ1dG1fc291cmNlJTNkYmluZyUyNnV0bV9jYW1wYWlnbiUzZEFNRVJfVVNfU2VhcmNoX1NCT01fU3VwcGx5Q2hhaW5fTkJfUE0lMjZ1dG1fdGVybSUzZHN1cHBseSUyNTIwY2hhaW4lMjUyMHNlY3VyaXR5JTI2dXRtX2NvbnRlbnQlM2R1bml0ZWRfc3RhdGVzJTI2bXNjbGtpZCUzZGU2ZmRjMjgzZDlhYTFlMmY2N2I3YTliMWY0ZDhmOGNh&rlid=e6fdc283d9aa1e2f67b7a9b1f4d8f8ca",
-    "area": "12_reliability_security",
+    "title": "Editorial Standards & Fact-Checking — NonProfit Media",
+    "url": "https://nonprofitmedia.com/editorial-standards",
+    "area": "03_scriptwriting",
     "candidate_types": [
       "software_or_tool"
     ],
-    "discovery_score": 42,
+    "discovery_score": 43,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:46+00:00",
+    "discovered_at": "2026-12-28T09:38:16+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1527,7 +1271,33 @@
     "discovery_score": 42,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:46+00:00",
+    "discovered_at": "2026-12-28T09:39:58+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "YouTube Thumbnail Testing Workflow - guid.live",
+    "url": "https://guid.live/youtube-thumbnail-testing-workflow",
+    "area": "11_analytics_learning",
+    "candidate_types": [
+      "production_technique"
+    ],
+    "discovery_score": 42,
+    "source_type_hint": "secondary_or_unknown",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:52+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",
@@ -1553,7 +1323,242 @@
     "discovery_score": 42,
     "source_type_hint": "secondary_or_unknown",
     "published": null,
-    "discovered_at": "2026-12-28T09:35:32+00:00",
+    "discovered_at": "2026-12-28T09:39:06+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "AES Updates Loudness Website With Dialogue Intelligibility ...",
+    "url": "https://radioworld.com/tech-and-gear/tech-tips/aes-updates-loudness-website-with-dialogue-intelligibility-guide",
+    "area": "08_audio",
+    "candidate_types": [
+      "reference_for_review"
+    ],
+    "discovery_score": 42,
+    "source_type_hint": "secondary_or_unknown",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:06+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Case Studies | YouTube Packaging Experiments | Plaudium",
+    "url": "https://plaudium.com/case-studies",
+    "area": "05_thumbnail_title",
+    "candidate_types": [
+      "reference_for_review"
+    ],
+    "discovery_score": 42,
+    "source_type_hint": "secondary_or_unknown",
+    "published": null,
+    "discovered_at": "2026-12-28T09:38:43+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Broadcast Video QC Checker — Black Frames, Freeze & Audio Silence",
+    "url": "https://tellers.ai/free-standalone-tools/broadcast-video-qc-checker",
+    "area": "09_quality_control",
+    "candidate_types": [
+      "software_or_tool"
+    ],
+    "discovery_score": 41,
+    "source_type_hint": "secondary_or_unknown",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:19+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "GitHub - cgwire/awesome-cg-vfx-pipeline: List of open-source ...",
+    "url": "https://github.com/cgwire/awesome-cg-vfx-pipeline",
+    "area": "07_editing",
+    "candidate_types": [
+      "software_or_tool"
+    ],
+    "discovery_score": 41,
+    "source_type_hint": "code_repository",
+    "published": null,
+    "discovered_at": "2026-12-28T09:38:59+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "GitHub - ai4s-research/awesome-text-to-speech: A curated list ...",
+    "url": "https://github.com/ai4s-research/awesome-text-to-speech",
+    "area": "06_narration",
+    "candidate_types": [
+      "software_or_tool",
+      "research_or_benchmark"
+    ],
+    "discovery_score": 41,
+    "source_type_hint": "code_repository",
+    "published": null,
+    "discovered_at": "2026-12-28T09:38:43+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Key Questions That Reveal Whether An SBOM Really Reduces Risk",
+    "url": "https://forbes.com/councils/forbestechcouncil/2026/10/09/key-questions-that-reveal-whether-an-sbom-really-reduces-risk/",
+    "area": "12_reliability_security",
+    "candidate_types": [
+      "software_or_tool"
+    ],
+    "discovery_score": 40,
+    "source_type_hint": "secondary_or_unknown",
+    "published": "2026-10-09T00:00:00+00:00",
+    "discovered_at": "2026-12-28T09:39:59+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Subscription Analytics: Cohort Analysis, LTV, and Retention ...",
+    "url": "https://getlago.com/blog/subscription-analytics",
+    "area": "11_analytics_learning",
+    "candidate_types": [
+      "software_or_tool"
+    ],
+    "discovery_score": 40,
+    "source_type_hint": "secondary_or_unknown",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:58+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "Cohort analytics | Loop Subscriptions Help Center",
+    "url": "https://help.loopwork.co/en/articles/12741718-cohort-analytics",
+    "area": "11_analytics_learning",
+    "candidate_types": [
+      "reference_for_review"
+    ],
+    "discovery_score": 40,
+    "source_type_hint": "secondary_or_unknown",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:58+00:00",
+    "evaluation_state": "candidate_only_not_verified",
+    "licence_status": "unknown_review_required",
+    "security_status": "not_reviewed",
+    "compatibility_status": "not_tested",
+    "benchmark_status": "not_run",
+    "adoption_approved": false,
+    "required_next_steps": [
+      "Open and verify the original source and publication date.",
+      "Confirm licence, terms, provenance and permitted use.",
+      "Review dependencies, supply-chain risk and security.",
+      "Check hardware/runtime compatibility and full cost.",
+      "Benchmark against the current studio baseline in an isolated workspace.",
+      "Record results and approve or reject before production adoption."
+    ]
+  },
+  {
+    "title": "YouTube Data API v3 Documentation | Do It Fast IT Platforms",
+    "url": "https://doitfastit.com/platform/youtube/",
+    "area": "10_youtube_publishing",
+    "candidate_types": [
+      "production_technique"
+    ],
+    "discovery_score": 40,
+    "source_type_hint": "secondary_or_unknown",
+    "published": null,
+    "discovered_at": "2026-12-28T09:39:32+00:00",
     "evaluation_state": "candidate_only_not_verified",
     "licence_status": "unknown_review_required",
     "security_status": "not_reviewed",

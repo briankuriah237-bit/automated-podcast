@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T09:35:57+00:00",
+  "generated_at": "2026-12-28T09:40:18+00:00",
   "archive": "US_Investigative_Documentary_Studio_v9.8.0.zip",
   "valid_zip": true,
   "file_count": 277,
@@ -185,6 +185,12 @@
       "message": "Static scan did not detect 'delivery_validation' evidence in 11_DISTRIBUTION."
     }
   ],
+  "python_static_scan": {
+    "files_checked": 107,
+    "finding_count": 0,
+    "findings_by_code": {},
+    "assessment": "static_ast_and_pattern_scan_not_a_dynamic_security_test"
+  },
   "stage_capabilities": {
     "00_START_HERE": {
       "checks": {
