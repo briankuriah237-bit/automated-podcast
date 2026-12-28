@@ -249,11 +249,19 @@ class FreeModelBrain:
                 "content": json.dumps({"task": task, "context": context}, ensure_ascii=False),
             },
         ]
+        estimated_input_tokens = max(1, (len(json.dumps(messages, ensure_ascii=False)) + 3) // 4)
+        output_room = spec["context"] - estimated_input_tokens - 512
+        if output_room < 128:
+            return BrainResult(
+                True, "blocked_context_overflow",
+                error=f"Estimated prompt is too large for {spec['context']} context tokens; trim or split the task.",
+            )
+        safe_output_tokens = min(max_output_tokens, output_room)
         body = {
             "model": spec["name"],
             "messages": messages,
             "temperature": temperature,
-            "max_tokens": max_output_tokens,
+            "max_tokens": safe_output_tokens,
             "response_format": {"type": "json_object"},
         }
         request = urllib.request.Request(
@@ -284,7 +292,7 @@ class FreeModelBrain:
                 "repo_id": spec["repo_id"],
                 "revision": spec["revision"],
                 "role": role,
-                "prompt_tokens": prompt_tokens,
+                "prompt_tokens": prompt_tokens or estimated_input_tokens,
                 "completion_tokens": completion_tokens,
                 "elapsed_seconds": round(elapsed, 3),
                 "tokens_per_second": round(completion_tokens / elapsed, 3) if completion_tokens else None,
