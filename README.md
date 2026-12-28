@@ -59,7 +59,7 @@ This provides autonomous discovery and safe maintenance without allowing an unre
 
 ## Compute, cost and access
 
-The daily discovery loop and the three-model brain run on free public GitHub-hosted CPU runners; local model inference has no API token charge. CPU speed, available disk/RAM, public-search rate limits, workflow duration and GitHub service limits still apply. The brain downloads and runs one GGUF model at a time. The live CPU smoke test measured Qwen 7B at 2.282 tokens/sec, Qwen 14B at 1.028 tokens/sec and DeepSeek 7B at 7.146 tokens/sec; all returned valid JSON in 239.36 seconds total. No system can promise unlimited processing, unlimited free search or unrestricted reasoning.
+The daily discovery loop and the three-model brain run on free public GitHub-hosted CPU runners; local model inference has no API token charge. CPU speed, available disk/RAM, public-search rate limits, workflow duration and GitHub service limits still apply. The brain downloads and runs one GGUF model at a time. The live CPU smoke test measured Qwen 7B at 2.282 tokens/sec, Qwen 14B at 1.028 tokens/sec and DeepSeek 7B at 7.146 tokens/sec; all returned valid JSON in 204.74 seconds total. No system can promise unlimited processing, unlimited free search or unrestricted reasoning.
 
 The **GPU Research — Read-only Balance Check** workflow is manual only. If the optional `RUNPOD_API_KEY` secret is configured, it can read the Runpod prepaid balance. It cannot create Pods, endpoints, volumes or any other billable resource. A balance increase alone never starts a paid workload. No Runpod resource may be created without separate explicit approval.
 
