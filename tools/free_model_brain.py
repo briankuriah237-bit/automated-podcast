@@ -133,13 +133,20 @@ class FreeModelBrain:
                 text = text[4:]
             if text.endswith(fence):
                 text = text[:-len(fence)]
-        start, end = text.find("{"), text.rfind("}")
-        if start < 0 or end <= start:
+        decoder = json.JSONDecoder()
+        candidates = []
+        for match in re.finditer(r"\\{", text):
+            try:
+                parsed, _ = decoder.raw_decode(text[match.start():])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed, dict):
+                candidates.append(parsed)
+        if not candidates:
             raise ValueError("Model response did not contain a JSON object.")
-        parsed = json.loads(text[start:end + 1])
-        if not isinstance(parsed, dict):
-            raise ValueError("Model response JSON root is not an object.")
-        return parsed
+        # Reasoning models may emit explanatory text or scratch examples before
+        # their final object. Prefer the last complete JSON object in the reply.
+        return candidates[-1]
 
     @staticmethod
     def _docker_available() -> bool:
@@ -332,7 +339,8 @@ class FreeModelBrain:
         results = []
         started = time.monotonic()
         for model_key, role, task, context in checks:
-            result = self.call_json(role, task, context, max_output_tokens=96, temperature=0.0)
+            token_limit = 512 if model_key == "deepseek7" else 160
+            result = self.call_json(role, task, context, max_output_tokens=token_limit, temperature=0.0)
             results.append({
                 "model_key": model_key,
                 "role": role,
