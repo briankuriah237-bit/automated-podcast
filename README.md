@@ -60,6 +60,7 @@ The **GPU Research — Read-only Balance Check** workflow is manual only. If the
 - Repository: https://github.com/briankuriah237-bit/automated-podcast
 - Actions: https://github.com/briankuriah237-bit/automated-podcast/actions
 - Continuous research and audit: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/competitor-watch.yml
+- Fast research-engine regression tests: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/engine-tests.yml
 - Studio regression validation: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/documentary-studio.yml
 - Read-only Runpod balance check: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/self-improvement-daemon.yml
 - Daily continuous-improvement reports: https://github.com/briankuriah237-bit/automated-podcast/tree/main/reports/continuous-improvement
