@@ -26,12 +26,16 @@ ALLOWED_FILES = {
     "tools/autonomous_documentary_orchestrator.py",
     "tools/autonomous_topic_scout.py",
     "tools/production_handoff.py",
+    "tools/free_research_watch.py",
+    "tools/ai_brain_learning_cycle.py",
     "tests/test_continuous_improvement_engine.py",
     "tests/test_source_verification.py",
     "tests/test_documentary_output_qc.py",
     "tests/test_autonomous_documentary_orchestrator.py",
     "tests/test_autonomous_brain_stack.py",
     "tests/test_free_model_brain.py",
+    "tests/test_free_research_watch.py",
+    "tests/test_ai_brain_learning_cycle.py",
 }
 PROTECTED_TERMS = re.compile(
     r"AI_BRAIN_.*BUDGET|RUNPOD_API_KEY|publishable|rights_status|license|licence|"
@@ -103,6 +107,25 @@ def validate_patch(patch: str) -> tuple[bool, str, dict]:
         "new_test_functions": added_tests,
     }
 
+def _read_recent_history(path: Path, limit: int = 10) -> list[dict]:
+    if not path.is_file():
+        return []
+    entries = []
+    try:
+        with path.open("r", encoding="utf-8") as stream:
+            lines = stream.readlines()[-limit:]
+        for line in lines:
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(item, dict):
+                entries.append(item)
+    except OSError:
+        return []
+    return entries
+
+
 def load_context(root: Path, findings_path: Path | None) -> dict:
     findings = {}
     if findings_path and findings_path.is_file():
@@ -111,7 +134,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
         except (OSError, json.JSONDecodeError):
             findings = {"warning": "Findings file was unreadable."}
     if isinstance(findings, list):
-        findings = findings[:8]
+        findings = findings[:10]
     elif isinstance(findings, dict):
         findings = {
             key: value for key, value in findings.items()
@@ -119,34 +142,101 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
                        "resource_count", "video_count", "findings", "backlog"}
         }
         if isinstance(findings.get("findings"), list):
-            findings["findings"] = findings["findings"][:8]
+            findings["findings"] = findings["findings"][:10]
         if isinstance(findings.get("backlog"), list):
-            findings["backlog"] = findings["backlog"][:8]
+            findings["backlog"] = findings["backlog"][:10]
+
+    brain_report_path = root / "reports" / "ai-brain" / "daily_brain_report.json"
+    brain_report = {}
+    if brain_report_path.is_file():
+        try:
+            brain_report = json.loads(brain_report_path.read_text(encoding="utf-8"))
+            if not isinstance(brain_report, dict):
+                brain_report = {}
+        except (OSError, json.JSONDecodeError):
+            brain_report = {"status": "unreadable"}
+
+    history = _read_recent_history(
+        root / "reports" / "ai-brain" / "improvement_history.jsonl",
+        limit=10,
+    )
+    compact_history = [{
+        "timestamp": item.get("timestamp"),
+        "status": item.get("status"),
+        "hypothesis": str(item.get("hypothesis") or "")[:300],
+        "rejection_reason": str(item.get("rejection_reason") or item.get("error") or "")[:300],
+        "candidate_commit": item.get("candidate_commit"),
+        "test_passed": item.get("test_passed"),
+        "review_decisions": item.get("review_decisions", {}),
+    } for item in history]
+
+    brain_context = {
+        "status": brain_report.get("status"),
+        "all_models_completed": brain_report.get("all_models_completed"),
+        "priority_findings": (
+            (brain_report.get("final_independent_review") or {}).get("final_priority_findings", [])
+            or (brain_report.get("normalised_strategy") or {}).get("priority_findings", [])
+        )[:10],
+        "model_disagreements": (
+            (brain_report.get("final_independent_review") or {}).get("model_disagreements", [])
+        )[:8],
+        "research_stage_assessments": (
+            (brain_report.get("normalised_strategy") or {}).get("stage_assessments", [])
+        )[:12],
+        "creative_stage_assessments": (
+            (brain_report.get("normalised_creative_review") or {}).get("stage_assessments", [])
+        )[:12],
+        "roadmap": (
+            (brain_report.get("final_independent_review") or {}).get("final_roadmap", [])
+            or (brain_report.get("normalised_strategy") or {}).get("roadmap", [])
+        )[:10],
+        "reasons_to_hold": (
+            (brain_report.get("final_independent_review") or {}).get("reasons_to_hold", [])
+        )[:8],
+    }
+
     code_context = {}
     for relative in (
         "tools/continuous_improvement_engine.py",
+        "tools/free_research_watch.py",
         "tools/source_verification.py",
         "tools/documentary_output_qc.py",
         "tools/autonomous_documentary_orchestrator.py",
+        "tools/ai_brain_learning_cycle.py",
         "tools/autonomous_topic_scout.py",
         "tools/production_handoff.py",
     ):
         path = root / relative
         if path.is_file():
             source = path.read_text(encoding="utf-8")
-            code_context[relative] = source[:1000] + "\\n... middle omitted for context budget ...\\n" + source[-3500:]
+            code_context[relative] = source[:1000] + "\n... middle omitted for context budget ...\n" + source[-3500:]
     relevant_tests = [
         "tests/test_continuous_improvement_engine.py",
         "tests/test_autonomous_brain_stack.py",
         "tests/test_free_model_brain.py",
         "tests/test_free_research_watch.py",
+        "tests/test_ai_brain_learning_cycle.py",
     ]
     test_context = {}
     for relative in relevant_tests:
         path = root / relative
         if path.is_file():
-            test_context[relative] = path.read_text(encoding="utf-8")[-750:]
-    return {"findings": findings, "code_context": code_context, "test_context": test_context}
+            test_context[relative] = path.read_text(encoding="utf-8")[-1000:]
+    return {
+        "latest_audit_findings": findings,
+        "daily_three_model_brain": brain_context,
+        "recent_self_improvement_history": compact_history,
+        "code_context": code_context,
+        "test_context": test_context,
+        "operating_rules": {
+            "priority": "Fix reproducible high-severity problems before adding features.",
+            "avoid_repeats": "Do not resubmit an identical rejected hypothesis without addressing its rejection reason.",
+            "scope": "Improve research, source verification, production orchestration, output QC, topic scouting, handoff and their tests.",
+            "proof": "Every behaviour change requires a regression test and full suite pass.",
+            "deployment": "Only a reviewed, passing patch may be committed; the workflow publishes it after the agent exits.",
+            "protected": "Never change the free-model adapter, secrets, budgets, workflow permissions, rights/legal gates or publishing release gates.",
+        },
+    }
 
 def run_all_tests() -> dict:
     compile_result = subprocess.run(
@@ -177,7 +267,7 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
     context = load_context(root, findings_path)
     proposal = brain.call_json(
         "self_improvement_engineer",
-        "Find the single highest-value, reproducible defect or missing capability in the supplied research/audit engine. "
+        "Find the single highest-value, reproducible defect or missing capability in the supplied full documentary control plane. "
         "Return JSON keys: hypothesis, expected_benefit, unified_diff, tests_to_prove, risks, rollback. "
         "Produce a small unified diff only for files in this allowlist: " + ", ".join(sorted(ALLOWED_FILES)) + ". "
         "You MUST modify a test file and add a new test function. Do not modify budgets, credentials, security/rights/legal/publishing gates, "
@@ -310,7 +400,27 @@ def main():
     output = args.report if args.report.is_absolute() else root / args.report
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({"status": result.get("status"), "report": str(output)}, indent=2))
+    history_path = root / "reports" / "ai-brain" / "improvement_history.jsonl"
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    history_entry = {
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "status": result.get("status"),
+        "hypothesis": result.get("hypothesis"),
+        "rejection_reason": result.get("rejection_reason") or result.get("error"),
+        "candidate_commit": result.get("candidate_commit"),
+        "test_passed": (result.get("test_results") or {}).get("passed"),
+        "review_decisions": {
+            "technical": (result.get("independent_review") or {}).get("decision"),
+            "architecture": (result.get("architecture_review") or {}).get("decision"),
+        },
+    }
+    with history_path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(history_entry, ensure_ascii=False) + "\\n")
+    print(json.dumps({
+        "status": result.get("status"),
+        "report": str(output),
+        "history": str(history_path),
+    }, indent=2))
     return 0 if result.get("status") in {"validated_and_committed", "validated_not_committed", "proposal_rejected", "disabled_no_api_key", "blocked_budget"} else 2
 
 if __name__ == "__main__":
