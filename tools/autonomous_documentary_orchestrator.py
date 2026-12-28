@@ -411,6 +411,31 @@ def _read_json(path: Path | None, default=None):
         return default
     return json.loads(path.read_text(encoding="utf-8"))
 
+def _copy_handoff_artifact(source: Path | None, destination: Path, *, structured_json: bool = False) -> Path | None:
+    if not source or not source.is_file():
+        return None
+    source = source.resolve()
+    destination = destination.resolve()
+    if source == destination:
+        return destination
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    raw = source.read_text(encoding="utf-8", errors="replace")
+    if structured_json:
+        try:
+            parsed = json.loads(raw)
+            if not isinstance(parsed, dict):
+                parsed = {"raw_artifact": parsed, "status": "candidate_unparsed"}
+        except json.JSONDecodeError:
+            parsed = {
+                "raw_artifact_text": raw,
+                "status": "candidate_unparsed",
+                "note": "Existing plan was copied but is not structured JSON; downstream production must parse and review it.",
+            }
+        destination.write_text(json.dumps(parsed, indent=2, ensure_ascii=False), encoding="utf-8")
+    else:
+        destination.write_text(raw, encoding="utf-8")
+    return destination
+
 def _save_json(path: Path, value: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".tmp")
@@ -1074,6 +1099,12 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "asset rights or technical defects remain unresolved. Publishing itself requires a configured "
         "publisher adapter and credentials; this controller never invents or bypasses those."
     )
+    # Normalize supplied/generated artifacts into the standard production handoff filenames.
+    _copy_handoff_artifact(script_path, output_root / "script_draft_candidate.md")
+    _copy_handoff_artifact(story_outline_path, output_root / "story_outline_candidate.json", structured_json=True)
+    _copy_handoff_artifact(visual_plan_path, output_root / "visual_plan_candidate.json", structured_json=True)
+    _copy_handoff_artifact(audio_plan_path, output_root / "audio_plan_candidate.json", structured_json=True)
+
     # Rights ledger template stays blocked until every acquired asset is documented and cleared.
     rights_template = output_root / "asset_rights_register_template.csv"
     if not rights_template.exists():
