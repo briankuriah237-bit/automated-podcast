@@ -688,17 +688,20 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         if generated_artifacts.get("status") != "completed":
             report["blockers"].append("AI story/script/production-plan generation did not complete all required sections.")
     script_path = manifest_script_path or (
-        Path(generated_artifacts["script_path"])
+        safe_project_path(workspace, generated_artifacts["script_path"])
         if generated_artifacts.get("script_path") else None
     )
     story_outline_path = safe_project_path(workspace, manifest.get("story_outline_path")) or (
-        Path(generated_artifacts["outline_path"]) if generated_artifacts.get("outline_path") else None
+        safe_project_path(workspace, generated_artifacts["outline_path"])
+        if generated_artifacts.get("outline_path") else None
     )
     visual_plan_path = safe_project_path(workspace, manifest.get("visual_plan_path")) or (
-        Path(generated_artifacts["visual_plan_path"]) if generated_artifacts.get("visual_plan_path") else None
+        safe_project_path(workspace, generated_artifacts["visual_plan_path"])
+        if generated_artifacts.get("visual_plan_path") else None
     )
     audio_plan_path = safe_project_path(workspace, manifest.get("audio_plan_path")) or (
-        Path(generated_artifacts["audio_plan_path"]) if generated_artifacts.get("audio_plan_path") else None
+        safe_project_path(workspace, generated_artifacts["audio_plan_path"])
+        if generated_artifacts.get("audio_plan_path") else None
     )
 
     # 4. Claim extraction or user-supplied claim register, then independent AI cross-check.
