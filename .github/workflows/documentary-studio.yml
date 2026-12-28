@@ -35,7 +35,7 @@ jobs:
         id: source
         shell: bash
         run: |
-          ARCHIVE=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\\n' | sort -V | tail -n 1)
+          ARCHIVE=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
           if [ -z "$ARCHIVE" ]; then
             echo 'available=false' >> "$GITHUB_OUTPUT"
             echo 'No source ZIP yet; validation is safely skipped.'
@@ -140,7 +140,7 @@ jobs:
         run: |
           unzip -q "$ARCHIVE" -d .studio
           sed -i 's/firefox-esr //' "$STUDIO_ROOT/07_RUNPOD/image/Dockerfile"
-          printf '\\nLABEL org.opencontainers.image.source="https://github.com/%s"\\n' "$GITHUB_REPOSITORY" >> "$STUDIO_ROOT/07_RUNPOD/image/Dockerfile"
+          printf '\nLABEL org.opencontainers.image.source="https://github.com/%s"\n' "$GITHUB_REPOSITORY" >> "$STUDIO_ROOT/07_RUNPOD/image/Dockerfile"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -152,7 +152,7 @@ jobs:
         env:
           ARCHIVE: ${{ needs.validate.outputs.archive }}
         run: |
-          VERSION=$(echo "$ARCHIVE" | sed -E 's/^US_Investigative_Documentary_Studio_(v[0-9]+\\.[0-9]+\\.[0-9]+)\\.zip$/\\1/')
+          VERSION=$(echo "$ARCHIVE" | sed -E 's/^US_Investigative_Documentary_Studio_(v[0-9]+\.[0-9]+\.[0-9]+)\.zip$/\\1/')
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "IMAGE_OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
       - name: Build and publish image (manual opt-in only)
