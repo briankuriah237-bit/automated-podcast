@@ -1046,6 +1046,17 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "asset rights or technical defects remain unresolved. Publishing itself requires a configured "
         "publisher adapter and credentials; this controller never invents or bypasses those."
     )
+    # Rights ledger template stays blocked until every acquired asset is documented and cleared.
+    rights_template = output_root / "asset_rights_register_template.csv"
+    if not rights_template.exists():
+        with rights_template.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(
+                stream,
+                fieldnames=["asset_id", "scene_id", "source_url", "creator", "license",
+                            "rights_status", "permission_scope", "attribution", "acquired_at"],
+            )
+            writer.writeheader()
+
     # Build a portable, checksummed production handoff for a separately funded GPU worker.
     try:
         handoff = build_handoff(
