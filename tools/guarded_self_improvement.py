@@ -27,6 +27,8 @@ ALLOWED_FILES = {
     "tests/test_source_verification.py",
     "tests/test_documentary_output_qc.py",
     "tests/test_autonomous_documentary_orchestrator.py",
+    "tests/test_autonomous_brain_stack.py",
+    "tests/test_free_model_brain.py",
 }
 PROTECTED_TERMS = re.compile(
     r"AI_BRAIN_.*BUDGET|RUNPOD_API_KEY|publishable|rights_status|license|licence|"
@@ -104,6 +106,18 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
             findings = json.loads(findings_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             findings = {"warning": "Findings file was unreadable."}
+    if isinstance(findings, list):
+        findings = findings[:8]
+    elif isinstance(findings, dict):
+        findings = {
+            key: value for key, value in findings.items()
+            if key in {"status", "error_count", "coverage_area_count", "required_area_count",
+                       "resource_count", "video_count", "findings", "backlog"}
+        }
+        if isinstance(findings.get("findings"), list):
+            findings["findings"] = findings["findings"][:8]
+        if isinstance(findings.get("backlog"), list):
+            findings["backlog"] = findings["backlog"][:8]
     code_context = {}
     for relative in (
         "tools/continuous_improvement_engine.py",
@@ -113,12 +127,19 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
     ):
         path = root / relative
         if path.is_file():
-            code_context[relative] = path.read_text(encoding="utf-8")[:12000]
-    test_files = sorted((root / "tests").glob("test_*.py"))
-    test_context = {
-        str(path.relative_to(root)): path.read_text(encoding="utf-8")[-2500:]
-        for path in test_files[:12]
-    }
+            source = path.read_text(encoding="utf-8")
+            code_context[relative] = source[:1000] + "\\n... middle omitted for context budget ...\\n" + source[-3500:]
+    relevant_tests = [
+        "tests/test_continuous_improvement_engine.py",
+        "tests/test_autonomous_brain_stack.py",
+        "tests/test_free_model_brain.py",
+        "tests/test_free_research_watch.py",
+    ]
+    test_context = {}
+    for relative in relevant_tests:
+        path = root / relative
+        if path.is_file():
+            test_context[relative] = path.read_text(encoding="utf-8")[-1100:]
     return {"findings": findings, "code_context": code_context, "test_context": test_context}
 
 def run_all_tests() -> dict:
@@ -157,7 +178,7 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
         "workflows, dependencies, or this AI brain adapter. Do not weaken existing tests or controls. Return an empty diff if no safe, worthwhile change exists.",
         context,
         purpose="research",
-        max_output_tokens=7000,
+        max_output_tokens=1200,
         temperature=0.1,
     )
     if proposal.status != "completed" or not proposal.data:
@@ -185,7 +206,7 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
         if check.returncode != 0:
             report.update({"status": "patch_does_not_apply", "error": check.stderr[-2500:]})
             return report
-        apply = git(["apply", str(patch_file)], check=False)
+        apply = git(["apply", "--index", str(patch_file)], check=False)
         if apply.returncode != 0:
             report.update({"status": "patch_apply_failed", "error": apply.stderr[-2500:]})
             return report
@@ -202,13 +223,23 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
             report["status"] = "rejected_tests_failed"
             git(["reset", "--hard", baseline])
             return report
-        diff = git(["diff", "--", *sorted(ALLOWED_FILES)]).stdout
+        diff = git(["diff", "--cached", "--", *sorted(ALLOWED_FILES)]).stdout
+        test_lines = [
+            line.strip() for line in (test_results["pytest_stdout"] + "\\n" + test_results["pytest_stderr"]).splitlines()
+            if re.search(r"\\b(passed|failed|error|warnings?)\\b", line, re.IGNORECASE)
+        ]
+        compact_test_evidence = {
+            "compile_returncode": test_results["compile_returncode"],
+            "pytest_returncode": test_results["pytest_returncode"],
+            "summary_lines": test_lines[-8:],
+            "passed": test_results["passed"],
+        }
         review = brain.call_json(
             "technical_director",
             "Independently review this isolated patch and its test evidence. Return JSON keys: decision (approve or reject), defects, safety_concerns, regression_risks, evidence_of_improvement. Reject if the patch changes behaviour without a regression test, weakens quality, factual, rights, security or budget controls, or has no measurable benefit.",
-            {"patch": diff[:22000], "test_results": test_results, "hypothesis": report["hypothesis"]},
+            {"patch": diff[:5500], "test_results": compact_test_evidence, "hypothesis": report["hypothesis"]},
             purpose="research",
-            max_output_tokens=1800,
+            max_output_tokens=700,
             temperature=0.05,
         )
         report["independent_review"] = review.data
@@ -220,10 +251,10 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
         architecture_review = brain.call_json(
             "implementation_reviewer",
             "Perform a second, independent engineering review of this isolated patch. Return JSON keys: decision (approve or reject), maintainability, architecture_risks, test_quality, performance_risks, evidence_of_improvement. Reject if the change is speculative, difficult to maintain, untested, not clearly beneficial, or weakens any guardrail.",
-            {"patch": diff[:22000], "test_results": test_results,
+            {"patch": diff[:5500], "test_results": compact_test_evidence,
              "hypothesis": report["hypothesis"], "first_review": review.data},
             purpose="research",
-            max_output_tokens=1800,
+            max_output_tokens=700,
             temperature=0.05,
         )
         report["architecture_review"] = architecture_review.data
