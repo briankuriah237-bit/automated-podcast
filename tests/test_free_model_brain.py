@@ -16,6 +16,7 @@ class FreeModelBrainTests(unittest.TestCase):
 
     def test_models_have_distinct_specialist_roles(self):
         self.assertEqual(ROLE_MODEL["research_director"], "qwen7")
+        self.assertEqual(ROLE_MODEL["claim_extractor"], "qwen7")
         self.assertEqual(ROLE_MODEL["self_improvement_engineer"], "qwen7")
         self.assertEqual(ROLE_MODEL["story_editor"], "qwen14")
         self.assertEqual(ROLE_MODEL["script_editor"], "qwen14")
