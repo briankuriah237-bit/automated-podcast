@@ -406,6 +406,14 @@ class _YtDlpCollectorLogger:
         self.errors.append(str(message)[:350])
 
 
+def _video_completeness_score(item: dict) -> int:
+    fields = ("title", "channel", "channel_url", "published_at", "duration_seconds",
+              "views", "likes", "comments", "thumbnail_url")
+    return sum(item.get(field) is not None and item.get(field) != "" for field in fields) + (
+        3 if item.get("metadata_completeness") == "detail_enriched" else 0
+    )
+
+
 def collect_competitor_videos(max_results: int = 5, detail_limit: int = 2, pause: float = 0.25) -> dict:
     try:
         import yt_dlp
@@ -478,7 +486,21 @@ def collect_competitor_videos(max_results: int = 5, detail_limit: int = 2, pause
                         round(((item["likes"] or 0) + (item["comments"] or 0)) / item["views"], 6)
                         if item["views"] and item["likes"] is not None and item["comments"] is not None else None
                     )
-                    videos[vid] = item
+                    item["matched_queries"] = [query]
+                    previous_item = videos.get(vid)
+                    if previous_item:
+                        matched_queries = sorted(set(
+                            previous_item.get("matched_queries", [previous_item.get("query")])
+                            + item["matched_queries"]
+                        ) - {None})
+                        if _video_completeness_score(item) > _video_completeness_score(previous_item):
+                            item["matched_queries"] = matched_queries
+                            videos[vid] = item
+                        else:
+                            previous_item["matched_queries"] = matched_queries
+                            videos[vid] = previous_item
+                    else:
+                        videos[vid] = item
                     row_count += 1
             for message in collector_logger.errors:
                 errors.append({"provider": "yt-dlp", "query": query, "error": message})
