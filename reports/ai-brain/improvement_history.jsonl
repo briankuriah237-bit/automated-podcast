@@ -1,1 +1,2 @@
 {"status":"workflow_failed","hypothesis":null,"test_passed":false}
+{"timestamp": "2026-12-28T11:16:53+00:00", "status": "blocked_dirty_worktree", "hypothesis": null, "rejection_reason": null, "candidate_commit": null, "test_passed": null, "review_decisions": {"technical": null, "architecture": null}}
