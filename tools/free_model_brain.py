@@ -192,7 +192,7 @@ class FreeModelBrain:
         first = next((path for path in downloaded if path.name == spec["first_file"]), None)
         if first is None or not first.is_file():
             raise RuntimeError("The pinned GGUF entry shard was not downloaded.")
-        return first.resolve()
+        return first
 
     def _start_server(self, model_key: str) -> None:
         if not self._docker_available():
