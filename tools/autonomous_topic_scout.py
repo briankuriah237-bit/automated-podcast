@@ -90,11 +90,19 @@ def _search_public_results(max_per_query: int = 5, pause: float = 0.15) -> dict:
             })
             errors.extend({"query": query, **failure} for failure in provider_failures)
             time.sleep(pause)
-    ordered = sorted(results.values(), key=lambda x: (
-        x["source_type_hint"] == "primary_or_official_candidate",
-        bool(x["snippet"]),
-        len(x["snippet"]),
-    ), reverse=True)
+    official = sorted(
+        [item for item in results.values() if item["source_type_hint"] == "primary_or_official_candidate"],
+        key=lambda item: (bool(item["snippet"]), len(item["snippet"])),
+        reverse=True,
+    )
+    secondary = sorted(
+        [item for item in results.values() if item["source_type_hint"] != "primary_or_official_candidate"],
+        key=lambda item: (bool(item["snippet"]), len(item["snippet"])),
+        reverse=True,
+    )
+    # Keep a balanced sample: enough original-record leads, but also reporting
+    # that identifies specific events/companies rather than generic archives.
+    ordered = official[:10] + secondary[:20]
     return {
         "status": "ok" if ordered else "degraded" if errors else "empty",
         "results": ordered[:30],
@@ -204,33 +212,62 @@ def run_topic_scout(repo_root: Path, *, max_results: int = 5) -> dict:
 
     brain = FreeModelBrain()
     try:
+        model_task = (
+            "Select ONE specific evergreen US investigative documentary opportunity from the supplied public search leads. "
+            "Prefer a named company, person, event or institution with a documented rise/fall, scandal, failure or turning point. "
+            "Do not select a generic archive, directory or broad topic. Never state allegations as facts. "
+            "Return one compact JSON object only with keys: working_title, topic, central_question, defensible_angle, "
+            "time_period, known_people_or_entities (array), source_urls (array copied exactly from supplied leads), "
+            "scores (object with originality, audience_demand, evidence_feasibility, visual_feasibility, differentiation "
+            "as integers 0-100), unresolved_unknowns (array, max 3), legal_and_fairness_risks (array, max 3). "
+            "Use at least four distinct source URLs including an official/primary record and independent reporting. "
+            "Scores are provisional reasoning, not measured analytics. Do not invent facts or sources."
+        )
+        model_context = {
+            "audience": "United States",
+            "channel_style": "20-30 minute investigative news documentary",
+            "preferred_runtime_minutes": 25,
+            "previously_selected_topics": [
+                {"topic": item.get("topic"), "working_title": item.get("working_title")}
+                for item in history[-35:]
+            ],
+            "public_search_leads": [
+                {key: item.get(key) for key in ("url", "host", "title", "snippet", "query", "source_type_hint")}
+                for item in previous["results"][:16]
+            ],
+        }
         model_result = brain.call_json(
             "research_director",
-            "Choose ONE promising US investigative documentary opportunity for a channel targeting American viewers. "
-            "Prefer evergreen, curiosity-led stories: rise/fall of companies or people, consequential decisions, "
-            "historic scandals with official records, institutional failures, business mysteries and major turning "
-            "points. Avoid copying a competitor's angle or title. Do not turn an unverified allegation into a fact. "
-            "For living people and criminal allegations, require unusually strong documentary evidence and precise "
-            "attribution. Return JSON keys: working_title, topic, central_question, defensible_angle, time_period, "
-            "known_people_or_entities, source_urls (only supplied result URLs), scores (originality, audience_demand, "
-            "evidence_feasibility, visual_feasibility, differentiation; each 0-100), unresolved_unknowns, "
-            "legal_and_fairness_risks. Use multiple distinct publishers and at least one official/primary candidate. "
-            "Do not invent sources, facts or demand metrics. Scores are provisional reasoning, not measured analytics.",
-            {
-                "audience": "United States",
-                "channel_style": "20-30 minute investigative news documentary",
-                "preferred_runtime_minutes": 25,
-                "previously_selected_topics": [
-                    {"topic": item.get("topic"), "working_title": item.get("working_title")}
-                    for item in history[-50:]
-                ],
-                "public_search_leads": previous["results"][:24],
-                "search_coverage": previous["outcomes"],
-            },
+            model_task,
+            model_context,
             purpose="research",
-            max_output_tokens=1800,
-            temperature=0.15,
+            max_output_tokens=1100,
+            temperature=0.10,
         )
+        # A short corrective retry handles reasoning text or an incomplete JSON
+        # response without lowering the evidence-selection threshold.
+        if model_result.status != "completed" or not model_result.data:
+            compact_context = {
+                "audience": "United States",
+                "instruction": "Select one specific named company/event from these leads. Use only these URLs. Return the compact JSON schema requested; no prose.",
+                "previously_selected_topics": [
+                    item.get("topic") for item in history[-20:]
+                ],
+                "public_search_leads": [
+                    {key: item.get(key) for key in ("url", "host", "title", "snippet", "source_type_hint")}
+                    for item in previous["results"][:10]
+                ],
+            }
+            retry = brain.call_json(
+                "research_director",
+                "Retry once. Return one compact valid JSON object with working_title, topic, central_question, defensible_angle, time_period, known_people_or_entities, source_urls, scores (originality, audience_demand, evidence_feasibility, visual_feasibility, differentiation), unresolved_unknowns, legal_and_fairness_risks. Use exact supplied source URLs only; choose a specific named story with an official lead and independent reporting. Do not add explanation outside JSON.",
+                compact_context,
+                purpose="research",
+                max_output_tokens=850,
+                temperature=0.05,
+            )
+            if retry.status == "completed" and retry.data:
+                model_result = retry
         if model_result.status != "completed" or not model_result.data:
             report = {
                 "status": "blocked_model_unavailable",
