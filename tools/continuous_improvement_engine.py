@@ -126,6 +126,69 @@ STAGE_DIRS = {
     "09_RECOVERY", "10_ORCHESTRATION", "11_DISTRIBUTION",
 }
 
+# Static indicators are deliberately weak signals. Presence does not prove a feature works.
+STAGE_CAPABILITIES = {
+    "00_START_HERE": {
+        "setup_and_configuration": r"\b(setup|configuration|config|quick.?start)\b",
+        "operator_runbook": r"\b(runbook|operator|getting started|usage)\b",
+    },
+    "01_RESEARCH": {
+        "source_register": r"\b(source register|source ledger|source list|bibliography|citation)\b",
+        "evidence_and_claim_verification": r"\b(evidence|claim verification|fact.?check|corroborat)\b",
+        "primary_record_strategy": r"\b(primary source|court filing|public records|archive|foia)\b",
+    },
+    "02_SCRIPT": {
+        "story_structure": r"\b(outline|narrative|story structure|act [1-3]|chapter)\b",
+        "fact_linkage": r"\b(citation|source id|evidence id|fact.?check)\b",
+        "retention_design": r"\b(retention|hook|open loop|pacing|audience)\b",
+    },
+    "03_VISUALS": {
+        "visual_asset_workflow": r"\b(visual|asset|image|footage|b.?roll|graphic)\b",
+        "rights_and_provenance": r"\b(licen[cs]e|rights|permission|provenance|public domain)\b",
+        "thumbnail_packaging": r"\b(thumbnail|cover image|title packaging)\b",
+    },
+    "04_AUDIO": {
+        "narration_workflow": r"\b(narration|voice.?over|text.?to.?speech|tts)\b",
+        "sound_mix_and_loudness": r"\b(sound design|mix|loudness|true peak|r128|bs.?1770)\b",
+        "caption_alignment": r"\b(subtitle|caption|transcri|word.?level|alignment)\b",
+    },
+    "05_EDITING": {
+        "timeline_and_render": r"\b(timeline|render|ffmpeg|export)\b",
+        "motion_and_compositing": r"\b(motion graphic|composit|overlay|animation|keyframe)\b",
+        "editorial_pacing": r"\b(pacing|shot|scene|transition|cut)\b",
+    },
+    "06_QUALITY_CONTROL": {
+        "automated_validation": r"\b(validate|validator|quality gate|test suite|regression)\b",
+        "audio_video_checks": r"\b(black.?frame|freeze.?frame|audio.?sync|silence|clipping|loudness)\b",
+        "approval_and_blocking_gate": r"\b(approval|sign.?off|blocked|gate|reject)\b",
+    },
+    "07_RUNPOD": {
+        "container_or_worker": r"\b(dockerfile|container|entrypoint|worker)\b",
+        "gpu_runtime": r"\b(runpod|cuda|gpu|nvidia)\b",
+        "cost_or_shutdown_control": r"\b(budget|cost|shutdown|terminate|billing)\b",
+    },
+    "08_YOUTUBE": {
+        "upload_workflow": r"\b(upload|publisher|publishing|resumable)\b",
+        "metadata_packaging": r"\b(metadata|description|tags|chapters|thumbnail)\b",
+        "captions_and_accessibility": r"\b(caption|subtitle|accessibility|transcript)\b",
+    },
+    "09_RECOVERY": {
+        "backup_workflow": r"\b(backup|snapshot|archive copy)\b",
+        "restore_test": r"\b(restore|recovery|disaster recovery)\b",
+        "checkpointing": r"\b(checkpoint|resume|state file|manifest)\b",
+    },
+    "10_ORCHESTRATION": {
+        "pipeline_orchestration": r"\b(orchestrat|pipeline|workflow|scheduler)\b",
+        "retry_and_resume": r"\b(retry|backoff|resume|idempotent)\b",
+        "observability": r"\b(log|metric|telemetry|status|incident)\b",
+    },
+    "11_DISTRIBUTION": {
+        "final_delivery": r"\b(delivery|distribution|release|publish|export)\b",
+        "package_metadata": r"\b(metadata|manifest|checksum|version)\b",
+        "delivery_validation": r"\b(validate|integrity|quality|verify)\b",
+    },
+}
+
 def now_utc() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -486,12 +549,55 @@ def audit_archive(path: Path) -> dict:
                     findings.append({"severity": "high", "code": "oversized_archive_member", "message": f"Large archive member: {info.filename}"})
             result["python_file_count"] = sum(n.endswith(".py") for n in names)
             result["test_file_count"] = sum("/tests/" in "/" + n or n.startswith("tests/") for n in names if n.endswith(".py"))
+            capability_results = {}
+            all_capabilities = 0
+            found_capabilities = 0
+            info_by_name = {info.filename: info for info in infos}
             for stage in sorted(STAGE_DIRS):
                 members = [n for n in names if n == stage or n.startswith(stage + "/")]
-                count = len([n for n in members if not n.endswith("/")])
-                result["stage_coverage"][stage] = count
-                if count == 0:
+                files = [n for n in members if not n.endswith("/")]
+                result["stage_coverage"][stage] = len(files)
+                if not files:
                     findings.append({"severity": "high", "code": "stage_directory_missing", "stage": stage, "message": f"Expected production stage {stage} is absent or empty."})
+                chunks = list(files)
+                text_bytes = 0
+                for name in files:
+                    info = info_by_name.get(name)
+                    if not info or info.file_size > 500_000:
+                        continue
+                    if Path(name).suffix.lower() not in {".py", ".md", ".json", ".yaml", ".yml", ".toml", ".sh", ".txt", ".ini", ".cfg"}:
+                        continue
+                    if text_bytes >= 4_000_000:
+                        break
+                    try:
+                        decoded = archive.read(name).decode("utf-8", errors="ignore")
+                        chunks.append(decoded[:500_000])
+                        text_bytes += len(decoded)
+                    except (KeyError, RuntimeError, OSError):
+                        continue
+                searchable = "\n".join(chunks).lower()
+                checks = {}
+                for capability, pattern in STAGE_CAPABILITIES.get(stage, {}).items():
+                    matched = bool(re.search(pattern, searchable, re.IGNORECASE))
+                    checks[capability] = matched
+                    all_capabilities += 1
+                    if matched:
+                        found_capabilities += 1
+                    else:
+                        findings.append({
+                            "severity": "low", "code": "capability_not_detected",
+                            "stage": stage, "capability": capability,
+                            "message": f"Static scan did not detect '{capability}' evidence in {stage}.",
+                        })
+                capability_results[stage] = {
+                    "checks": checks,
+                    "matched": sum(checks.values()),
+                    "expected": len(checks),
+                    "coverage_percent": round(100 * sum(checks.values()) / max(1, len(checks)), 1),
+                    "assessment": "static_indicator_only_not_a_functional_test",
+                }
+            result["stage_capabilities"] = capability_results
+            result["stage_capability_coverage_percent"] = round(100 * found_capabilities / max(1, all_capabilities), 1)
             if result["test_file_count"] < 5:
                 findings.append({"severity": "high", "code": "thin_test_inventory", "message": "Fewer than five test Python files were found in the archive."})
     except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
@@ -594,10 +700,10 @@ def build_improvement_backlog(research: dict, competitor: dict, archive_audit: d
         })
     for finding in archive_audit.get("findings", []):
         backlog.append({
-            "priority": "P0" if finding["severity"] == "critical" else "P1",
+            "priority": "P0" if finding["severity"] == "critical" else "P1" if finding["severity"] == "high" else "P2",
             "area": finding.get("stage", "studio_package"),
             "problem": finding["message"],
-            "next_action": "Investigate with a reproducible test; do not bypass the failure gate.",
+            "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
             "auto_fix": False,
         })
     if research.get("resource_count", 0):
@@ -635,7 +741,7 @@ def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, rep
         "## Run health",
         f"- Public research: {resources.get('status')} — {resources.get('resource_count', 0)} unique leads; {resources.get('error_count', 0)} errors; {resources.get('empty_query_count', 0)} empty queries.",
         f"- Competitor intelligence: {videos.get('status')} — {videos.get('video_count', 0)} public videos; {len(videos.get('errors', []))} errors.",
-        f"- Package audit: {audit.get('status')} — score {audit.get('health_score', 0)}/100; {len(audit.get('findings', []))} findings.",
+        f"- Package audit: {audit.get('status')} — structural score {audit.get('health_score', 0)}/100; static capability indicators {audit.get('stage_capability_coverage_percent', 0)}%; {len(audit.get('findings', []))} findings.",
         f"- Prioritized improvement items: {len(backlog)}.",
         "- Compute: standard GitHub-hosted CPU runner; no Runpod resource requested.",
         "",
