@@ -464,8 +464,11 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
                     invalid_excerpts.append({"claim_id": claim_id, "source_id": source_id,
                                              "reason": "excerpt_not_found_in_retrieved_source"})
                     continue
+                source_record = source_by_id[source_id]
                 evidence.append({
                     "source_id": source_id,
+                    "publisher_host": source_record.get("publisher_host"),
+                    "source_type_hint": source_record.get("source_type_hint"),
                     "stance": item.get("stance", "unclear"),
                     "exact_excerpt": excerpt,
                     "locator": str(item.get("locator") or "")[:200],
@@ -476,15 +479,51 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
                 confidence = max(0.0, min(1.0, float(confidence)))
             except (TypeError, ValueError):
                 confidence = 0.0
-            if verdict == "supported" and not evidence:
-                verdict = "insufficient"
+
+            claim_record = next(item for item in batch if item["claim_id"] == claim_id)
+            domains = {
+                str(item.get("publisher_host") or "").lower().removeprefix("www.")
+                for item in evidence if item.get("publisher_host")
+            }
+            primary_count = sum(
+                item.get("source_type_hint") == "primary_or_official_candidate"
+                for item in evidence
+            )
+            risk_text = (str(claim_record.get("risk_level", "")) + " " + claim_record["text"]).casefold()
+            high_risk = (
+                any(term in risk_text for term in ("high", "critical", "alleg", "accused", "fraud", "criminal", "abuse", "corruption"))
+            )
+            corroboration_status = (
+                "primary_and_independent" if primary_count >= 1 and len(domains) >= 2
+                else "primary_single_source" if primary_count >= 1 and len(domains) == 1
+                else "multiple_secondary_sources" if len(domains) >= 2
+                else "insufficient"
+            )
+            missing_evidence = list(review.get("missing_evidence", [])[:10])
+            if verdict == "supported":
+                if not evidence:
+                    verdict = "insufficient"
+                    missing_evidence.append("No valid verbatim evidence excerpt was returned.")
+                elif high_risk and (primary_count < 1 or len(domains) < 2):
+                    verdict = "insufficient"
+                    missing_evidence.append(
+                        "High-risk claim needs a primary/official record and independent corroboration from a second publisher."
+                    )
+                elif len(domains) < 2 and primary_count < 1:
+                    verdict = "insufficient"
+                    missing_evidence.append(
+                        "Claim needs a primary/official source or an independent corroborating publisher."
+                    )
             reviews.append({
                 "claim_id": claim_id,
                 "verdict": verdict,
                 "confidence": confidence,
                 "evidence": evidence,
+                "publisher_count": len(domains),
+                "primary_or_official_candidate_count": primary_count,
+                "corroboration_status": corroboration_status,
                 "chronology_notes": review.get("chronology_notes", [])[:10],
-                "missing_evidence": review.get("missing_evidence", [])[:10],
+                "missing_evidence": missing_evidence[:12],
             })
         returned_ids = {review.get("claim_id") for review in result.data.get("claim_reviews", []) if isinstance(review, dict)}
         for claim in batch:
