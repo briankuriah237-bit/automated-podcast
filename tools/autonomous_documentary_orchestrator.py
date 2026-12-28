@@ -301,6 +301,8 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         claims_data = extract_claims_from_script(script, brain)
         _save_json(output_root / "extracted_claims.json", claims_data)
         claims = claims_data.get("claims", [])
+        if claims_data.get("status") != "completed":
+            report["blockers"].append("Script claim extraction was incomplete; unreviewed factual claims may remain.")
     elif isinstance(claims_data, dict):
         claims = claims_data.get("claims", [])
     elif isinstance(claims_data, list):
@@ -356,6 +358,10 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         # research-only allocation. Other review work is also production activity.
         stage_reviews[stage] = _stage_review(stage, artifact, context, brain, purpose="production")
         review = stage_reviews[stage].get("review") or {}
+        if stage_reviews[stage].get("status") != "completed":
+            report["blockers"].append(f"{stage} AI review was incomplete or unavailable.")
+        if review.get("partial_review"):
+            report["blockers"].append(f"{stage} review did not cover every section.")
         if stage == "script" and review.get("revised_script"):
             candidate = str(review["revised_script"])
             if len(candidate) >= max(100, int(len(artifact) * 0.65)):
@@ -413,7 +419,19 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "audience": manifest.get("audience", "United States"),
         "target_runtime_minutes": manifest.get("target_runtime_minutes", 25),
     }
-    improvement = create_improvement_plan(improvement_input, brain)
+    has_reviewable_inputs = bool(
+        sources or claims or script
+        or any(item.get("status") == "completed" for item in stage_reviews.values())
+        or media_path
+    )
+    if has_reviewable_inputs:
+        improvement = create_improvement_plan(improvement_input, brain)
+    else:
+        improvement = {
+            "status": "not_run_insufficient_project_inputs",
+            "repair_actions": [],
+            "note": "No source, script, stage artifact, or final media was provided; model inference was not started.",
+        }
     improvement_path = output_root / "autonomous_repair_and_learning_plan.json"
     _save_json(improvement_path, improvement)
     report["stages"]["self_improvement"] = {
@@ -432,6 +450,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "publisher adapter and credentials; this controller never invents or bypasses those."
     )
     _save_json(output_root / "orchestration_report.json", report)
+    brain.close()
     return report
 
 def main():
