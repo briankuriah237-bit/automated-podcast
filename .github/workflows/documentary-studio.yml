@@ -19,6 +19,10 @@ permissions:
   contents: write
   packages: write
 
+concurrency:
+  group: studio-main-updates
+  cancel-in-progress: false
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -119,6 +123,8 @@ jobs:
             git config user.email 'documentary-studio-bot@users.noreply.github.com'
             git add "$ARCHIVE"
             git commit -m 'Apply tested allowlisted studio archive repair'
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           else
             echo 'No allowlisted package repair was needed.'
