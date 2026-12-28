@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tools.runpod_ai_brain import RunpodAIBrain
+from tools.free_model_brain import FreeModelBrain
 
 ALLOWED_FILES = {
     "tools/continuous_improvement_engine.py",
@@ -139,7 +139,7 @@ def run_all_tests() -> dict:
         "passed": compile_result.returncode == 0 and test_result.returncode == 0,
     }
 
-def self_improve(root: Path, brain: RunpodAIBrain, findings_path: Path | None = None,
+def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None = None,
                  *, commit: bool = True) -> dict:
     root = root.resolve()
     baseline = git(["rev-parse", "HEAD"]).stdout.strip()
@@ -239,7 +239,7 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     findings = args.findings if args.findings.is_absolute() else root / args.findings
-    result = self_improve(root, RunpodAIBrain(), findings, commit=not args.no_commit)
+    result = self_improve(root, FreeModelBrain(), findings, commit=not args.no_commit)
     output = args.report if args.report.is_absolute() else root / args.report
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
