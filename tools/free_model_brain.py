@@ -72,6 +72,7 @@ MODEL_SPECS = {
 
 ROLE_MODEL = {
     "research_director": "qwen7",
+    "claim_extractor": "qwen7",
     "fact_checker": "deepseek7",
     "topic_scout_backup": "deepseek7",
     "fact_checker_second_opinion": "qwen7",
