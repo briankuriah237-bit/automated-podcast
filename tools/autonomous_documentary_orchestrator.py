@@ -304,7 +304,7 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
                 "target_words": section["target_words"],
                 "sources": context_sources,
             },
-            max_output_tokens=700,
+            max_output_tokens=1200,
             temperature=0.25,
         )
         if result.status != "completed" or not result.data:
