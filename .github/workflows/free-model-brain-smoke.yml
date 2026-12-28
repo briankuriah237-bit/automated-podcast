@@ -1,0 +1,82 @@
+name: Free AI Brain — Three Model CPU Benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-ai-brain-benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout only code needed for the benchmark
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github
+            tools
+            tests
+            docs
+          sparse-checkout-cone-mode: true
+          fetch-depth: 1
+
+      - name: Show free runner resources
+        shell: bash
+        run: |
+          echo 'CPU:'
+          nproc
+          echo 'Memory:'
+          free -h
+          echo 'Disk:'
+          df -h /
+          echo 'Docker:'
+          docker version
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements-free-research.txt
+
+      - name: Install free model runtime dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt
+          python -m compileall -q tools tests
+
+      - name: Validate model pins and routing without downloading weights
+        run: |
+          python -m tools.free_model_brain --health
+          python -m pytest -q tests/test_free_model_brain.py tests/test_autonomous_brain_stack.py
+
+      - name: Run all three pinned GGUF models sequentially
+        id: benchmark
+        run: |
+          mkdir -p reports/ai-brain
+          python -m tools.free_model_brain --smoke-test --output reports/ai-brain/free_model_benchmark.json
+
+      - name: Upload benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: free-ai-brain-benchmark
+          path: reports/ai-brain/free_model_benchmark.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Verify model containers are stopped
+        if: always()
+        shell: bash
+        run: |
+          if docker ps --format '{{.Names}}' | grep -q '^documentary-free-ai-brain$'; then
+            docker rm -f documentary-free-ai-brain
+            echo 'A model container remained and has been removed.'
+          else
+            echo 'No model container remains.'
+          fi
