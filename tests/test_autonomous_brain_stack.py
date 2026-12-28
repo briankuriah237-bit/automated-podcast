@@ -291,6 +291,22 @@ class AutonomousTopicScoutTests(unittest.TestCase):
         self.assertIsNone(candidate)
         self.assertIn("four discovered URLs", reason)
 
+    def test_topic_candidate_rejects_four_urls_concentrated_on_only_two_hosts(self):
+        two_host_results = [
+            {"url": "https://www.sec.gov/a", "host": "www.sec.gov",
+             "source_type_hint": "primary_or_official_candidate", "title": "SEC record", "snippet": "Record A"},
+            {"url": "https://www.sec.gov/b", "host": "www.sec.gov",
+             "source_type_hint": "primary_or_official_candidate", "title": "SEC filing", "snippet": "Record B"},
+            {"url": "https://www.reuters.com/a", "host": "www.reuters.com",
+             "source_type_hint": "secondary_or_unknown", "title": "Report A", "snippet": "Report A"},
+            {"url": "https://www.reuters.com/b", "host": "www.reuters.com",
+             "source_type_hint": "secondary_or_unknown", "title": "Report B", "snippet": "Report B"},
+        ]
+        data = dict(self.candidate, source_urls=[item["url"] for item in two_host_results])
+        candidate, reason = self._score(data, discovered=two_host_results)
+        self.assertIsNone(candidate)
+        self.assertIn("three different hosts", reason)
+
     def test_topic_candidate_rejects_missing_official_primary_source(self):
         secondary = [dict(item, source_type_hint="secondary_or_unknown") for item in self.discovered]
         candidate, reason = self._score(self.candidate, discovered=secondary)
