@@ -122,7 +122,7 @@ def build_handoff(project_dir: Path, manifest_path: Path, output_path: Path) -> 
         factual_gate = "passed_ai_assessment_requires_editorial_legal_review"
 
     required_asset_count = len(asset_requirements)
-    rights_gate = "blocked_unacquired_assets" if required_asset_count else "no_asset_search_requirements_detected"
+    rights_gate = "blocked_unacquired_assets" if required_asset_count else "blocked_unverified_visual_plan"
     job = {
         "schema_version": "1.0",
         "project_id": manifest.get("project_id") or project_dir.name,
@@ -243,8 +243,7 @@ def build_handoff(project_dir: Path, manifest_path: Path, output_path: Path) -> 
     temp_path.replace(output_path)
 
     return {
-        "status": "ready_for_funded_production_adapter" if factual_gate != "blocked" and not required_asset_count
-                  else "handoff_created_with_gates_pending",
+        "status": "handoff_created_with_gates_pending",
         "handoff_path": str(output_path),
         "handoff_sha256": _sha256(output_path),
         "required_asset_count": required_asset_count,
