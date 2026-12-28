@@ -100,7 +100,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: '1'
         run: |
-          python tools/ai_brain_learning_cycle.py \
+          python -m tools.ai_brain_learning_cycle \
             --reports-dir reports/continuous-improvement \
             --output reports/ai-brain/daily_brain_report.json
 
