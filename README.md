@@ -1,41 +1,45 @@
-# US Investigative Documentary Studio — v9.8.0
+# US Investigative Documentary Studio
 
 **Code home:** https://github.com/briankuriah237-bit/automated-podcast
 
-This is the source-code repository and automation control plane. It is not a hosted web dashboard. GitHub stores source, schedules public research and funding workflows, verifies candidate improvements and stores reports. Runpod supplies temporary GPU compute for research-only sessions and documentary production. The Windows PC is not expected to run heavy models.
+This repository is the permanent code home and automation control plane for the US Investigative Documentary Studio. It is not a hosted website. GitHub runs the free research loop and stores reports. Runpod is reserved for occasional GPU experiments that genuinely need GPU hardware; it is not required for normal research.
 
-## Autonomous workflows
+## Free research runs automatically
 
-- Daily no-GPU public-resource research across eleven production areas, plus public competitor-video metadata and thumbnail feature analysis. Results are stored in reports/daily-self-improvement/.
-- A five-minute Runpod prepaid-balance watcher. After its first baseline poll, each observed $4 net balance increase can queue one research-only GPU session.
-- A Runpod agent researches public articles, papers, documentation, repositories, model cards, tutorials and competitor-video signals. It can propose one small, allowlisted code improvement after baseline tests.
-- An independent GitHub Actions workflow checks candidate archive diffs, protected files, new regression tests and the full test suite. Only passing candidates are merged.
-- A separate manual-only workflow validates the studio ZIP and can optionally build/publish the workstation image. Routine research never builds or publishes an image.
+The Free Daily Research — No Runpod Required workflow runs every day at 04:23 UTC (07:23 East Africa Time) and can also be started manually from GitHub Actions.
 
-Competitor intelligence uses public information only. It cannot access private impressions, CTR, retention or audience demographics. It does not download or reuse competitor footage, audio, scripts or thumbnails. It extracts general patterns for original work.
+It uses GitHub-hosted CPU runners and free public web research dependencies to:
 
-## One-time activation
+- Search eleven documentary production areas: source verification, story selection, titles/thumbnails, visual production, script/retention, editing/sound, narration/subtitles, technical QC, YouTube publishing, analytics/monetization, and security/backups.
+- Collect public competitor-video metadata such as title, channel, publication date, duration, public view counts and public engagement signals where available.
+- Compare successive public snapshots to estimate changes in public view counts.
+- Rank unverified research leads and publish a daily digest, while keeping errors and limitations visible.
 
-1. Upload US_Investigative_Documentary_Studio_v9.8.0.zip (linked in the setup conversation) to this repository root. This triggers a baseline poll and daily research run when GitHub Actions secrets are already configured.
-2. Create a dedicated Runpod API key with billing:read, catalog:read, pods:read and pods:write scopes. Save it as RUNPOD_API_KEY under GitHub Settings → Secrets and variables → Actions.
-3. Create a fine-grained GitHub token limited to this repository with Contents: Read and write, Pull requests: Read and write, and Actions: Read and write. Save it as SELF_IMPROVEMENT_GH_TOKEN. Set an expiry and rotate it periodically.
-4. Enable GitHub Actions and allow the workflow permissions declared in the workflow files.
-5. Run Self-Improvement — Funding Watcher once after both secrets are saved. Confirm the initial Runpod prepaid balance was recorded as baseline. Only then add the next $4. Existing balance is never treated as a new top-up.
+Reports are committed to reports/daily-self-improvement/. Search results are discovery leads, not fact-checked evidence. The engine does not clone or execute third-party code, download model weights, or download/copy competitor media. It does not have access to private YouTube impressions, CTR, retention or audience demographics.
 
-Once activated, the daily competitor/resource watch and five-minute funding watcher run without a ChatGPT trigger. If the source ZIP, secrets, Actions or prepaid Runpod balance are unavailable, paid research pauses.
+This CPU-only loop is free to run on standard GitHub-hosted runners in this public repository. Search providers and YouTube may still rate-limit or change access. It is deterministic collection and ranking, not unlimited free LLM inference: advanced model reasoning or code-generation still requires a separately available model quota or approved GPU experiment.
 
-## Cost controls and boundaries
+## GPU experiments are separate and require approval
 
-Research allocation is $4 per observed funding event; production allocation from this research budget is always $0. The research Pod has no persistent volume, SSH or exposed ports, and uses a current live GPU-availability check, a server-side stop time, 15% estimate reserve, stop-latency margin, four-hour absolute runtime cap, no restart and terminate-on-exit. It refuses POSTPAID billing.
+The GPU Research — Read-only Balance Check workflow is manual only. It can read the Runpod prepaid balance when the optional RUNPOD_API_KEY secret is configured. It cannot create Pods, endpoints, volumes or any other billable resource.
 
-A stop time is not an exact account-wide invoice guarantee. The five-minute watcher observes net balance changes, not payment webhook events; deposits and spending between polls can be missed or netted together. Top up between research sessions and avoid unrelated Runpod workloads during the session. Search/API coverage and GitHub scheduling are provider-limited.
+The $4 is reserved for a specific research experiment that has been reviewed and explicitly approved. A balance increase alone never launches paid compute. Production allocation from a research experiment remains $0.00. Do not configure an automatic funding-triggered Pod launcher.
 
-Autonomy is intentionally bounded: internet content and model outputs are untrusted; the model cannot alter budget, credentials, release, legal/rights, publishing or backup protections, cannot infer commercial rights, and cannot install arbitrary discovered code or weights. These controls protect the studio and cannot safely be removed.
+No Runpod API key or publisher token is required for the free daily research workflow. No Runpod resources are currently expected to exist unless separately created and approved.
+
+## Quality, safety and rights controls
+
+- Research leads must be checked against original sources, dates and primary evidence before script use.
+- Public competitor metrics are snapshots and incomplete; estimated view velocity is not watch-time retention or audience satisfaction.
+- Competitor titles, thumbnails, footage, narration, scripts and other distinctive creative work must not be copied.
+- Tool, model, dataset, footage, music and font licences must be reviewed before any production use.
+- The free workflow does not install discovered tools or models and does not change production code.
+- Existing factual, editorial, rights, security, backup and publishing approval controls remain in place.
 
 ## Useful links
 
 - Repository: https://github.com/briankuriah237-bit/automated-podcast
 - Actions: https://github.com/briankuriah237-bit/automated-podcast/actions
-- Funding watcher: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/self-improvement-daemon.yml
-- Daily research: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/competitor-watch.yml
-- Validation / optional workstation image: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/documentary-studio.yml
+- Free daily research: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/competitor-watch.yml
+- Read-only Runpod balance check: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/self-improvement-daemon.yml
+- Daily reports: https://github.com/briankuriah237-bit/automated-podcast/tree/main/reports/daily-self-improvement
