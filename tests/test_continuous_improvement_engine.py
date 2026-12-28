@@ -5,7 +5,7 @@ import zipfile
 from pathlib import Path
 
 from tools.continuous_improvement_engine import (
-    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, add_snapshot_deltas,
+    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, add_snapshot_deltas,
     audit_archive, canonical_url, normalize_resource, repair_archive,
     score_resource,
 )
@@ -164,6 +164,27 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
     def test_stage_capability_matrix_covers_all_production_stages(self):
         self.assertEqual(set(STAGE_CAPABILITIES), STAGE_DIRS)
         self.assertTrue(all(capabilities for capabilities in STAGE_CAPABILITIES.values()))
+
+    def test_archive_audit_handles_single_root_folder_inside_zip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "studio_v9.8.0.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                for stage in STAGE_DIRS:
+                    z.writestr(f"US_Studio/{stage}/README.md", "stage")
+                for n in range(5):
+                    z.writestr(f"US_Studio/tests/test_{n}.py", "assert True")
+            result = audit_archive(path)
+            self.assertTrue(result["valid_zip"])
+            self.assertTrue(all(value == 1 for value in result["stage_coverage"].values()))
+            self.assertEqual(result["test_file_count"], 5)
+
+    def test_youtube_diagnostic_logger_preserves_errors_and_warnings(self):
+        logger = _YtDlpCollectorLogger()
+        logger.debug("debug details ignored")
+        logger.warning("rate limited")
+        logger.error("sign in to confirm you are not a bot")
+        self.assertEqual(logger.warnings, ["rate limited"])
+        self.assertEqual(logger.errors, ["sign in to confirm you are not a bot"])
 
     def test_archive_audit_marks_missing_package_as_attention(self):
         with tempfile.TemporaryDirectory() as tmp:
