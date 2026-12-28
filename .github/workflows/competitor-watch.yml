@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: documentary-continuous-improvement
+  group: studio-main-updates
   cancel-in-progress: false
 
 jobs:
