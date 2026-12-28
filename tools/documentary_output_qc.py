@@ -139,6 +139,30 @@ def _parse_ffmpeg_events(stderr: str, pattern: str, fields: tuple[str, ...]) -> 
         events.append(item)
     return events
 
+def _parse_interval_events(stderr: str, start_key: str, end_key: str, duration_key: str,
+                          *, fallback_end: float | None = None) -> list[dict]:
+    """Pair FFmpeg interval events even when start/end diagnostics are on separate lines."""
+    starts = list(re.finditer(re.escape(start_key) + r":\s*([0-9.]+)", stderr))
+    events = []
+    for index, match in enumerate(starts):
+        start = float(match.group(1))
+        segment_end = starts[index + 1].start() if index + 1 < len(starts) else len(stderr)
+        segment = stderr[match.end():segment_end]
+        end_match = re.search(re.escape(end_key) + r":\s*([0-9.]+)", segment)
+        duration_match = re.search(re.escape(duration_key) + r":\s*([0-9.]+)", segment)
+        end = float(end_match.group(1)) if end_match else fallback_end
+        measured_duration = float(duration_match.group(1)) if duration_match else (
+            max(0.0, end - start) if end is not None else None
+        )
+        events.append({
+            start_key: start,
+            end_key: end,
+            duration_key: measured_duration,
+            "interval_closed": end_match is not None,
+        })
+    return events
+
+
 def inspect_media(media_path: Path, *, min_minutes: float = 20, max_minutes: float = 30,
                   preferred_min_minutes: float = 24, preferred_max_minutes: float = 26,
                   run_deep_analysis: bool = True) -> dict:
@@ -237,7 +261,10 @@ def inspect_media(media_path: Path, *, min_minutes: float = 20, max_minutes: flo
         ]
         video_check = _run(video_cmd, timeout=3600)
         black = _parse_ffmpeg_events(video_check.stderr, r"black_start:[^\n]*", ("black_start", "black_end", "black_duration"))
-        freeze = _parse_ffmpeg_events(video_check.stderr, r"freeze_start:[^\n]*", ("freeze_start", "freeze_end", "freeze_duration"))
+        freeze = _parse_interval_events(
+            video_check.stderr, "freeze_start", "freeze_end", "freeze_duration",
+            fallback_end=duration,
+        )
         report["analysis"]["black_events"] = black[:100]
         report["analysis"]["freeze_events"] = freeze[:100]
         if video_check.returncode != 0:
@@ -254,7 +281,10 @@ def inspect_media(media_path: Path, *, min_minutes: float = 20, max_minutes: flo
                 "-map", "0:a:0", "-af", "silencedetect=noise=-55dB:d=2",
                 "-f", "null", "-"
             ], timeout=3600)
-            silences = _parse_ffmpeg_events(silence.stderr, r"silence_start:[^\n]*", ("silence_start", "silence_end", "silence_duration"))
+            silences = _parse_interval_events(
+                silence.stderr, "silence_start", "silence_end", "silence_duration",
+                fallback_end=duration,
+            )
             report["analysis"]["silence_events"] = silences[:100]
             if any((item.get("silence_duration") or 0) >= 8 for item in silences):
                 findings.append({"severity": "major", "code": "long_audio_silence", "message": "Audio silence of at least eight seconds detected."})
