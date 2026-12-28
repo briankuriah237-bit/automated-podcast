@@ -13,7 +13,7 @@ from tools.source_verification import (
     validate_public_url, verify_claims_with_brain,
 )
 from tools.documentary_output_qc import (
-    _timestamp, inspect_subtitles, inspect_rights_ledger, inspect_media,
+    _timestamp, _parse_interval_events, inspect_subtitles, inspect_rights_ledger, inspect_media,
     run_documentary_qc,
 )
 from tools.autonomous_documentary_orchestrator import (
@@ -178,6 +178,20 @@ class SourceTests(unittest.TestCase):
         self.assertIsNone(_normalise_date("not a date"))
 
 class OutputQCTests(unittest.TestCase):
+    def test_ffmpeg_freeze_and_silence_intervals_pair_separate_log_lines(self):
+        logs = (
+            "[silencedetect] silence_start: 2.000\\n"
+            "[silencedetect] silence_end: 11.500 | silence_duration: 9.500\\n"
+            "[freezedetect] freeze_start: 20.000\\n"
+            "[freezedetect] freeze_end: 26.000 | freeze_duration: 6.000"
+        )
+        silence = _parse_interval_events(logs, "silence_start", "silence_end", "silence_duration", fallback_end=60)
+        freeze = _parse_interval_events(logs, "freeze_start", "freeze_end", "freeze_duration", fallback_end=60)
+        self.assertEqual(silence[0]["silence_duration"], 9.5)
+        self.assertEqual(freeze[0]["freeze_duration"], 6.0)
+        self.assertTrue(silence[0]["interval_closed"])
+        self.assertTrue(freeze[0]["interval_closed"])
+
     def test_subtitle_timestamp_parser(self):
         self.assertEqual(_timestamp("00:01:02,500"), 62.5)
         self.assertIsNone(_timestamp("bad"))
