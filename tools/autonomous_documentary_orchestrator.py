@@ -26,6 +26,366 @@ STAGE_ROLES = {
     "audio_plan": ("sound_editor", "Review the audio plan and return JSON keys: decision, revised_audio_plan, mix_targets, narration_risks, sound_design_notes, acceptance_tests."),
 }
 
+def create_project_research_plan(manifest: dict, brain: FreeModelBrain) -> dict:
+    title = str(manifest.get("title") or "").strip()
+    topic = str(manifest.get("topic") or title).strip()
+    if not topic:
+        return {"status": "blocked_missing_topic", "research_queries": [], "error": "Project manifest has no title or topic."}
+    result = brain.call_json(
+        "research_director",
+        "Plan a rigorous US investigative documentary research sprint. Return JSON keys: "
+        "central_question, candidate_angles (array), research_questions (array), "
+        "primary_record_targets (array), research_queries (array of short search strings), "
+        "counter_evidence_queries (array), unresolved_unknowns (array), timeline_targets (array). "
+        "Generate 6-10 distinct, high-yield queries. Prefer court records, regulators, SEC filings, "
+        "government archives, congressional records, company filings and original interviews. "
+        "Also search for independent reporting and credible counter-evidence. Never assume allegations are true.",
+        {
+            "title": title,
+            "topic": topic,
+            "audience": manifest.get("audience", "United States"),
+            "angle_hint": manifest.get("angle_hint"),
+            "time_period": manifest.get("time_period"),
+            "known_people_or_entities": manifest.get("known_people_or_entities", [])[:20],
+            "seed_urls": manifest.get("source_urls", [])[:12],
+        },
+        max_output_tokens=1500,
+        temperature=0.15,
+    )
+    if result.status != "completed" or not result.data:
+        fallback = [
+            f"{topic} official records court filings government documents",
+            f"{topic} timeline primary sources archives",
+            f"{topic} independent reporting counter evidence response",
+            f"{topic} SEC filings annual reports regulatory documents",
+            f"{topic} congressional hearing lawsuit investigation records",
+            f"{topic} historical archive original documents",
+        ]
+        return {
+            "status": "degraded_fallback_queries",
+            "research_queries": fallback,
+            "error": result.error or result.status,
+            "usage": result.usage,
+        }
+    queries = []
+    for key in ("research_queries", "counter_evidence_queries"):
+        for item in result.data.get(key, []):
+            query = str(item.get("query") if isinstance(item, dict) else item or "").strip()
+            if query and len(query) <= 300 and query.casefold() not in {x.casefold() for x in queries}:
+                queries.append(query)
+            if len(queries) >= 10:
+                break
+        if len(queries) >= 10:
+            break
+    if not queries:
+        queries = [f"{topic} official records court filings", f"{topic} independent reporting counter evidence"]
+    return {
+        **result.data,
+        "status": "completed",
+        "research_queries": queries,
+        "usage": result.usage,
+    }
+
+
+def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: int = 40) -> dict:
+    try:
+        from ddgs import DDGS
+    except Exception as exc:
+        return {"status": "provider_unavailable", "urls": seed_urls[:limit], "results": [],
+                "errors": [f"{type(exc).__name__}: {exc}"], "query_outcomes": []}
+    queries = research_plan.get("research_queries", [])[:10]
+    results_by_url = {}
+    errors, outcomes = [], []
+    backends = ["bing", "brave", "duckduckgo"]
+    try:
+        client = DDGS()
+    except Exception as exc:
+        return {"status": "provider_unavailable", "urls": seed_urls[:limit], "results": [],
+                "errors": [f"{type(exc).__name__}: {exc}"], "query_outcomes": []}
+    with client:
+        for query in queries:
+            collected = []
+            failures = []
+            selected_backend = None
+            for backend in backends:
+                try:
+                    rows = list(client.text(query, max_results=5, region="us-en", backend=backend) or [])
+                    collected = rows
+                    selected_backend = backend if rows else None
+                    if rows:
+                        break
+                except Exception as exc:
+                    if "no results found" not in str(exc).lower():
+                        failures.append({"backend": backend, "error": f"{type(exc).__name__}: {str(exc)[:250]}"})
+            for row in collected:
+                if not isinstance(row, dict):
+                    continue
+                raw_url = row.get("href") or row.get("url")
+                if not raw_url:
+                    continue
+                try:
+                    from tools.source_verification import validate_public_url
+                    url = validate_public_url(str(raw_url))
+                except Exception:
+                    continue
+                existing = results_by_url.get(url)
+                item = {
+                    "url": url,
+                    "title": str(row.get("title") or "")[:400],
+                    "snippet": str(row.get("body") or row.get("description") or "")[:1200],
+                    "query": query,
+                    "backend": selected_backend,
+                }
+                if existing is None or len(item["snippet"]) > len(existing["snippet"]):
+                    results_by_url[url] = item
+            outcomes.append({
+                "query": query,
+                "status": "ok" if collected else "error" if failures else "empty",
+                "result_count": len(collected),
+                "backend": selected_backend,
+                "provider_failures": failures,
+            })
+            errors.extend({"query": query, **failure} for failure in failures)
+    seeds = []
+    for url in seed_urls:
+        try:
+            from tools.source_verification import validate_public_url
+            normalized = validate_public_url(str(url))
+            if normalized not in seeds:
+                seeds.append(normalized)
+        except Exception:
+            continue
+    ranked = sorted(
+        results_by_url.values(),
+        key=lambda item: (
+            1 if (".gov" in item["url"].split("/")[2] or ".edu" in item["url"].split("/")[2]) else 0,
+            len(item["snippet"]),
+        ),
+        reverse=True,
+    )
+    urls = list(seeds)
+    for item in ranked:
+        if item["url"] not in urls:
+            urls.append(item["url"])
+        if len(urls) >= limit:
+            break
+    return {
+        "status": "ok" if results_by_url and not errors else "degraded" if urls else "failed",
+        "queries_run": len(queries),
+        "search_result_count": len(results_by_url),
+        "seed_url_count": len(seeds),
+        "discovered_url_count": len([url for url in urls if url not in seeds]),
+        "urls": urls[:limit],
+        "results": ranked[:limit],
+        "errors": errors,
+        "query_outcomes": outcomes,
+    }
+
+
+def _source_context(sources: list[dict], limit: int = 8) -> list[dict]:
+    ordered = sorted(
+        sources,
+        key=lambda item: (
+            1 if item.get("source_type_hint") == "primary_or_official_candidate" else 0,
+            len(str(item.get("text") or "")),
+        ),
+        reverse=True,
+    )
+    return [{
+        "source_id": source.get("source_id"),
+        "title": source.get("title"),
+        "author": source.get("author"),
+        "publisher_host": source.get("publisher_host"),
+        "publication_date": source.get("publication_date"),
+        "source_type_hint": source.get("source_type_hint"),
+        "url": source.get("canonical_url"),
+        "text_excerpt": str(source.get("text") or "")[:1000],
+    } for source in ordered[:limit]]
+
+
+def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Path,
+                            brain: FreeModelBrain) -> dict:
+    title = str(manifest.get("title") or manifest.get("topic") or "").strip()
+    target_minutes = float(manifest.get("target_runtime_minutes", 25))
+    target_words = int(target_minutes * float(manifest.get("narration_words_per_minute", 145)))
+    source_context = _source_context(sources, 8)
+    if not title or not source_context:
+        return {"status": "blocked_missing_title_or_sources", "generated_artifacts": []}
+
+    outline_result = brain.call_json(
+        "story_editor",
+        "Create an original investigative documentary story blueprint. Return JSON keys: "
+        "working_title, central_question, defensible_angle, thesis_hypothesis, audience_promise, "
+        "chronology (array), sections (array of 6-9 objects with section_id, title, purpose, "
+        "narrative_turn, target_words, source_ids, questions_to_resolve), counter_evidence_to_include, "
+        "legal_and_fairness_risks, open_questions, ending_resolution. "
+        "Use only supplied source IDs. Do not present a hypothesis as established fact. "
+        "Plan for the requested word count and runtime.",
+        {
+            "title": title,
+            "topic": manifest.get("topic", title),
+            "angle_hint": manifest.get("angle_hint"),
+            "audience": manifest.get("audience", "United States"),
+            "target_runtime_minutes": target_minutes,
+            "target_script_words": target_words,
+            "sources": source_context,
+        },
+        max_output_tokens=1800,
+        temperature=0.2,
+    )
+    if outline_result.status != "completed" or not outline_result.data:
+        return {"status": "outline_failed", "error": outline_result.error, "generated_artifacts": []}
+    known_source_ids = {str(source.get("source_id")) for source in sources if source.get("source_id")}
+    sections = []
+    for index, item in enumerate(outline_result.data.get("sections", [])[:9], start=1):
+        if not isinstance(item, dict) or not str(item.get("title") or "").strip():
+            continue
+        valid_ids = [str(source_id) for source_id in item.get("source_ids", [])
+                     if str(source_id) in known_source_ids]
+        sections.append({
+            "section_id": str(item.get("section_id") or f"section_{index}"),
+            "title": str(item["title"])[:250],
+            "purpose": str(item.get("purpose") or "")[:800],
+            "narrative_turn": str(item.get("narrative_turn") or "")[:500],
+            "target_words": max(250, min(650, int(item.get("target_words") or target_words // 8))),
+            "source_ids": valid_ids,
+            "questions_to_resolve": item.get("questions_to_resolve", [])[:8],
+        })
+    if len(sections) < 5:
+        return {
+            "status": "outline_incomplete",
+            "error": "The model returned fewer than five usable documentary sections.",
+            "sections_returned": len(sections),
+            "generated_artifacts": [],
+            "usage": outline_result.usage,
+        }
+
+    outline = {
+        **outline_result.data,
+        "sections": sections,
+        "source_ids_available": sorted(known_source_ids),
+        "target_runtime_minutes": target_minutes,
+        "target_script_words": target_words,
+        "status": "candidate_not_fact_cleared",
+    }
+    _save_json(output_root / "story_outline_candidate.json", outline)
+    section_results = []
+    script_parts = []
+    for index, section in enumerate(sections, start=1):
+        selected_sources = [source for source in sources if source.get("source_id") in section["source_ids"]]
+        if len(selected_sources) < 2:
+            # Add additional primary and independent sources so the writer is not
+            # forced to invent connective facts where the outline omitted citations.
+            for source in sources:
+                if source not in selected_sources:
+                    selected_sources.append(source)
+                if len(selected_sources) >= 3:
+                    break
+        context_sources = _source_context(selected_sources, 3)
+        result = brain.call_json(
+            "script_writer",
+            "Write this one section of an original US investigative documentary. Return JSON keys: "
+            "section_title, narration, source_refs (array of supplied source_id strings), "
+            "visual_cues (array), unresolved_claims (array), caveats (array). "
+            "Target the requested word count. Never invent direct quotations, conversations, scenes, "
+            "private thoughts, dates, statistics, motives or source references. Attribute allegations; "
+            "include counter-evidence; distinguish documented facts from inference. Use narration prose, "
+            "not production notes, and cite source IDs after supported factual passages.",
+            {
+                "working_title": outline.get("working_title", title),
+                "central_question": outline.get("central_question"),
+                "defensible_angle": outline.get("defensible_angle"),
+                "chronology": outline.get("chronology", [])[:10],
+                "section": section,
+                "section_number": index,
+                "section_count": len(sections),
+                "target_words": section["target_words"],
+                "sources": context_sources,
+            },
+            max_output_tokens=700,
+            temperature=0.25,
+        )
+        if result.status != "completed" or not result.data:
+            section_results.append({"section_id": section["section_id"], "status": result.status, "error": result.error})
+            continue
+        narration = str(result.data.get("narration") or "").strip()
+        valid_refs = [str(value) for value in result.data.get("source_refs", [])
+                      if str(value) in known_source_ids]
+        word_count = len(re.findall(r"\b[\w’'-]+\b", narration))
+        section_ok = word_count >= int(section["target_words"] * 0.45) and bool(valid_refs)
+        section_results.append({
+            "section_id": section["section_id"],
+            "status": "completed" if section_ok else "incomplete",
+            "word_count": word_count,
+            "source_refs": valid_refs,
+            "unresolved_claims": result.data.get("unresolved_claims", [])[:12],
+            "caveats": result.data.get("caveats", [])[:12],
+            "usage": result.usage,
+        })
+        if narration:
+            script_parts.append(
+                f"## {section['title']}\n\n{narration}\n\n"
+                f"Source references: {', '.join(valid_refs)}\n"
+            )
+    script_text = "\n\n".join(script_parts).strip()
+    script_words = len(re.findall(r"\b[\w’'-]+\b", script_text))
+    successful_sections = sum(item["status"] == "completed" for item in section_results)
+    script_status = "completed" if successful_sections == len(sections) and script_words >= int(target_words * 0.75) else "partial"
+    (output_root / "script_draft_candidate.md").write_text(script_text, encoding="utf-8")
+    visual_result = brain.call_json(
+        "visual_director",
+        "Create a documentary visual direction plan. Return JSON keys: scenes (array of scene_id, narration_section, purpose, visual_type, shot_description, on_screen_text, source_ids, asset_search_queries, graphics_notes), visual_style, map_and_data_graphics, continuity_rules, rights_review_required. Only reference supplied sources. Mark every new footage/image suggestion as rights_status not_verified. Do not pretend a suggested asset exists.",
+        {
+            "title": title,
+            "runtime_minutes": target_minutes,
+            "outline": outline,
+            "script_sections": [{"title": section["title"], "purpose": section["purpose"], "source_ids": section["source_ids"]} for section in sections],
+            "source_register": source_context,
+        },
+        max_output_tokens=1500,
+        temperature=0.2,
+    )
+    audio_result = brain.call_json(
+        "sound_editor",
+        "Create a professional documentary narration and sound plan. Return JSON keys: narration_direction, pronunciation_watchlist, ambience_strategy, music_strategy, transition_design, mix_targets, loudness_target, true_peak_limit, dialogue_priority, quality_checks. Do not specify any unlicensed track or asset as approved.",
+        {
+            "title": title,
+            "runtime_minutes": target_minutes,
+            "tone": manifest.get("tone", "serious investigative journalism"),
+            "script_word_count": script_words,
+            "outline": {"working_title": outline.get("working_title"), "sections": sections},
+        },
+        max_output_tokens=1000,
+        temperature=0.15,
+    )
+    if visual_result.status == "completed" and visual_result.data:
+        visual_data = visual_result.data
+        visual_data["rights_status"] = "not_verified_requires_asset_level_clearance"
+        _save_json(output_root / "visual_plan_candidate.json", visual_data)
+    if audio_result.status == "completed" and audio_result.data:
+        _save_json(output_root / "audio_plan_candidate.json", audio_result.data)
+    usage = [outline_result.usage, visual_result.usage, audio_result.usage]
+    usage.extend(item.get("usage") for item in section_results if item.get("usage"))
+    return {
+        "status": "completed" if script_status == "completed" and visual_result.status == "completed" and audio_result.status == "completed" else "partial",
+        "outline_status": "completed",
+        "script_status": script_status,
+        "script_word_count": script_words,
+        "target_script_words": target_words,
+        "sections_completed": successful_sections,
+        "sections_total": len(sections),
+        "section_results": section_results,
+        "visual_plan_status": visual_result.status,
+        "audio_plan_status": audio_result.status,
+        "outline_path": str(output_root / "story_outline_candidate.json"),
+        "script_path": str(output_root / "script_draft_candidate.md"),
+        "visual_plan_path": str(output_root / "visual_plan_candidate.json"),
+        "audio_plan_path": str(output_root / "audio_plan_candidate.json"),
+        "usage": [item for item in usage if item],
+        "note": "All generated script and production plans remain candidates until source verification, rights clearance and final-output QC pass.",
+    }
+
+
 def safe_project_path(root: Path, value: str | None) -> Path | None:
     if not value:
         return None
