@@ -25,7 +25,21 @@ It searches public web and news indexes, samples public YouTube metadata without
 
 Reports are committed to `reports/continuous-improvement/`. They include public research leads, competitor snapshots, package inventory/audit, run diagnostics, and improvement priorities. A zero-result competitor collection is now explicitly marked as failed/degraded; it is not interpreted as evidence that no competitors exist.
 
-## Top-tier stage standards
+## Free three-model AI brain
+
+The project orchestrator and guarded self-improvement agent use three pinned local GGUF models through llama.cpp: **Qwen2.5-7B** (research planning and structured work), **Qwen2.5-14B** (creative direction and script/visual/audio reviews), and **DeepSeek-R1-Distill-Qwen-7B** (evidence checking and skeptical technical review). They load one at a time on a free public GitHub-hosted CPU runner. No paid model API, Runpod AI endpoint or Runpod API key is used by the default brain.
+
+The new autonomous project workflow creates research plans, gathers public source leads, drafts story/script/visual/audio candidates, checks claims against retrieved source text and performs final-output QC when a rendered video is supplied. The weekly AI engineer proposes small code improvements, runs the full regression suite and static security checks, then requires two independent model reviews before committing a patch.
+
+See [Free AI Brain deployment details](docs/FREE_AI_BRAIN.md) and [Autonomous stack implementation status](docs/AUTONOMOUS_PROJECT_STACK_STATUS.md).
+
+**Start a documentary:** copy `projects/example/manifest.template.json` to `projects/<project-id>/manifest.json`, fill its title/topic and optional seed URLs, then commit it. The [Autonomous Documentary Project workflow](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-documentary-project.yml) starts automatically. You can also dispatch it manually with the manifest path.
+
+**Benchmark the three free models:** run the [Free AI Brain CPU benchmark](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml). It measures the actual runner, loads the three pinned models sequentially and checks JSON response output. The live model load/throughput test has not yet been completed.
+
+The current project workflow does not yet launch Runpod production rendering or publish to YouTube. Those are separate production/publishing adapters still to connect and verify. Runpod remains reserved for funded rendering, not AI inference.
+
+## Top-tier stage standards## Top-tier stage standards
 
 The measurable acceptance standard for every production stage is documented in [Stage Quality Gates](docs/STAGE_QUALITY_GATES.md). It covers evidence provenance, originality and audience demand, claim-linked scripting, asset rights, thumbnail accuracy, narration/subtitle quality, editing, sound, technical QC, compute safety, YouTube packaging, analytics and recovery. Missing measurements must remain "not measured"; quality gates cannot be averaged away by stronger scores in other stages.
 
@@ -43,7 +57,7 @@ This provides autonomous discovery and safe maintenance without allowing an unre
 
 ## Compute, cost and access
 
-The daily loop is CPU-only and does not need TinyFish, Runpod or a paid GPU. Standard GitHub-hosted runner availability and public search/YouTube rate limits still apply. No system can honestly promise unlimited processing, unlimited free search, or unrestricted model reasoning. The engine does not call a paid LLM API or launch GPU resources.
+The daily discovery loop and the three-model brain run on free public GitHub-hosted CPU runners; model inference has no API token charge. CPU speed, available disk/RAM, public-search rate limits, workflow duration and GitHub service limits still apply. The brain downloads and runs one GGUF model at a time; the actual live model-load benchmark has not yet been run. No system can honestly promise unlimited processing, unlimited free search, or unrestricted reasoning.
 
 The **GPU Research — Read-only Balance Check** workflow is manual only. If the optional `RUNPOD_API_KEY` secret is configured, it can read the Runpod prepaid balance. It cannot create Pods, endpoints, volumes or any other billable resource. A balance increase alone never starts a paid workload. No Runpod resource may be created without separate explicit approval.
 
