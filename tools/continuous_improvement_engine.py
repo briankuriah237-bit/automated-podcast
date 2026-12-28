@@ -326,6 +326,24 @@ def _search_with_fallback(method, query: str, limit: int, backends: list[str]) -
             failures.append({"backend": backend, "error": error})
     return [], failures, None
 
+def research_health(areas_with_results: list[str], resource_count: int, error_count: int) -> dict:
+    required_areas = max(3, (len(PIPELINE) + 1) // 2)
+    covered = len(set(areas_with_results))
+    coverage = round(100 * covered / max(1, len(PIPELINE)), 1)
+    if resource_count <= 0:
+        status = "failed"
+    elif error_count > 0 or covered < required_areas:
+        status = "degraded"
+    else:
+        status = "ok"
+    return {
+        "status": status,
+        "coverage_area_count": covered,
+        "required_area_count": required_areas,
+        "coverage_percent": coverage,
+    }
+
+
 def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
     try:
         from ddgs import DDGS
@@ -394,10 +412,11 @@ def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
                     time.sleep(pause)
     ordered = sorted(resources.values(), key=lambda r: (r["score"], r["area"]), reverse=True)
     areas_found = sorted({r["area"] for r in ordered})
+    health = research_health(areas_found, len(ordered), len(errors))
     return {
         "generated_at": now_utc(),
         "engine_version": ENGINE_VERSION,
-        "status": "ok" if ordered and not errors else "degraded" if ordered else "failed",
+        **health,
         "mode": "free_public_research_no_gpu",
         "areas_queried": list(PIPELINE),
         "areas_with_results": areas_found,
@@ -789,6 +808,13 @@ def build_improvement_backlog(research: dict, competitor: dict, archive_audit: d
             "next_action": "Use recorded provider/channel/query errors to add retry policy, alternative provider routing and provider-health metrics.",
             "auto_fix": False,
         })
+    if research.get("coverage_area_count", len(research.get("areas_with_results", []))) < research.get("required_area_count", 6):
+        backlog.append({
+            "priority": "P1", "area": "research_coverage",
+            "problem": f"Only {research.get('coverage_area_count', len(research.get('areas_with_results', [])))} of {len(PIPELINE)} production areas returned research leads.",
+            "next_action": "Use per-query outcomes and provider diagnostics to expand coverage; do not mark the research run healthy until the minimum area coverage is reached.",
+            "auto_fix": False,
+        })
     for finding in archive_audit.get("findings", []):
         backlog.append({
             "priority": "P0" if finding["severity"] == "critical" else "P1" if finding["severity"] == "high" else "P2",
@@ -879,7 +905,7 @@ def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, rep
         f"Engine version: {ENGINE_VERSION}",
         "",
         "## Run health",
-        f"- Public research: {resources.get('status')} — {resources.get('resource_count', 0)} unique leads; {resources.get('error_count', 0)} errors; {resources.get('empty_query_count', 0)} empty queries.",
+        f"- Public research: {resources.get('status')} — {resources.get('resource_count', 0)} unique leads across {resources.get('coverage_area_count', 0)}/{len(PIPELINE)} areas ({resources.get('coverage_percent', 0)}%); {resources.get('error_count', 0)} provider errors; {resources.get('empty_query_count', 0)} empty queries.",
         f"- Competitor intelligence: {videos.get('status')} — {videos.get('video_count', 0)} public videos; {len(videos.get('errors', []))} errors.",
         f"- Package audit: {audit.get('status')} — structural score {audit.get('health_score', 0)}/100; static capability indicators {audit.get('stage_capability_coverage_percent', 0)}%; {len(audit.get('findings', []))} findings.",
         f"- Prioritized improvement items: {len(backlog)}.",
