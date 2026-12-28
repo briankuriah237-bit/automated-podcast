@@ -1,0 +1,53 @@
+name: Research Engine — Fast Regression Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/continuous_improvement_engine.py'
+      - 'tools/free_research_watch.py'
+      - 'tools/requirements-free-research.txt'
+      - 'tests/test_continuous_improvement_engine.py'
+      - 'tests/test_free_research_watch.py'
+      - '.github/workflows/engine-tests.yml'
+  pull_request:
+    paths:
+      - 'tools/continuous_improvement_engine.py'
+      - 'tools/requirements-free-research.txt'
+      - 'tests/test_continuous_improvement_engine.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-engine-fast-tests
+  cancel-in-progress: true
+
+jobs:
+  unit-and-contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements-free-research.txt
+
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt
+
+      - name: Compile research modules and tests
+        run: python -m compileall -q tools tests
+
+      - name: Run focused engine regressions
+        run: |
+          python -m pytest -q tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py --disable-warnings
+
+      - name: Check whitespace and patch integrity
+        run: git diff --check
