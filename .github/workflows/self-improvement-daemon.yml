@@ -1,0 +1,92 @@
+name: Self-Improvement — Funding Watcher
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'US_Investigative_Documentary_Studio_v*.zip'
+
+concurrency:
+  group: self-improvement-funding-watcher
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch-and-launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 280
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Restore persistent funding ledger
+        uses: actions/cache/restore@v4
+        with:
+          path: .self-improvement-state
+          key: docstudio-runpod-ledger-${{ github.run_id }}
+          restore-keys: |
+            docstudio-runpod-ledger-
+      - name: Find latest studio source archive
+        id: source
+        shell: bash
+        run: |
+          ARCHIVE=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
+          if [ -z "$ARCHIVE" ]; then
+            echo 'available=false' >> "$GITHUB_OUTPUT"
+            echo 'No source ZIP is present yet. Upload the current studio ZIP to the repository root.'
+          else
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+            echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Python
+        if: steps.source.outputs.available == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install watcher dependencies
+        if: steps.source.outputs.available == 'true'
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Extract studio automation tools
+        if: steps.source.outputs.available == 'true'
+        run: |
+          mkdir -p .studio
+          unzip -q '${{ steps.source.outputs.archive }}' -d .studio
+          STUDIO=$(find .studio -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          echo "STUDIO_ROOT=$STUDIO" >> "$GITHUB_ENV"
+      - name: Poll Runpod balance and reconcile active research Pod
+        if: steps.source.outputs.available == 'true'
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          mkdir -p .self-improvement-state
+          if [ -z "$RUNPOD_API_KEY" ]; then echo 'RUNPOD_API_KEY missing; watcher is paused.'; exit 0; fi
+          python "$STUDIO_ROOT/scripts/autonomous_improvement_daemon.py" poll --state .self-improvement-state/runpod_credit_state.json
+      - name: Launch a queued research-only session
+        if: steps.source.outputs.available == 'true'
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          SELF_IMPROVEMENT_GH_TOKEN: ${{ secrets.SELF_IMPROVEMENT_GH_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          STUDIO_SOURCE_ARCHIVE: ${{ steps.source.outputs.archive }}
+        run: |
+          if [ -z "$RUNPOD_API_KEY" ]; then echo 'No Runpod key; not launching.'; exit 0; fi
+          if [ -z "$SELF_IMPROVEMENT_GH_TOKEN" ]; then echo 'Publisher token missing; no paid Pod will be created.'; exit 0; fi
+          python "$STUDIO_ROOT/scripts/autonomous_improvement_daemon.py" launch             --state .self-improvement-state/runpod_credit_state.json             --repo "$GITHUB_REPOSITORY"             --source-archive "$STUDIO_SOURCE_ARCHIVE"
+      - name: Save funding ledger
+        if: always() && steps.source.outputs.available == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .self-improvement-state
+          key: docstudio-runpod-ledger-${{ github.run_id }}
+      - name: Explain missing credentials
+        if: steps.source.outputs.available == 'true'
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          SELF_IMPROVEMENT_GH_TOKEN: ${{ secrets.SELF_IMPROVEMENT_GH_TOKEN }}
+        run: |
+          [ -n "$RUNPOD_API_KEY" ] || echo 'Missing RUNPOD_API_KEY.'
+          [ -n "$SELF_IMPROVEMENT_GH_TOKEN" ] || echo 'Missing SELF_IMPROVEMENT_GH_TOKEN (fine-grained, repository-only GitHub token).'
