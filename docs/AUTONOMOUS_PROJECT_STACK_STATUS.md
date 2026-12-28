@@ -37,7 +37,7 @@ The full v9.8.0 studio ZIP had previously passed its separate package validation
 - Secure YouTube upload/publishing adapter and private channel analytics connection.
 - Restore drills and backup persistence for a finished project bundle across the GitHub workflow and Runpod production stages.
 
-The model benchmark, weekly topic scout, project workflow and self-improvement workflow are committed. The weekly topic scout runs at 04:50 UTC (07:50 Kenya time) on Mondays. It selects a project only if there are at least four source URLs across two or more hosts and at least one official/primary candidate. Candidate scores are provisional model assessments, not measured audience analytics. No Runpod Pod or Serverless endpoint has been created. The last account check returned a zero Runpod balance and no active Pods/endpoints.
+The model benchmark, weekly topic scout, project workflow and self-improvement workflow are committed. The weekly topic scout runs at 04:50 UTC (07:50 Kenya time) on Mondays. It selects a project only if there are at least four source URLs across at least three different hosts and at least one official/primary candidate. Candidate scores are provisional model assessments, not measured audience analytics. No Runpod Pod or Serverless endpoint has been created. The last account check returned a zero Runpod balance and no active Pods/endpoints.
 
 ## Operating interpretation
 
