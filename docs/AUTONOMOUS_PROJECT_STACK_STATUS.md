@@ -18,12 +18,12 @@ Repository: https://github.com/briankuriah237-bit/automated-podcast
 
 ## Latest automated validation
 
-The latest completed fast engine regression run [52281639793](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52281639793) on commit `6ac0945209dd478f786dbd25fafe38e19bb87523` succeeded:
+The latest completed fast engine regression run [52284011236](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52284011236) on commit `20a088928e185376a6bff741e8de9fa395887d09` succeeded:
 
 - Python compilation: passed.
-- Full repository root Python test suite: **99 passed, 1 warning**.
+- Full repository root Python test suite: **103 passed, 1 warning**.
 - `git diff --check`: passed.
-- Includes the daily three-model learning-cycle tests and independent DeepSeek/Qwen claim-verification consensus tests (agreement, disagreement downgrade, and missing second opinion).
+- Includes context-budget tests, append-only regression-test protection, adaptive improvement-history loading, and the cross-model fact-check and learning-cycle tests.
 
 The suite covers source-verification provenance and quote matching, high-risk corroboration thresholds, subtitle/audio/video QC, missing-plan generation, checksummed production handoff, topic selection and duplication checks, and patch-policy restrictions.
 
