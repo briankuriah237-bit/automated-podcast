@@ -93,7 +93,7 @@ def validate_patch(patch: str) -> tuple[bool, str, dict]:
             current_path = diff_line[6:].strip()
         elif diff_line.startswith("-") and not diff_line.startswith("---"):
             if current_path and current_path.startswith("tests/"):
-                return False, "Existing test files are append-only; patches may add tests but may not remove or rewrite existing test lines.", {}
+                return False, "Patch must add a new test; existing test files are append-only and patches may not remove or rewrite existing test lines.", {}
     if not paths:
         return False, "Patch contains no unified-diff file headers.", {}
     if not paths.issubset(ALLOWED_FILES):
