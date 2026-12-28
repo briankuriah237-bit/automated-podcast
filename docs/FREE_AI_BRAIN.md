@@ -34,7 +34,7 @@ The models do not run simultaneously. The runtime stops the current llama.cpp co
 
 **Autonomous Documentary Project — Free AI Brain** runs when a project manifest is committed under `projects/<id>/manifest.json`, or can be manually dispatched with a manifest path. It plans research, searches public sources, fetches bounded public pages/PDFs, creates missing outline/script/visual/audio candidates, checks script claims, reviews stage artefacts and evaluates final media when supplied. It stores a dossier as a workflow artifact.
 
-**Autonomous AI Engineer — Weekly Self Improvement** runs weekly or manually. Qwen 7B proposes one small patch; the full Python regression suite must pass; the Python static security scan must pass; DeepSeek and Qwen 14B must independently approve; only then is the patch committed. Workflows, dependencies, credentials, model configuration, budget code, publishing gates and rights gates are outside the patch allowlist. Failed candidates are rolled back.
+**Autonomous AI Engineer — Daily Self Improvement** runs daily at 09:17 Kenya time or manually. It reads the latest daily three-model assessment plus the persistent improvement history, then Qwen 7B proposes one small patch for the research, evidence, orchestration, QC, topic selection or production-handoff control-plane code. Every behaviour change must add a regression test; the full Python regression suite and static security scan must pass; DeepSeek and Qwen 14B must independently approve; only then is the patch committed. The workflow also persists the outcome, including rejected proposals, so later runs can learn from prior failures. Workflows, dependencies, credentials, free-model configuration, budget code, publishing gates and rights gates are outside the patch allowlist. Failed candidates are rolled back.
 
 ## Cost model and practical limits
 
@@ -73,3 +73,8 @@ AI-created scripts, visuals, storyboards and sound plans are candidates—not fa
 | DeepSeek-R1-Distill-Qwen-7B Q4_K_M | 7.146 tokens/sec | Valid JSON |
 
 The benchmark ran all three models sequentially in 239.36 seconds. This is the observed performance on one GitHub runner, not a general speed guarantee. DeepSeek's reasoning makes the model slower for very short structured tasks; the result confirms it loads and responds. The [benchmark workflow](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml) can be rerun after model changes.
+
+
+## Autonomous implementation boundary
+
+The daily agent does implement code; it is not a recommendation-only system. It can change files in the allowlisted repository control-plane modules and their tests, then deploy a passing, independently reviewed commit to the repository. The current agent does not yet edit arbitrary source files inside the versioned Runpod studio ZIP, nor can it deploy a rendering-stack change to a funded Runpod workstation. That package-level update path remains a separate engineering gap.
