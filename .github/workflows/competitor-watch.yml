@@ -109,7 +109,7 @@ jobs:
         run: |
           if [ ! -f reports/ai-brain/daily_brain_report.json ]; then
             mkdir -p reports/ai-brain
-            printf '%s\\n' '{"status":"not_completed","reason":"Three-model brain step did not produce a report."}' > reports/ai-brain/daily_brain_report.json
+            printf '%s\n' '{"status":"not_completed","reason":"Three-model brain step did not produce a report."}' > reports/ai-brain/daily_brain_report.json
           fi
           git config user.name 'documentary-studio-bot'
           git config user.email 'documentary-studio-bot@users.noreply.github.com'
