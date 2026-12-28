@@ -788,6 +788,17 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     project_id = str(manifest.get("project_id") or manifest_path.parent.name)
     output_root = safe_project_path(workspace, manifest.get("output_dir") or f"reports/projects/{project_id}")
     output_root.mkdir(parents=True, exist_ok=True)
+    # Create the per-project rights ledger before final QC so the empty template
+    # is explicitly treated as blocked, not as an absent/implicitly-cleared ledger.
+    rights_template = output_root / "asset_rights_register_template.csv"
+    if not rights_template.exists():
+        with rights_template.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(
+                stream,
+                fieldnames=["asset_id", "scene_id", "source_url", "creator", "license",
+                            "rights_status", "permission_scope", "attribution", "acquired_at"],
+            )
+            writer.writeheader()
     brain = FreeModelBrain()
     report: dict[str, Any] = {
         "project_id": project_id,
@@ -1030,7 +1041,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     # 4. Objective final-output QC. It is not skipped into a pass if the render is missing.
     media_path = safe_project_path(workspace, manifest.get("final_video_path"))
     subtitles = [safe_project_path(workspace, x) for x in manifest.get("subtitle_paths", [])]
-    rights_path = safe_project_path(workspace, manifest.get("rights_ledger_path"))
+    rights_path = safe_project_path(workspace, manifest.get("rights_ledger_path")) or rights_template
     qc_path = output_root / "final_output_qc.json"
     if media_path:
         qc = run_documentary_qc(
@@ -1104,17 +1115,6 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     _copy_handoff_artifact(story_outline_path, output_root / "story_outline_candidate.json", structured_json=True)
     _copy_handoff_artifact(visual_plan_path, output_root / "visual_plan_candidate.json", structured_json=True)
     _copy_handoff_artifact(audio_plan_path, output_root / "audio_plan_candidate.json", structured_json=True)
-
-    # Rights ledger template stays blocked until every acquired asset is documented and cleared.
-    rights_template = output_root / "asset_rights_register_template.csv"
-    if not rights_template.exists():
-        with rights_template.open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(
-                stream,
-                fieldnames=["asset_id", "scene_id", "source_url", "creator", "license",
-                            "rights_status", "permission_scope", "attribution", "acquired_at"],
-            )
-            writer.writeheader()
 
     # Build a portable, checksummed production handoff for a separately funded GPU worker.
     try:
