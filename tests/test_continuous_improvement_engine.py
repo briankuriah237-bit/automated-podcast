@@ -5,7 +5,7 @@ import zipfile
 from pathlib import Path
 
 from tools.continuous_improvement_engine import (
-    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _video_completeness_score, add_snapshot_deltas,
+    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _search_with_fallback, _video_completeness_score, add_snapshot_deltas,
     audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive,
     score_resource,
 )
@@ -185,6 +185,34 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
         logger.error("sign in to confirm you are not a bot")
         self.assertEqual(logger.warnings, ["rate limited"])
         self.assertEqual(logger.errors, ["sign in to confirm you are not a bot"])
+
+    def test_search_fallback_tries_next_backend_after_empty_result(self):
+        calls = []
+        def fake_search(query, max_results, region, backend):
+            calls.append(backend)
+            if backend == "bing":
+                raise RuntimeError("No results found.")
+            return [{"href": "https://example.com/result", "title": "Evidence"}]
+        rows, failures, selected = _search_with_fallback(
+            fake_search, "test query", 5, ["bing", "brave"]
+        )
+        self.assertEqual(calls, ["bing", "brave"])
+        self.assertEqual(selected, "brave")
+        self.assertFalse(failures)
+        self.assertEqual(len(rows), 1)
+
+    def test_search_fallback_records_provider_errors_but_keeps_successful_results(self):
+        def fake_search(query, max_results, region, backend):
+            if backend == "bing":
+                raise RuntimeError("HTTP 503")
+            return [{"href": "https://example.com/result", "title": "Evidence"}]
+        rows, failures, selected = _search_with_fallback(
+            fake_search, "test query", 5, ["bing", "brave"]
+        )
+        self.assertEqual(selected, "brave")
+        self.assertEqual(len(failures), 1)
+        self.assertIn("HTTP 503", failures[0]["error"])
+        self.assertEqual(len(rows), 1)
 
     def test_enriched_competitor_record_scores_higher_than_flat_result(self):
         flat = {"title": "Video", "channel": "Channel", "metadata_completeness": "search_result_only"}
