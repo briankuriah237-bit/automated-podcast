@@ -268,6 +268,19 @@ def run_topic_scout(repo_root: Path, *, max_results: int = 5) -> dict:
             )
             if retry.status == "completed" and retry.data:
                 model_result = retry
+            else:
+                # Independent DeepSeek reasoning fallback if both Qwen structured
+                # attempts fail. It receives the compact evidence set only.
+                backup = brain.call_json(
+                    "topic_scout_backup",
+                    "Act as an independent skeptical topic-selection reviewer. From these supplied public search leads, choose ONE named US company/person/event with an original evergreen investigative angle. Return one compact JSON object only with keys: working_title, topic, central_question, defensible_angle, time_period, known_people_or_entities, source_urls (at least four exact URLs across at least three hosts, including a .gov/.edu/official source), scores (originality, audience_demand, evidence_feasibility, visual_feasibility, differentiation, all integers 0-100), unresolved_unknowns, legal_and_fairness_risks. Prefer primary records plus independent reporting. Never invent facts, citations or source URLs. If no defensible story is present, return an empty source_urls array.",
+                    compact_context,
+                    purpose="research",
+                    max_output_tokens=1100,
+                    temperature=0.05,
+                )
+                if backup.status == "completed" and backup.data:
+                    model_result = backup
         if model_result.status != "completed" or not model_result.data:
             report = {
                 "status": "blocked_model_unavailable",
