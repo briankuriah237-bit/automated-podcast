@@ -1,0 +1,126 @@
+name: Self-Improvement — Candidate Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Candidate self-improvement branch'
+        required: true
+        type: string
+      pr_number:
+        description: 'Candidate pull request number'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate input and check out candidate branch
+        shell: bash
+        env:
+          CANDIDATE_BRANCH: ${{ inputs.branch }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          [[ "$CANDIDATE_BRANCH" =~ ^self-improvement/research-[A-Za-z0-9-]{1,24}$ ]]
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate PR identity and repository-level diff
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          CANDIDATE_BRANCH: ${{ inputs.branch }}
+        run: |
+          git fetch origin main
+          PR=$(curl --fail-with-body -sS -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          python - "$PR" "$CANDIDATE_BRANCH" <<'PY'
+          import json,sys
+          pr=json.loads(sys.argv[1]); branch=sys.argv[2]
+          if pr.get('state')!='open' or (pr.get('head') or {}).get('ref')!=branch:
+              raise SystemExit('PR state or head branch does not match dispatched candidate')
+          if (pr.get('head') or {}).get('repo',{}).get('full_name') != (pr.get('base') or {}).get('repo',{}).get('full_name'):
+              raise SystemExit('Cross-repository candidate PRs are not allowed')
+          PY
+          python - <<'PY'
+          import subprocess
+          files=subprocess.check_output(['git','diff','--name-only','origin/main...HEAD'],text=True).splitlines()
+          if not files: raise SystemExit('Candidate PR has no changes')
+          allowed=lambda p: p.startswith('reports/self-improvement/') or (p.startswith('US_Investigative_Documentary_Studio_v') and p.endswith('.zip'))
+          bad=[p for p in files if not allowed(p)]
+          if bad: raise SystemExit('Unexpected repository-level files: '+', '.join(bad))
+          PY
+      - name: Extract baseline and candidate source archives
+        id: src
+        run: |
+          CANDIDATE=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
+          BASELINE=$(git ls-tree -r --name-only origin/main | grep -E '^US_Investigative_Documentary_Studio_v[0-9]+\.[0-9]+\.[0-9]+\.zip$' | sort -V | tail -n 1)
+          test -n "$CANDIDATE" && test -n "$BASELINE"
+          git show "origin/main:$BASELINE" > /tmp/baseline.zip
+          unzip -q "$CANDIDATE" -d .candidate
+          unzip -q /tmp/baseline.zip -d .baseline
+          echo "candidate_root=$(find .candidate -mindepth 1 -maxdepth 1 -type d | head -n 1)" >> "$GITHUB_OUTPUT"
+          echo "baseline_root=$(find .baseline -mindepth 1 -maxdepth 1 -type d | head -n 1)" >> "$GITHUB_OUTPUT"
+      - name: Enforce package path allowlist and protected controls
+        env:
+          CANDIDATE_ROOT: ${{ steps.src.outputs.candidate_root }}
+          BASELINE_ROOT: ${{ steps.src.outputs.baseline_root }}
+        run: |
+          python - <<'PY'
+          import difflib, os, re
+          from pathlib import Path
+          base=Path(os.environ['BASELINE_ROOT']); cand=Path(os.environ['CANDIDATE_ROOT'])
+          def files(root): return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+          a,b=files(base),files(cand)
+          changed={p for p in set(a)|set(b) if a.get(p)!=b.get(p)}
+          protected={
+            'scripts/autonomous_improvement_agent.py','scripts/autonomous_improvement_daemon.py',
+            'scripts/runpod_research_budget_guard.py','scripts/autonomous_release_gate.py',
+            'scripts/youtube_auto_publisher.py','scripts/backup_to_r2.py',
+            'scripts/publish_improvement_session.py','scripts/bump_candidate_release.py',
+          }
+          dangerous=re.compile(r"(?i)\b(eval|exec|compile|__import__)\s*\(|\b(subprocess|socket|requests|httpx|urllib|ctypes|pickle|smtplib|ftplib)\b|os\.(system|popen)|shutil\.rmtree|open\([^)]*(\.env|credential|token|secret)")
+          bad=[]
+          for p in changed:
+            if p in protected: bad.append(p); continue
+            if p.startswith('scripts/') and p.endswith('.py'):
+              if p not in a or p not in b: bad.append(p); continue
+              added=[line[1:] for line in difflib.unified_diff(a[p].decode('utf-8','replace').splitlines(), b[p].decode('utf-8','replace').splitlines()) if line.startswith('+') and not line.startswith('+++')]
+              if any(dangerous.search(line) and not line.lstrip().startswith('#') for line in added): bad.append(p+' (unsafe added construct)')
+              continue
+            if p.startswith('docs/') and p.endswith('.md'): continue
+            if p.startswith('reports/self_improvement/'): continue
+            if p=='README.md' or p=='00_START_HERE/VERSION.md': continue
+            if p.startswith('CHANGELOG_v') and p.endswith('.md') and p not in a: continue
+            if p.startswith('tests/test_self_improvement_candidate_') and p.endswith('.py') and p not in a and p in b: continue
+            bad.append(p)
+          if bad: raise SystemExit('Protected or disallowed package changes: '+', '.join(sorted(bad)))
+          changed_tests=[p for p in changed if p.startswith('tests/')]
+          if any(p in a or p not in b for p in changed_tests): raise SystemExit('Existing regression tests cannot be changed or removed')
+          if not any(p.startswith('scripts/') for p in changed): raise SystemExit('No allowed studio module changed')
+          if not changed_tests: raise SystemExit('A new candidate regression test is required')
+          print('Validated source package changes:', *sorted(changed), sep='\n')
+          PY
+      - name: Install regression dependencies
+        run: python -m pip install --disable-pip-version-check pillow 'numpy<2' pydantic boto3 requests pytest ddgs 'yt-dlp[default]' google-api-python-client google-auth-oauthlib google-auth-httplib2 opencv-python-headless soundfile
+      - name: Compile and run full candidate test suite
+        working-directory: ${{ steps.src.outputs.candidate_root }}
+        run: |
+          python -m compileall -q scripts tests
+          python -m pytest -q tests --disable-warnings --maxfail=1
+      - name: Merge only after independent validation succeeds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          curl --fail-with-body -sS -X PUT -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/merge" -d '{"merge_method":"squash"}'
