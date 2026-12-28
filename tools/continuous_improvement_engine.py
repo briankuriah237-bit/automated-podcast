@@ -754,6 +754,53 @@ def build_improvement_backlog(research: dict, competitor: dict, archive_audit: d
         })
     return backlog
 
+def build_technique_candidates(resources: dict, limit: int = 60) -> list[dict]:
+    """Extract research leads suitable for later tool/technique evaluation."""
+    candidates = []
+    seen = set()
+    for item in resources.get("resources", []):
+        url = canonical_url(item.get("url", ""))
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        text = f"{item.get('title', '')} {item.get('summary', '')} {url}".lower()
+        labels = []
+        if any(word in text for word in ("open source", "github", "repository", "framework", "library", "software", "tool", "editor", "model")):
+            labels.append("software_or_tool")
+        if any(word in text for word in ("benchmark", "evaluation", "dataset", "algorithm", "paper", "study", "research method")):
+            labels.append("research_or_benchmark")
+        if any(word in text for word in ("workflow", "technique", "method", "tutorial", "strategy", "best practice")):
+            labels.append("production_technique")
+        if not labels:
+            labels.append("reference_for_review")
+        candidates.append({
+            "title": item.get("title"),
+            "url": url,
+            "area": item.get("area"),
+            "candidate_types": labels,
+            "discovery_score": item.get("score", 0),
+            "source_type_hint": item.get("source_type"),
+            "published": item.get("published"),
+            "discovered_at": item.get("observed_at"),
+            "evaluation_state": "candidate_only_not_verified",
+            "licence_status": "unknown_review_required",
+            "security_status": "not_reviewed",
+            "compatibility_status": "not_tested",
+            "benchmark_status": "not_run",
+            "adoption_approved": False,
+            "required_next_steps": [
+                "Open and verify the original source and publication date.",
+                "Confirm licence, terms, provenance and permitted use.",
+                "Review dependencies, supply-chain risk and security.",
+                "Check hardware/runtime compatibility and full cost.",
+                "Benchmark against the current studio baseline in an isolated workspace.",
+                "Record results and approve or reject before production adoption.",
+            ],
+        })
+    candidates.sort(key=lambda x: (x["discovery_score"], x["area"] or ""), reverse=True)
+    return candidates[:max(0, limit)]
+
+
 def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, repairs: dict | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     previous_path = out_dir / "competitor_videos.json"
@@ -765,9 +812,11 @@ def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, rep
             previous = None
     videos = add_snapshot_deltas(videos, previous)
     backlog = build_improvement_backlog(resources, videos, audit)
+    technique_candidates = build_technique_candidates(resources)
     (out_dir / "public_resources.json").write_text(json.dumps(resources, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "competitor_videos.json").write_text(json.dumps(videos, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "studio_package_audit.json").write_text(json.dumps(audit, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "technique_candidates.json").write_text(json.dumps(technique_candidates, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "improvement_backlog.json").write_text(json.dumps(backlog, indent=2, ensure_ascii=False), encoding="utf-8")
     if repairs:
         (out_dir / "repair_report.json").write_text(json.dumps(repairs, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -783,6 +832,7 @@ def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, rep
         f"- Package audit: {audit.get('status')} — structural score {audit.get('health_score', 0)}/100; static capability indicators {audit.get('stage_capability_coverage_percent', 0)}%; {len(audit.get('findings', []))} findings.",
         f"- Prioritized improvement items: {len(backlog)}.",
         "- Compute: standard GitHub-hosted CPU runner; no Runpod resource requested.",
+        f"- New technique/tool candidates awaiting validation: {len(technique_candidates)}.",
         "",
         "## Highest-priority improvement backlog",
     ]
@@ -791,6 +841,11 @@ def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, rep
     lines += ["", "## Highest-ranked unverified research leads"]
     for item in resources.get("resources", [])[:20]:
         lines.append(f"- [{item['title']}]({item['url']}) — score {item['score']}/100 ({item['source_type']}); **unverified**; licence/rights unknown.")
+    lines += ["", "## Candidate techniques and tools — not yet approved"]
+    for candidate in technique_candidates[:12]:
+        lines.append(f"- [{candidate['title']}]({candidate['url']}) — {candidate['area']}; {', '.join(candidate['candidate_types'])}; discovery score {candidate['discovery_score']}/100; licence/security/compatibility/benchmark review pending.")
+    if not technique_candidates:
+        lines.append("- No technique candidates met the current discovery filter.")
     lines += ["", "## Competitor sample"]
     for item in videos.get("videos", [])[:15]:
         lines.append(f"- [{item['title']}]({item['url']}) — {item['channel']}; views {item.get('views') if item.get('views') is not None else 'unavailable'}; observed velocity {item.get('views_per_hour_observed') if item.get('views_per_hour_observed') is not None else 'not yet measurable'}.")
@@ -811,7 +866,11 @@ def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, rep
         "",
     ]
     (out_dir / "continuous_improvement_digest.md").write_text("\n".join(lines), encoding="utf-8")
-    return {"backlog_count": len(backlog), "digest": str(out_dir / "continuous_improvement_digest.md")}
+    return {
+        "backlog_count": len(backlog),
+        "technique_candidate_count": len(technique_candidates),
+        "digest": str(out_dir / "continuous_improvement_digest.md"),
+    }
 
 def command_run(args) -> int:
     out = Path(args.out_dir)
