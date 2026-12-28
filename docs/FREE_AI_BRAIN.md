@@ -10,9 +10,9 @@ Three pinned GGUF Q4_K_M models act as specialist agents:
 
 | Model | Specialist jobs | Hugging Face revision |
 |---|---|---|
-| Qwen2.5-7B-Instruct | Research direction, structured planning, performance analysis and self-improvement proposals | `81712b7fbbb2cf9e40eca58e20d6d15a8f41e344` |
+| Qwen2.5-7B-Instruct | Research direction, structured planning, performance analysis and self-improvement proposals | `bb5d59e06d9551d752d08b29250eb208b07ab1f` |
 | Qwen2.5-14B-Instruct | Creative direction, script writing/editing, visual/audio planning and independent engineering review | `b466e1f8c07172155743e8e1307507d8a4f91fbd` |
-| DeepSeek-R1-Distill-Qwen-7B | Evidence checking, chronology/contradiction analysis and technical/adversarial review | `3e96c9c6d250e67534ee31e188455d9a70b224b0` |
+| DeepSeek-R1-Distill-Qwen-7B | Evidence checking, chronology/contradiction analysis and technical/adversarial review | `361004151d4f4f6b446dc5e6d46fbf4422a80d5f` |
 
 The Qwen models are distributed under Apache 2.0. The DeepSeek base model is MIT-licensed; the selected GGUF quantization repository identifies the original DeepSeek model and its terms. Review each repository card and model licence before redistributing weights or derivative assets.
 
@@ -22,13 +22,15 @@ The orchestrator routes each task to the appropriate specialist:
 
 - Qwen 7B plans targeted research, produces structured query plans, assesses channel performance and proposes small measurable engineering changes.
 - Qwen 14B creates the story architecture, writes narration sections, reviews script/visual/sound plans and independently assesses code maintainability.
-- DeepSeek checks claims against retrieved source text, identifies missing/counter-evidence, reviews technical defects and acts as a skeptical reviewer.
+- DeepSeek checks claims against retrieved source text, identifies missing/counter-evidence and acts as the first skeptical reviewer. Qwen 7B independently challenges each claim verdict. A disagreement, missing opinion or unavailable model downgrades the claim; Qwen cannot introduce new source IDs or quotations.
 
 The models do not run simultaneously. The runtime stops the current llama.cpp container, clears its downloaded weights, and loads the next pinned model. This is designed to keep disk and RAM use within a constrained runner; it trades speed for lower memory use and repeat downloads.
 
 ## Cloud workflows
 
 **Free AI Brain — Three Model CPU Benchmark** is a manual GitHub Actions workflow. It reports the runner's actual CPU, RAM and disk, downloads each pinned model in turn, checks structured JSON output, records observed tokens per second, and removes the container and temporary weights. It creates a benchmark artifact. It is not a paid GPU job.
+
+**Continuous Documentary Research, Audit and Learning** runs the same three-model brain once after the daily research/audit report is saved. Qwen 7B assesses the evidence and engineering backlog; Qwen 14B independently critiques all twelve craft stages; DeepSeek-R1 challenges both and resolves disagreements into a prioritized roadmap. The result is saved in `reports/ai-brain/daily_brain_report.json`. This daily cycle does not edit production code or auto-install tools. The separate weekly AI engineer uses Qwen 7B to propose a small code change, runs tests and security checks, and requires DeepSeek plus Qwen 14B approvals before committing.
 
 **Autonomous Documentary Project — Free AI Brain** runs when a project manifest is committed under `projects/<id>/manifest.json`, or can be manually dispatched with a manifest path. It plans research, searches public sources, fetches bounded public pages/PDFs, creates missing outline/script/visual/audio candidates, checks script claims, reviews stage artefacts and evaluates final media when supplied. It stores a dossier as a workflow artifact.
 
@@ -39,10 +41,10 @@ The models do not run simultaneously. The runtime stops the current llama.cpp co
 - **Model inference:** no per-token API fee; inference runs locally in the GitHub job.
 - **GitHub runner:** standard GitHub-hosted runners are free for public repositories, subject to GitHub's service limits, availability and job duration caps.
 - **Runpod:** not used for the brain. Runpod is reserved for GPU-intensive production (rendering, image/video processing or other heavy workloads) after funds are available and a production trigger is configured.
-- **Speed:** CPU inference is materially slower than a GPU. The exact tokens/second is unknown until the live benchmark workflow completes.
+- **Measured speed:** the live benchmark measured Qwen 7B at 2.282 tokens/sec, Qwen 14B at 1.028 tokens/sec and DeepSeek 7B at 7.146 tokens/sec on one GitHub runner. These are observed benchmark outputs, not guaranteed future throughput. Qwen 14B is the slowest and is used for creative reviews rather than every small utility task.
 - **Disk/RAM:** Qwen 14B Q4_K_M is approximately 9 GB and the two 7B models are approximately 4.7 GB each. Models are switched one at a time, but runner disk, Docker layers and package dependencies can still prevent a model from loading. The runtime checks available disk before downloading.
 - **Context:** Qwen 14B uses a 4K context setting; the 7B models use 8K. Long scripts and evidence sets are split into sections/batches. An over-sized prompt is explicitly blocked rather than silently truncated.
-- **Availability:** no local model is downloaded or run until a workflow requiring it starts. A model test is not evidence of a successful full documentary production.
+- **Availability:** no local model is downloaded or run until a scheduled or manually dispatched workflow starts. Model weights are re-downloaded for each ephemeral runner; the three-model daily cycle trades bandwidth and runtime for zero paid inference. A model benchmark is not proof of successful end-to-end documentary production.
 
 ## Evidence and safety rules
 
@@ -58,6 +60,7 @@ AI-created scripts, visuals, storyboards and sound plans are candidates—not fa
 - Weekly topic scout: committed. It searches for a candidate, scores it against source diversity, primary-source availability, originality and evidence feasibility, and creates a project manifest only when the thresholds pass. The topic-scout workflow then runs the project pipeline as its second job.
 - Regression tests: see the latest [engine test run](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/engine-tests.yml).
 - **Live GGUF model load/smoke test:** passed on run [52277601277](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52277601277). All three models downloaded, loaded sequentially and returned valid JSON. Measured CPU generation: Qwen 7B **2.282 tokens/sec**, Qwen 14B **1.028 tokens/sec**, DeepSeek 7B **7.146 tokens/sec**. The full sequential test took **239.36 seconds** and reported **$0 inference cost**.
+- **Daily three-model reasoning cycle:** now wired into the scheduled research workflow; first live daily result is pending. It records all three model statuses and does not report `completed` unless all three return structured JSON.
 - **Final Runpod GPU rendering and YouTube publishing:** not connected end-to-end yet. The project workflow can create and QC a documentary candidate dossier, but does not launch paid GPUs or upload/publish on YouTube. Those adapters need to be connected and tested separately; this project has not created any billable resource.
 
 
