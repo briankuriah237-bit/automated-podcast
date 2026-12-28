@@ -547,8 +547,15 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
                 "missing_evidence": ["No valid model review returned."],
             })
     blockers = [review for review in reviews if review["verdict"] in {"contradicted", "insufficient", "mixed"}]
+    expected_batches = (len(clean_claims) + 3) // 4
+    all_batches_failed = bool(failures) and len(failures) == expected_batches
+    verification_status = (
+        "ai_verification_unavailable" if all_batches_failed
+        else "needs_revision" if blockers or invalid_refs or invalid_excerpts or failures
+        else "reviewed_with_support"
+    )
     return {
-        "status": "needs_revision" if blockers or invalid_refs or invalid_excerpts or failures else "reviewed_with_support",
+        "status": verification_status,
         "claim_count": len(clean_claims),
         "supported_claim_count": sum(review["verdict"] == "supported" for review in reviews),
         "blocked_claim_count": len(blockers),
