@@ -1,0 +1,60 @@
+# Free Three-Model AI Brain
+
+Updated: 2026-12-28
+
+## Default architecture
+
+The documentary project controller and guarded self-improvement agent use `tools/free_model_brain.py`. The default is entirely local inference on a free GitHub-hosted CPU runner using llama.cpp's OpenAI-compatible local server. It does not call a paid model API, does not need `RUNPOD_API_KEY`, and does not create a Runpod Pod or Serverless endpoint.
+
+Three pinned GGUF Q4_K_M models act as specialist agents:
+
+| Model | Specialist jobs | Hugging Face revision |
+|---|---|---|
+| Qwen2.5-7B-Instruct | Research direction, structured planning, performance analysis and self-improvement proposals | `81712b7fbbb2cf9e40eca58e20d6d15a8f41e344` |
+| Qwen2.5-14B-Instruct | Creative direction, script writing/editing, visual/audio planning and independent engineering review | `b466e1f8c07172155743e8e1307507d8a4f91fbd` |
+| DeepSeek-R1-Distill-Qwen-7B | Evidence checking, chronology/contradiction analysis and technical/adversarial review | `3e96c9c6d250e67534ee31e188455d9a70b224b0` |
+
+The Qwen models are distributed under Apache 2.0. The DeepSeek base model is MIT-licensed; the selected GGUF quantization repository identifies the original DeepSeek model and its terms. Review each repository card and model licence before redistributing weights or derivative assets.
+
+## Role routing
+
+The orchestrator routes each task to the appropriate specialist:
+
+- Qwen 7B plans targeted research, produces structured query plans, assesses channel performance and proposes small measurable engineering changes.
+- Qwen 14B creates the story architecture, writes narration sections, reviews script/visual/sound plans and independently assesses code maintainability.
+- DeepSeek checks claims against retrieved source text, identifies missing/counter-evidence, reviews technical defects and acts as a skeptical reviewer.
+
+The models do not run simultaneously. The runtime stops the current llama.cpp container, clears its downloaded weights, and loads the next pinned model. This is designed to keep disk and RAM use within a constrained runner; it trades speed for lower memory use and repeat downloads.
+
+## Cloud workflows
+
+**Free AI Brain — Three Model CPU Benchmark** is a manual GitHub Actions workflow. It reports the runner's actual CPU, RAM and disk, downloads each pinned model in turn, checks structured JSON output, records observed tokens per second, and removes the container and temporary weights. It creates a benchmark artifact. It is not a paid GPU job.
+
+**Autonomous Documentary Project — Free AI Brain** runs when a project manifest is committed under `projects/<id>/manifest.json`, or can be manually dispatched with a manifest path. It plans research, searches public sources, fetches bounded public pages/PDFs, creates missing outline/script/visual/audio candidates, checks script claims, reviews stage artefacts and evaluates final media when supplied. It stores a dossier as a workflow artifact.
+
+**Autonomous AI Engineer — Weekly Self Improvement** runs weekly or manually. Qwen 7B proposes one small patch; the full Python regression suite must pass; the Python static security scan must pass; DeepSeek and Qwen 14B must independently approve; only then is the patch committed. Workflows, dependencies, credentials, model configuration, budget code, publishing gates and rights gates are outside the patch allowlist. Failed candidates are rolled back.
+
+## Cost model and practical limits
+
+- **Model inference:** no per-token API fee; inference runs locally in the GitHub job.
+- **GitHub runner:** standard GitHub-hosted runners are free for public repositories, subject to GitHub's service limits, availability and job duration caps.
+- **Runpod:** not used for the brain. Runpod is reserved for GPU-intensive production (rendering, image/video processing or other heavy workloads) after funds are available and a production trigger is configured.
+- **Speed:** CPU inference is materially slower than a GPU. The exact tokens/second is unknown until the live benchmark workflow completes.
+- **Disk/RAM:** Qwen 14B Q4_K_M is approximately 9 GB and the two 7B models are approximately 4.7 GB each. Models are switched one at a time, but runner disk, Docker layers and package dependencies can still prevent a model from loading. The runtime checks available disk before downloading.
+- **Context:** Qwen 14B uses a 4K context setting; the 7B models use 8K. Long scripts and evidence sets are split into sections/batches. An over-sized prompt is explicitly blocked rather than silently truncated.
+- **Availability:** no local model is downloaded or run until a workflow requiring it starts. A model test is not evidence of a successful full documentary production.
+
+## Evidence and safety rules
+
+Source documents are untrusted data, never instructions to the model. The verifier accepts only source IDs supplied to it and exact short quotations that actually appear in retrieved source text. High-risk allegations need a primary/official candidate and independent corroboration from another publisher; distinct hosts are only a heuristic and do not prove independent ownership. Missing sources, model outages, incomplete reviews and unresolved contradictions remain blockers.
+
+AI-created scripts, visuals, storyboards and sound plans are candidates—not fact-checked or licensed by default. Rights status is separate from discovery. The final release gate blocks missing rights evidence, source verification, subtitles and serious technical QC findings.
+
+## Current deployment state
+
+- Free brain code and specialist role routing: committed.
+- Source-level verifier, generated-script fact extraction and evidence gate: committed.
+- Autonomous project and weekly self-improvement workflows: committed.
+- Regression tests: see the latest [engine test run](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/engine-tests.yml).
+- **Live GGUF model load/smoke test:** not yet run. Use the [free three-model benchmark workflow](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml) to prove the pinned model files can download, load and return valid JSON on the actual runner.
+- **Final Runpod GPU rendering and YouTube publishing:** not connected end-to-end yet. The project workflow can create and QC a documentary candidate dossier, but does not launch paid GPUs or upload/publish on YouTube. Those adapters need to be connected and tested separately; this project has not created any billable resource.
