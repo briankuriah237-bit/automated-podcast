@@ -1,4 +1,5 @@
-name: Free Daily Research — No Runpod Required
+
+name: Continuous Documentary Research, Audit and Learning
 
 on:
   schedule:
@@ -7,24 +8,24 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tools/free_research_watch.py'
+      - 'tools/continuous_improvement_engine.py'
       - 'tools/requirements-free-research.txt'
-      - 'tests/test_free_research_watch.py'
+      - 'tests/test_continuous_improvement_engine.py'
       - '.github/workflows/competitor-watch.yml'
 
 permissions:
   contents: write
 
 concurrency:
-  group: documentary-free-daily-research
+  group: documentary-continuous-improvement
   cancel-in-progress: false
 
 jobs:
-  research:
+  research-audit-learn:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - name: Check out research history
+      - name: Check out repository and research history
         uses: actions/checkout@v4
         with:
           persist-credentials: true
@@ -39,23 +40,38 @@ jobs:
       - name: Install free research dependencies
         run: python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt
 
-      - name: Validate the research engine
+      - name: Validate engine and tests
         run: |
-          python -m compileall -q tools tests/test_free_research_watch.py
-          python -m pytest -q tests/test_free_research_watch.py
+          python -m compileall -q tools tests
+          python -m pytest -q tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py
           git diff --check
 
-      - name: Run public resource and competitor research
-        run: python tools/free_research_watch.py --out-dir reports/daily-self-improvement --max-per-query 3 --max-videos-per-query 8
+      - name: Discover techniques, audit the studio and inspect competitors
+        run: |
+          STUDIO_ZIP=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
+          if [ -n "$STUDIO_ZIP" ]; then
+            python tools/continuous_improvement_engine.py run \
+              --studio-zip "$STUDIO_ZIP" \
+              --out-dir reports/continuous-improvement \
+              --max-per-query 4 \
+              --max-videos-per-query 5 \
+              --detail-limit 1
+          else
+            python tools/continuous_improvement_engine.py run \
+              --out-dir reports/continuous-improvement \
+              --max-per-query 4 \
+              --max-videos-per-query 5 \
+              --detail-limit 1
+          fi
 
-      - name: Publish daily research snapshots
+      - name: Publish reports and improvement backlog
         run: |
           git config user.name 'documentary-studio-bot'
           git config user.email 'documentary-studio-bot@users.noreply.github.com'
-          git add reports/daily-self-improvement
+          git add reports/continuous-improvement
           if ! git diff --cached --quiet; then
-            git commit -m 'Update free daily documentary research'
-            git push
+            git commit -m 'Publish continuous documentary research and audit'
+            git push origin HEAD:main
           else
-            echo 'Research snapshot unchanged; no commit needed.'
+            echo 'Reports unchanged; no commit needed.'
           fi
