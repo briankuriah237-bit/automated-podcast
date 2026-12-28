@@ -3,6 +3,11 @@ name: Autonomous Weekly Documentary Topic Scout
 on:
   schedule:
     - cron: '50 4 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/autonomous_topic_scout.py'
+      - '.github/workflows/autonomous-topic-scout.yml'
   workflow_dispatch:
     inputs:
       max_results:
