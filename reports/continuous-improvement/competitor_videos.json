@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T09:33:37+00:00",
+  "generated_at": "2026-12-28T09:35:57+00:00",
   "engine_version": "2.0.0",
   "status": "ok",
   "source": "yt-dlp public YouTube search metadata",
@@ -14,38 +14,17 @@
       "channel_url": "https://www.youtube.com/channel/UC4QZ_LsYcvcq7qOsOhpAX4A",
       "published_at": null,
       "duration_seconds": 1478,
-      "views": 13008576,
+      "views": 13008579,
       "likes": null,
       "comments": null,
       "thumbnail_url": null,
       "query": "technology company failure investigative documentary",
-      "observed_at": "2026-12-28T09:33:36+00:00",
+      "observed_at": "2026-12-28T09:35:55+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
         "technology company failure investigative documentary"
-      ]
-    },
-    {
-      "video_id": "ObZOYd2xxS0",
-      "url": "https://www.youtube.com/watch?v=ObZOYd2xxS0",
-      "title": "COLD CASE FILES MEGA MARATHON - Fan Favorite Full Episodes of ALL TIME | A&E",
-      "channel": "A&E",
-      "channel_url": "https://www.youtube.com/channel/UCNIFiHaLZkYASaWDdkC1njg",
-      "published_at": null,
-      "duration_seconds": 10338,
-      "views": 11964553,
-      "likes": null,
-      "comments": null,
-      "thumbnail_url": null,
-      "query": "US true story investigation long form documentary",
-      "observed_at": "2026-12-28T09:33:37+00:00",
-      "metadata_completeness": "search_result_only",
-      "data_scope": "public_metadata_only_no_media_download",
-      "public_engagement_rate": null,
-      "matched_queries": [
-        "US true story investigation long form documentary"
       ]
     },
     {
@@ -61,33 +40,13 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "US investigative documentary full documentary deep dive",
-      "observed_at": "2026-12-28T09:33:32+00:00",
+      "observed_at": "2026-12-28T09:35:50+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
+        "American historical mystery biography downfall documentary",
         "US investigative documentary full documentary deep dive"
-      ]
-    },
-    {
-      "video_id": "DEa5hfcZyWo",
-      "url": "https://www.youtube.com/watch?v=DEa5hfcZyWo",
-      "title": "A Case Too Disturbing To Make It To Netflix",
-      "channel": "The Decoder",
-      "channel_url": "https://www.youtube.com/channel/UCIvrrLDLHfGxgfc7CgIGUfg",
-      "published_at": null,
-      "duration_seconds": 3020,
-      "views": 8727242,
-      "likes": null,
-      "comments": null,
-      "thumbnail_url": null,
-      "query": "US true story investigation long form documentary",
-      "observed_at": "2026-12-28T09:33:37+00:00",
-      "metadata_completeness": "search_result_only",
-      "data_scope": "public_metadata_only_no_media_download",
-      "public_engagement_rate": null,
-      "matched_queries": [
-        "US true story investigation long form documentary"
       ]
     },
     {
@@ -103,7 +62,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "technology company failure investigative documentary",
-      "observed_at": "2026-12-28T09:33:36+00:00",
+      "observed_at": "2026-12-28T09:35:55+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -124,7 +83,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "technology company failure investigative documentary",
-      "observed_at": "2026-12-28T09:33:36+00:00",
+      "observed_at": "2026-12-28T09:35:55+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -145,7 +104,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "American company rise and fall business documentary",
-      "observed_at": "2026-12-28T09:33:33+00:00",
+      "observed_at": "2026-12-28T09:35:51+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -166,7 +125,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "corporate scandal financial crime investigative documentary USA",
-      "observed_at": "2026-12-28T09:33:34+00:00",
+      "observed_at": "2026-12-28T09:35:53+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -186,13 +145,12 @@
       "likes": null,
       "comments": null,
       "thumbnail_url": null,
-      "query": "corporate scandal financial crime investigative documentary USA",
-      "observed_at": "2026-12-28T09:33:34+00:00",
+      "query": "technology company failure investigative documentary",
+      "observed_at": "2026-12-28T09:35:55+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
-        "corporate scandal financial crime investigative documentary USA",
         "technology company failure investigative documentary"
       ]
     },
@@ -209,7 +167,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "American company rise and fall business documentary",
-      "observed_at": "2026-12-28T09:33:33+00:00",
+      "observed_at": "2026-12-28T09:35:51+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -218,24 +176,45 @@
       ]
     },
     {
-      "video_id": "jPeakb5SHtU",
-      "url": "https://www.youtube.com/watch?v=jPeakb5SHtU",
-      "title": "3 Hours of True Crime Documentaries You Can Fall Asleep To! | Real Stories",
-      "channel": "Real Stories",
-      "channel_url": "https://www.youtube.com/channel/UCu4XcDBdnZkV6-5z2f16M0g",
+      "video_id": "NzrGZCJojUE",
+      "url": "https://www.youtube.com/watch?v=NzrGZCJojUE",
+      "title": "The Deepwater Horizon Oil Spill in the Gulf of Mexico (full documentary) | FRONTLINE",
+      "channel": "FRONTLINE PBS | Official",
+      "channel_url": "https://www.youtube.com/channel/UC3ScyryU9Oy9Wse3a8OAmYQ",
       "published_at": null,
-      "duration_seconds": 11264,
-      "views": 1945535,
+      "duration_seconds": 3205,
+      "views": 2581268,
       "likes": null,
       "comments": null,
       "thumbnail_url": null,
-      "query": "US true story investigation long form documentary",
-      "observed_at": "2026-12-28T09:33:37+00:00",
+      "query": "US investigative documentary full documentary deep dive",
+      "observed_at": "2026-12-28T09:35:50+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
-        "US true story investigation long form documentary"
+        "US investigative documentary full documentary deep dive"
+      ]
+    },
+    {
+      "video_id": "5zkbXf1-bzM",
+      "url": "https://www.youtube.com/watch?v=5zkbXf1-bzM",
+      "title": "Unthinkable: The Susan Smith Story",
+      "channel": "WLOS News 13 and Criminally Obsessed",
+      "channel_url": null,
+      "published_at": null,
+      "duration_seconds": 3980,
+      "views": 1785157,
+      "likes": null,
+      "comments": null,
+      "thumbnail_url": null,
+      "query": "US investigative documentary full documentary deep dive",
+      "observed_at": "2026-12-28T09:35:50+00:00",
+      "metadata_completeness": "search_result_only",
+      "data_scope": "public_metadata_only_no_media_download",
+      "public_engagement_rate": null,
+      "matched_queries": [
+        "US investigative documentary full documentary deep dive"
       ]
     },
     {
@@ -251,33 +230,12 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "American historical mystery biography downfall documentary",
-      "observed_at": "2026-12-28T09:33:35+00:00",
+      "observed_at": "2026-12-28T09:35:54+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
         "American historical mystery biography downfall documentary"
-      ]
-    },
-    {
-      "video_id": "pmEbpnUG-2s",
-      "url": "https://www.youtube.com/watch?v=pmEbpnUG-2s",
-      "title": "The Rise And Fall Of Pan Am",
-      "channel": "Business Insider",
-      "channel_url": "https://www.youtube.com/channel/UCcyq283he07B7_KUX07mmtA",
-      "published_at": null,
-      "duration_seconds": 666,
-      "views": 1310639,
-      "likes": null,
-      "comments": null,
-      "thumbnail_url": null,
-      "query": "American company rise and fall business documentary",
-      "observed_at": "2026-12-28T09:33:33+00:00",
-      "metadata_completeness": "search_result_only",
-      "data_scope": "public_metadata_only_no_media_download",
-      "public_engagement_rate": null,
-      "matched_queries": [
-        "American company rise and fall business documentary"
       ]
     },
     {
@@ -293,12 +251,33 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "technology company failure investigative documentary",
-      "observed_at": "2026-12-28T09:33:36+00:00",
+      "observed_at": "2026-12-28T09:35:55+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
         "technology company failure investigative documentary"
+      ]
+    },
+    {
+      "video_id": "Wj3tcfwePEE",
+      "url": "https://www.youtube.com/watch?v=Wj3tcfwePEE",
+      "title": "Government UFO Secrets | UFO Conspiracy: Hunt for the Truth | Special",
+      "channel": "HISTORY",
+      "channel_url": "https://www.youtube.com/channel/UC9MAhZQQd9egwWCxrwSIsJQ",
+      "published_at": null,
+      "duration_seconds": 4906,
+      "views": 901289,
+      "likes": null,
+      "comments": null,
+      "thumbnail_url": null,
+      "query": "US investigative documentary full documentary deep dive",
+      "observed_at": "2026-12-28T09:35:50+00:00",
+      "metadata_completeness": "search_result_only",
+      "data_scope": "public_metadata_only_no_media_download",
+      "public_engagement_rate": null,
+      "matched_queries": [
+        "US investigative documentary full documentary deep dive"
       ]
     },
     {
@@ -314,7 +293,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "American historical mystery biography downfall documentary",
-      "observed_at": "2026-12-28T09:33:35+00:00",
+      "observed_at": "2026-12-28T09:35:54+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -335,7 +314,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "corporate scandal financial crime investigative documentary USA",
-      "observed_at": "2026-12-28T09:33:34+00:00",
+      "observed_at": "2026-12-28T09:35:53+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -344,45 +323,24 @@
       ]
     },
     {
-      "video_id": "gTdAvZ1SQ50",
-      "url": "https://www.youtube.com/watch?v=gTdAvZ1SQ50",
-      "title": "Uncovering America’s Deepest Secrets *Marathon* | America's Book of Secrets | History",
-      "channel": "HISTORY",
-      "channel_url": "https://www.youtube.com/channel/UC9MAhZQQd9egwWCxrwSIsJQ",
+      "video_id": "JLCvsE5WVko",
+      "url": "https://www.youtube.com/watch?v=JLCvsE5WVko",
+      "title": "Inside Major Corporate Accounting Scandals | Bigger Than Enron (full documentary) | FRONTLINE (PBS)",
+      "channel": "FRONTLINE PBS | Official",
+      "channel_url": "https://www.youtube.com/channel/UC3ScyryU9Oy9Wse3a8OAmYQ",
       "published_at": null,
-      "duration_seconds": 7638,
-      "views": 799757,
+      "duration_seconds": 3260,
+      "views": 794315,
       "likes": null,
       "comments": null,
       "thumbnail_url": null,
-      "query": "American historical mystery biography downfall documentary",
-      "observed_at": "2026-12-28T09:33:35+00:00",
+      "query": "corporate scandal financial crime investigative documentary USA",
+      "observed_at": "2026-12-28T09:35:53+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
-        "American historical mystery biography downfall documentary"
-      ]
-    },
-    {
-      "video_id": "DqTui5BkFs0",
-      "url": "https://www.youtube.com/watch?v=DqTui5BkFs0",
-      "title": "The Clues Preceding The September Attacks | Road to 9/11: Part 1 | Full Special",
-      "channel": "HISTORY",
-      "channel_url": "https://www.youtube.com/channel/UC9MAhZQQd9egwWCxrwSIsJQ",
-      "published_at": null,
-      "duration_seconds": 5180,
-      "views": 672672,
-      "likes": null,
-      "comments": null,
-      "thumbnail_url": null,
-      "query": "US investigative documentary full documentary deep dive",
-      "observed_at": "2026-12-28T09:33:32+00:00",
-      "metadata_completeness": "search_result_only",
-      "data_scope": "public_metadata_only_no_media_download",
-      "public_engagement_rate": null,
-      "matched_queries": [
-        "US investigative documentary full documentary deep dive"
+        "corporate scandal financial crime investigative documentary USA"
       ]
     },
     {
@@ -398,7 +356,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "American company rise and fall business documentary",
-      "observed_at": "2026-12-28T09:33:33+00:00",
+      "observed_at": "2026-12-28T09:35:51+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -419,7 +377,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "American historical mystery biography downfall documentary",
-      "observed_at": "2026-12-28T09:33:35+00:00",
+      "observed_at": "2026-12-28T09:35:54+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -440,7 +398,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "American historical mystery biography downfall documentary",
-      "observed_at": "2026-12-28T09:33:35+00:00",
+      "observed_at": "2026-12-28T09:35:54+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -449,66 +407,45 @@
       ]
     },
     {
-      "video_id": "iih7fm7ZDbo",
-      "url": "https://www.youtube.com/watch?v=iih7fm7ZDbo",
-      "title": "The Montauk Experiments Investigative Documentary - FULL EPISODE | Mysteries Decoded | The CW",
-      "channel": "The CW Network",
-      "channel_url": "https://www.youtube.com/channel/UCPWQWav6BpPvtanCtloXkiw",
+      "video_id": "7vuogP3Hp0M",
+      "url": "https://www.youtube.com/watch?v=7vuogP3Hp0M",
+      "title": "The Decade Long Investigation into the Murder of Zilpha Lowery | True Crime Documentary",
+      "channel": "True Crime Central",
+      "channel_url": "https://www.youtube.com/channel/UCFkFUrV28yy4kpg9b6LNhuQ",
       "published_at": null,
-      "duration_seconds": 2415,
-      "views": 376011,
-      "likes": null,
-      "comments": null,
-      "thumbnail_url": null,
-      "query": "US investigative documentary full documentary deep dive",
-      "observed_at": "2026-12-28T09:33:32+00:00",
-      "metadata_completeness": "search_result_only",
-      "data_scope": "public_metadata_only_no_media_download",
-      "public_engagement_rate": null,
-      "matched_queries": [
-        "US investigative documentary full documentary deep dive"
-      ]
-    },
-    {
-      "video_id": "VYsa1mYgeHw",
-      "url": "https://www.youtube.com/watch?v=VYsa1mYgeHw",
-      "title": "Secrets, Politics and Torture (full documentary) | FRONTLINE",
-      "channel": "FRONTLINE PBS | Official",
-      "channel_url": "https://www.youtube.com/channel/UC3ScyryU9Oy9Wse3a8OAmYQ",
-      "published_at": null,
-      "duration_seconds": 3199,
-      "views": 301300,
-      "likes": null,
-      "comments": null,
-      "thumbnail_url": null,
-      "query": "US investigative documentary full documentary deep dive",
-      "observed_at": "2026-12-28T09:33:32+00:00",
-      "metadata_completeness": "search_result_only",
-      "data_scope": "public_metadata_only_no_media_download",
-      "public_engagement_rate": null,
-      "matched_queries": [
-        "US investigative documentary full documentary deep dive"
-      ]
-    },
-    {
-      "video_id": "9XHP2cZQxPI",
-      "url": "https://www.youtube.com/watch?v=9XHP2cZQxPI",
-      "title": "5 Most Twisted True Crime Cases I've Ever Heard",
-      "channel": "Ty Notts",
-      "channel_url": "https://www.youtube.com/channel/UCXONTfGmLC7ltFgLAlHs24g",
-      "published_at": null,
-      "duration_seconds": 6700,
-      "views": 295856,
+      "duration_seconds": 2613,
+      "views": 387738,
       "likes": null,
       "comments": null,
       "thumbnail_url": null,
       "query": "US true story investigation long form documentary",
-      "observed_at": "2026-12-28T09:33:37+00:00",
+      "observed_at": "2026-12-28T09:35:56+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
         "US true story investigation long form documentary"
+      ]
+    },
+    {
+      "video_id": "55D4w-ChkOE",
+      "url": "https://www.youtube.com/watch?v=55D4w-ChkOE",
+      "title": "The Rise and Fall of America's Most Lawless Corporation: Standard Oil",
+      "channel": "Paul McAllister",
+      "channel_url": "https://www.youtube.com/channel/UCdKg7c7M8mpavVhr0jIrsGg",
+      "published_at": null,
+      "duration_seconds": 2352,
+      "views": 277588,
+      "likes": null,
+      "comments": null,
+      "thumbnail_url": null,
+      "query": "American company rise and fall business documentary",
+      "observed_at": "2026-12-28T09:35:51+00:00",
+      "metadata_completeness": "search_result_only",
+      "data_scope": "public_metadata_only_no_media_download",
+      "public_engagement_rate": null,
+      "matched_queries": [
+        "American company rise and fall business documentary"
       ]
     },
     {
@@ -524,7 +461,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "corporate scandal financial crime investigative documentary USA",
-      "observed_at": "2026-12-28T09:33:34+00:00",
+      "observed_at": "2026-12-28T09:35:53+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -533,19 +470,19 @@
       ]
     },
     {
-      "video_id": "P3Qzz1-e8rY",
-      "url": "https://www.youtube.com/watch?v=P3Qzz1-e8rY",
-      "title": "The Most Unhinged Police Cases | Binge Brutal True Crime Stories | Season 5 Marathon (All Episodes)",
-      "channel": "Forensic Factor",
-      "channel_url": "https://www.youtube.com/channel/UCYtCHYmgBCrH_-8xEcQ9nxA",
+      "video_id": "g11SR-nozgA",
+      "url": "https://www.youtube.com/watch?v=g11SR-nozgA",
+      "title": "[NEW]Snapped⚠️The Murder of Frank Parker⚠️True Crime USA⚠️",
+      "channel": "macymoo988",
+      "channel_url": "https://www.youtube.com/channel/UCDxVO2iEC9TepE7Kw3Z1y7A",
       "published_at": null,
-      "duration_seconds": 34584,
-      "views": 178823,
+      "duration_seconds": 2633,
+      "views": 226178,
       "likes": null,
       "comments": null,
       "thumbnail_url": null,
       "query": "US true story investigation long form documentary",
-      "observed_at": "2026-12-28T09:33:37+00:00",
+      "observed_at": "2026-12-28T09:35:56+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -554,24 +491,87 @@
       ]
     },
     {
-      "video_id": "H7DroGgPpqk",
-      "url": "https://www.youtube.com/watch?v=H7DroGgPpqk",
-      "title": "New Disturbing D4VD Evidence - FULL D4vd & Celeste Case Deep Dive",
-      "channel": "Breanna Heim x Hot on the Case",
-      "channel_url": "https://www.youtube.com/channel/UCtglBW4MtFSQR9W5sow7kZA",
+      "video_id": "FDe9XwJPv4s",
+      "url": "https://www.youtube.com/watch?v=FDe9XwJPv4s",
+      "title": "THE MOST PROLIFIC SERIAL KILLER IN US HISTORY | Catch My Killer | Full TRUE CRIME TV Episode",
+      "channel": "FFF True Crime | Full Free Detective Shows & Films",
+      "channel_url": "https://www.youtube.com/channel/UCe6jLPTPwKHImwUgD-e0PoQ",
       "published_at": null,
-      "duration_seconds": 3999,
-      "views": 177998,
+      "duration_seconds": 2603,
+      "views": 225946,
+      "likes": null,
+      "comments": null,
+      "thumbnail_url": null,
+      "query": "US true story investigation long form documentary",
+      "observed_at": "2026-12-28T09:35:56+00:00",
+      "metadata_completeness": "search_result_only",
+      "data_scope": "public_metadata_only_no_media_download",
+      "public_engagement_rate": null,
+      "matched_queries": [
+        "US true story investigation long form documentary"
+      ]
+    },
+    {
+      "video_id": "np2uVkOo0uE",
+      "url": "https://www.youtube.com/watch?v=np2uVkOo0uE",
+      "title": "The Most Disturbing Cases We have Covered | How I Caught the Killer | Full True Crime Documentary",
+      "channel": "True Crime Uncut",
+      "channel_url": "https://www.youtube.com/channel/UCQuLkAD-nRqjiRrU1budBVA",
+      "published_at": null,
+      "duration_seconds": 10814,
+      "views": 133534,
+      "likes": null,
+      "comments": null,
+      "thumbnail_url": null,
+      "query": "US true story investigation long form documentary",
+      "observed_at": "2026-12-28T09:35:56+00:00",
+      "metadata_completeness": "search_result_only",
+      "data_scope": "public_metadata_only_no_media_download",
+      "public_engagement_rate": null,
+      "matched_queries": [
+        "US true story investigation long form documentary"
+      ]
+    },
+    {
+      "video_id": "MZBRKgoB6Mo",
+      "url": "https://www.youtube.com/watch?v=MZBRKgoB6Mo",
+      "title": "We Investigated the Famous 2012 Maya Doomsday Calendar | Documentary | National Geographic",
+      "channel": "National Geographic",
+      "channel_url": "https://www.youtube.com/channel/UCpVm7bg6pXKo1Pr6k5kxG9A",
+      "published_at": null,
+      "duration_seconds": 2725,
+      "views": 79381,
       "likes": null,
       "comments": null,
       "thumbnail_url": null,
       "query": "US investigative documentary full documentary deep dive",
-      "observed_at": "2026-12-28T09:33:32+00:00",
+      "observed_at": "2026-12-28T09:35:50+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
       "matched_queries": [
         "US investigative documentary full documentary deep dive"
+      ]
+    },
+    {
+      "video_id": "aHpwbIJIP3s",
+      "url": "https://www.youtube.com/watch?v=aHpwbIJIP3s",
+      "title": "He Seemed Like the Perfect Husband... But He Was Hiding a Deadly Secret | Florence Unger Case",
+      "channel": "True Crime - Wire",
+      "channel_url": "https://www.youtube.com/channel/UCrBmpj-yyP7O9XFL6o_XvrA",
+      "published_at": null,
+      "duration_seconds": 2024,
+      "views": 66671,
+      "likes": null,
+      "comments": null,
+      "thumbnail_url": null,
+      "query": "US true story investigation long form documentary",
+      "observed_at": "2026-12-28T09:35:56+00:00",
+      "metadata_completeness": "search_result_only",
+      "data_scope": "public_metadata_only_no_media_download",
+      "public_engagement_rate": null,
+      "matched_queries": [
+        "US true story investigation long form documentary"
       ]
     },
     {
@@ -587,7 +587,7 @@
       "comments": null,
       "thumbnail_url": null,
       "query": "corporate scandal financial crime investigative documentary USA",
-      "observed_at": "2026-12-28T09:33:34+00:00",
+      "observed_at": "2026-12-28T09:35:53+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -596,19 +596,19 @@
       ]
     },
     {
-      "video_id": "jPYPRR2CF3w",
-      "url": "https://www.youtube.com/watch?v=jPYPRR2CF3w",
-      "title": "Colt: The Legacy of the World's Most Famous Firearm | Full Documentary",
-      "channel": "Arms Ledger",
-      "channel_url": "https://www.youtube.com/channel/UC4ylmTblYBBXsM2d6a7JbYQ",
+      "video_id": "1S5Cv1Q6MrQ",
+      "url": "https://www.youtube.com/watch?v=1S5Cv1Q6MrQ",
+      "title": "Blockbuster: The Rise and Fall of a $5 Billion Giant | Business Documentary",
+      "channel": "Monopolex",
+      "channel_url": "https://www.youtube.com/channel/UCLlbgImNRxRzoMEVyD-kE9w",
       "published_at": null,
-      "duration_seconds": 3978,
-      "views": 5842,
+      "duration_seconds": 683,
+      "views": 72,
       "likes": null,
       "comments": null,
       "thumbnail_url": null,
       "query": "American company rise and fall business documentary",
-      "observed_at": "2026-12-28T09:33:33+00:00",
+      "observed_at": "2026-12-28T09:35:51+00:00",
       "metadata_completeness": "search_result_only",
       "data_scope": "public_metadata_only_no_media_download",
       "public_engagement_rate": null,
@@ -659,82 +659,46 @@
   ],
   "snapshot_deltas": [
     {
-      "video_id": "P3Qzz1-e8rY",
-      "title": "The Most Unhinged Police Cases | Binge Brutal True Crime Stories | Season 5 Marathon (All Episodes)",
-      "url": "https://www.youtube.com/watch?v=P3Qzz1-e8rY",
-      "channel": "Forensic Factor",
-      "views_delta": 32,
+      "video_id": "3CccfnRpPtM",
+      "title": "Theranos – Silicon Valley’s Greatest Disaster",
+      "url": "https://www.youtube.com/watch?v=3CccfnRpPtM",
+      "channel": "ColdFusion",
+      "views_delta": 3,
       "interval_hours": 0.04,
-      "views_per_hour_observed": 800.0
-    },
-    {
-      "video_id": "XqwGt69pDXQ",
-      "title": "The Collapse Of FTX: Insiders Tell All | CNBC Documentary",
-      "url": "https://www.youtube.com/watch?v=XqwGt69pDXQ",
-      "channel": "CNBC",
-      "views_delta": 19,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": 475.0
-    },
-    {
-      "video_id": "pmEbpnUG-2s",
-      "title": "The Rise And Fall Of Pan Am",
-      "url": "https://www.youtube.com/watch?v=pmEbpnUG-2s",
-      "channel": "Business Insider",
-      "views_delta": 11,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": 275.0
+      "views_per_hour_observed": 75.0
     },
     {
       "video_id": "kaUemcqIQ-k",
       "title": "United States of Secrets, Part One (full documentary) | FRONTLINE",
       "url": "https://www.youtube.com/watch?v=kaUemcqIQ-k",
       "channel": "FRONTLINE PBS | Official",
-      "views_delta": 8,
+      "views_delta": 0,
       "interval_hours": 0.04,
-      "views_per_hour_observed": 200.0
+      "views_per_hour_observed": 0.0
+    },
+    {
+      "video_id": "XqwGt69pDXQ",
+      "title": "The Collapse Of FTX: Insiders Tell All | CNBC Documentary",
+      "url": "https://www.youtube.com/watch?v=XqwGt69pDXQ",
+      "channel": "CNBC",
+      "views_delta": 0,
+      "interval_hours": 0.04,
+      "views_per_hour_observed": 0.0
     },
     {
       "video_id": "wXMO0bhPhCw",
       "title": "Boeing's Fatal Flaw (full documentary) | FRONTLINE",
       "url": "https://www.youtube.com/watch?v=wXMO0bhPhCw",
       "channel": "FRONTLINE PBS | Official",
-      "views_delta": 7,
+      "views_delta": 0,
       "interval_hours": 0.04,
-      "views_per_hour_observed": 175.0
+      "views_per_hour_observed": 0.0
     },
     {
-      "video_id": "DqTui5BkFs0",
-      "title": "The Clues Preceding The September Attacks | Road to 9/11: Part 1 | Full Special",
-      "url": "https://www.youtube.com/watch?v=DqTui5BkFs0",
-      "channel": "HISTORY",
-      "views_delta": 6,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": 150.0
-    },
-    {
-      "video_id": "jPYPRR2CF3w",
-      "title": "Colt: The Legacy of the World's Most Famous Firearm | Full Documentary",
-      "url": "https://www.youtube.com/watch?v=jPYPRR2CF3w",
-      "channel": "Arms Ledger",
-      "views_delta": 5,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": 125.0
-    },
-    {
-      "video_id": "TpJas6Tx-m8",
-      "title": "The Weirdest Mysteries in History (Documentary)",
-      "url": "https://www.youtube.com/watch?v=TpJas6Tx-m8",
-      "channel": "Hidden Truths",
-      "views_delta": 3,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": 75.0
-    },
-    {
-      "video_id": "3CccfnRpPtM",
-      "title": "Theranos – Silicon Valley’s Greatest Disaster",
-      "url": "https://www.youtube.com/watch?v=3CccfnRpPtM",
-      "channel": "ColdFusion",
+      "video_id": "n37oMUR2Nj0",
+      "title": "The Rise And Fall Of America's Favorite Junk Foods | Rise and Fall | Business Insider Marathon",
+      "url": "https://www.youtube.com/watch?v=n37oMUR2Nj0",
+      "channel": "Business Insider",
       "views_delta": 0,
       "interval_hours": 0.04,
       "views_per_hour_observed": 0.0
@@ -758,6 +722,15 @@
       "views_per_hour_observed": 0.0
     },
     {
+      "video_id": "X2LwIiKhczo",
+      "title": "The Spectacular Rise and Fall of WeWork",
+      "url": "https://www.youtube.com/watch?v=X2LwIiKhczo",
+      "channel": "Bloomberg Originals",
+      "views_delta": 0,
+      "interval_hours": 0.04,
+      "views_per_hour_observed": 0.0
+    },
+    {
       "video_id": "9LTZ8tbnc7g",
       "title": "America's BIGGEST Mysteries *Marathon* | The UnXplained | History",
       "url": "https://www.youtube.com/watch?v=9LTZ8tbnc7g",
@@ -771,6 +744,15 @@
       "title": "How WeWork Went From $47B Startup to Bankrupt Penny Stock | WSJ What Went Wrong",
       "url": "https://www.youtube.com/watch?v=p3q5m0ILTfk",
       "channel": "The Wall Street Journal",
+      "views_delta": 0,
+      "interval_hours": 0.04,
+      "views_per_hour_observed": 0.0
+    },
+    {
+      "video_id": "a2BLqQn_0M0",
+      "title": "The Rise and Ruin of the Coca-Cola Family | Full Documentary",
+      "url": "https://www.youtube.com/watch?v=a2BLqQn_0M0",
+      "channel": "Old Money Dynasty",
       "views_delta": 0,
       "interval_hours": 0.04,
       "views_per_hour_observed": 0.0
@@ -803,19 +785,10 @@
       "views_per_hour_observed": 0.0
     },
     {
-      "video_id": "iih7fm7ZDbo",
-      "title": "The Montauk Experiments Investigative Documentary - FULL EPISODE | Mysteries Decoded | The CW",
-      "url": "https://www.youtube.com/watch?v=iih7fm7ZDbo",
-      "channel": "The CW Network",
-      "views_delta": 0,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": 0.0
-    },
-    {
-      "video_id": "VYsa1mYgeHw",
-      "title": "Secrets, Politics and Torture (full documentary) | FRONTLINE",
-      "url": "https://www.youtube.com/watch?v=VYsa1mYgeHw",
-      "channel": "FRONTLINE PBS | Official",
+      "video_id": "TpJas6Tx-m8",
+      "title": "The Weirdest Mysteries in History (Documentary)",
+      "url": "https://www.youtube.com/watch?v=TpJas6Tx-m8",
+      "channel": "Hidden Truths",
       "views_delta": 0,
       "interval_hours": 0.04,
       "views_per_hour_observed": 0.0
@@ -830,40 +803,13 @@
       "views_per_hour_observed": 0.0
     },
     {
-      "video_id": "H7DroGgPpqk",
-      "title": "New Disturbing D4VD Evidence - FULL D4vd & Celeste Case Deep Dive",
-      "url": "https://www.youtube.com/watch?v=H7DroGgPpqk",
-      "channel": "Breanna Heim x Hot on the Case",
-      "views_delta": 0,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": 0.0
-    },
-    {
       "video_id": "Ypp1iF5M0lo",
       "title": "10 Corrupt CEOs Who Destroyed Thousands of Lives and Ended Up Behind Bars",
       "url": "https://www.youtube.com/watch?v=Ypp1iF5M0lo",
       "channel": "CrimeChron",
-      "views_delta": -8,
+      "views_delta": 0,
       "interval_hours": 0.04,
-      "views_per_hour_observed": -200.0
-    },
-    {
-      "video_id": "X2LwIiKhczo",
-      "title": "The Spectacular Rise and Fall of WeWork",
-      "url": "https://www.youtube.com/watch?v=X2LwIiKhczo",
-      "channel": "Bloomberg Originals",
-      "views_delta": -24,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": -600.0
-    },
-    {
-      "video_id": "a2BLqQn_0M0",
-      "title": "The Rise and Ruin of the Coca-Cola Family | Full Documentary",
-      "url": "https://www.youtube.com/watch?v=a2BLqQn_0M0",
-      "channel": "Old Money Dynasty",
-      "views_delta": -194,
-      "interval_hours": 0.04,
-      "views_per_hour_observed": -4850.0
+      "views_per_hour_observed": 0.0
     }
   ]
 }
