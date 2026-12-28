@@ -489,9 +489,11 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
                 item.get("source_type_hint") == "primary_or_official_candidate"
                 for item in evidence
             )
-            risk_text = (str(claim_record.get("risk_level", "")) + " " + claim_record["text"]).casefold()
+            risk_level = str(claim_record.get("risk_level", "")).casefold()
+            claim_text = claim_record["text"].casefold()
             high_risk = (
-                any(term in risk_text for term in ("high", "critical", "alleg", "accused", "fraud", "criminal", "abuse", "corruption"))
+                risk_level in {"high", "critical", "allegation", "accusation"}
+                or bool(re.search(r"\\b(alleged|accused|fraud|criminal|abuse|corruption|bribery|misconduct)\\b", claim_text))
             )
             corroboration_status = (
                 "primary_and_independent" if primary_count >= 1 and len(domains) >= 2
@@ -555,7 +557,7 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
         "unresolved_questions": [],
         "overall_assessment": "Batch evidence review completed; inspect each claim record and unresolved issues.",
         "usage": usage_records,
-        "note": "AI-assisted assessment, not a guarantee of truth or legal clearance. Quotes must match retrieved source text exactly; incomplete review never passes a claim.",
+        "note": "AI-assisted assessment, not a guarantee of truth or legal clearance. Quotes must match retrieved source text exactly. High-risk claims require a primary/official candidate and at least two distinct publisher hosts. Distinct hostnames do not by themselves prove independent ownership or editorial independence; source ownership and relationships must be checked. Incomplete review never passes a claim.",
     }
 
 def run_dossier(claims_path: Path, urls: list[str], output_path: Path, brain) -> dict:
