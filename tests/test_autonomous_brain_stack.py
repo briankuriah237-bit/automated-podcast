@@ -17,7 +17,8 @@ from tools.documentary_output_qc import (
 )
 from tools.autonomous_documentary_orchestrator import (
     safe_project_path, create_improvement_plan, run_project,
-    create_project_research_plan, draft_project_artifacts, _split_text, _merge_stage_reviews,
+    create_project_research_plan, draft_project_artifacts, generate_missing_production_plans,
+    _split_text, _merge_stage_reviews,
 )
 from tools.guarded_self_improvement import validate_patch
 
@@ -90,6 +91,56 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(result["status"], "needs_revision")
         self.assertEqual(result["invalid_model_source_ids"], ["fake"])
         self.assertEqual(len(result["claim_reviews"][0]["evidence"]), 1)
+
+    def test_high_risk_claim_requires_primary_source_and_two_hosts(self):
+        sources = [
+            {"source_id": "primary", "canonical_url": "https://sec.gov/filing",
+             "publisher_host": "sec.gov", "source_type_hint": "primary_or_official_candidate",
+             "text": "The regulator filing states the company was accused of fraud."},
+            {"source_id": "news_a", "canonical_url": "https://news-a.example/story",
+             "publisher_host": "news-a.example", "source_type_hint": "secondary_or_unknown",
+             "text": "An investigation reported that the company was accused of fraud."},
+            {"source_id": "news_b", "canonical_url": "https://news-b.example/story",
+             "publisher_host": "news-b.example", "source_type_hint": "secondary_or_unknown",
+             "text": "A separate report says the company was accused of fraud."},
+        ]
+        brain = FakeBrain({"claim_reviews": [{
+            "claim_id": "c-high", "verdict": "supported", "confidence": 0.92,
+            "evidence": [
+                {"source_id": "primary", "exact_excerpt": "The regulator filing states the company was accused of fraud."},
+                {"source_id": "news_a", "exact_excerpt": "An investigation reported that the company was accused of fraud."},
+                {"source_id": "news_b", "exact_excerpt": "A separate report says the company was accused of fraud."},
+            ]}]})
+        result = verify_claims_with_brain(
+            [{"claim_id": "c-high", "text": "The company was accused of fraud.",
+              "risk_level": "high", "source_ids": ["primary", "news_a", "news_b"]}],
+            sources, brain,
+        )
+        self.assertEqual(result["status"], "reviewed_with_support")
+        self.assertEqual(result["claim_reviews"][0]["corroboration_status"], "primary_and_independent")
+        self.assertEqual(result["claim_reviews"][0]["primary_or_official_candidate_count"], 1)
+        self.assertEqual(result["claim_reviews"][0]["publisher_count"], 3)
+
+    def test_high_risk_claim_is_blocked_without_primary_and_independent_sources(self):
+        sources = [
+            {"source_id": "a", "publisher_host": "news-a.example",
+             "source_type_hint": "secondary_or_unknown", "text": "The firm was accused of fraud."},
+            {"source_id": "b", "publisher_host": "news-b.example",
+             "source_type_hint": "secondary_or_unknown", "text": "The firm was accused of fraud."},
+        ]
+        brain = FakeBrain({"claim_reviews": [{
+            "claim_id": "c-high", "verdict": "supported", "confidence": 0.99,
+            "evidence": [
+                {"source_id": "a", "exact_excerpt": "The firm was accused of fraud."},
+                {"source_id": "b", "exact_excerpt": "The firm was accused of fraud."},
+            ]}]})
+        result = verify_claims_with_brain(
+            [{"claim_id": "c-high", "text": "The firm was accused of fraud.",
+              "risk_level": "critical", "source_ids": ["a", "b"]}],
+            sources, brain,
+        )
+        self.assertEqual(result["status"], "needs_revision")
+        self.assertEqual(result["claim_reviews"][0]["verdict"], "insufficient")
 
     def test_claim_verifier_rejects_invented_exact_quote_from_valid_source(self):
         brain = FakeBrain({"claim_reviews": [{
@@ -192,6 +243,37 @@ class OutputQCTests(unittest.TestCase):
         self.assertTrue({"subtitles_missing", "asset_rights_not_cleared", "factual_evidence_not_cleared"} <= codes)
 
 class OrchestrationAndSelfImprovementTests(unittest.TestCase):
+    def test_existing_script_gets_missing_outline_visual_and_audio_plans(self):
+        class PlanBrain:
+            def call_json(self, role, task, context, **kwargs):
+                if role == "story_editor":
+                    data = {"sections": [{"section_id": "s1", "title": "Opening", "purpose": "Set the case",
+                                          "narrative_turn": "Introduce the central question", "source_ids": []}]}
+                elif role == "visual_director":
+                    data = {"scenes": [{"scene_id": "v1", "shot_description": "Verified document close-up"}]}
+                elif role == "sound_editor":
+                    data = {"narration_direction": "Measured", "loudness_target": "-16 LUFS"}
+                else:
+                    data = {}
+                return SimpleNamespace(status="completed", data=data, error=None,
+                                       usage={"prompt_tokens": 10, "completion_tokens": 10})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = generate_missing_production_plans(
+                "The documentary script tells a documented story. " * 250,
+                {"title": "Test investigation", "target_runtime_minutes": 20},
+                [{"source_id": "src1", "title": "Record", "text": "Evidence text.",
+                  "source_type_hint": "primary_or_official_candidate"}],
+                root, PlanBrain(),
+                need_outline=True, need_visual_plan=True, need_audio_plan=True,
+            )
+            self.assertEqual(result["status"], "completed")
+            self.assertEqual(set(result["generated"]), {"story_outline", "visual_plan", "audio_plan"})
+            visual = json.loads(Path(result["visual_plan_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(visual["rights_status"], "not_verified_requires_asset_level_clearance")
+            self.assertTrue(Path(result["outline_path"]).is_file())
+            self.assertTrue(Path(result["audio_plan_path"]).is_file())
+
     def test_research_director_returns_targeted_queries(self):
         brain = FakeBrain({
             "central_question": "What caused the company's collapse?",
