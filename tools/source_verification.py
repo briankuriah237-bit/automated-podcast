@@ -317,7 +317,11 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
             "source_ids": [str(x) for x in claim.get("source_ids", [])],
             "risk_level": claim.get("risk_level", "normal"),
         })
-    source_ids = {str(s.get("source_id")) for s in sources if s.get("source_id")}
+    source_text_by_id = {
+        str(source.get("source_id")): re.sub(r"\\s+", " ", str(source.get("text") or "")).casefold()
+        for source in sources if source.get("source_id")
+    }
+    source_ids = set(source_text_by_id)
     source_context = []
     for source in sources[:20]:
         source_context.append({
@@ -352,6 +356,7 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
     allowed_claim_ids = {claim["claim_id"] for claim in clean_claims}
     reviews = []
     invalid_refs = []
+    invalid_excerpts = []
     valid_verdicts = {"supported", "contradicted", "mixed", "insufficient"}
     for review in result.data.get("claim_reviews", []):
         if not isinstance(review, dict) or review.get("claim_id") not in allowed_claim_ids:
@@ -367,8 +372,13 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
             if source_id not in source_ids:
                 invalid_refs.append(source_id)
                 continue
-            excerpt = str(item.get("exact_excerpt") or "")
-            if len(excerpt.split()) > 25:
+            excerpt = str(item.get("exact_excerpt") or "").strip()
+            if not excerpt or len(excerpt.split()) > 25:
+                invalid_excerpts.append({"claim_id": review["claim_id"], "source_id": source_id, "reason": "missing_or_overlong_excerpt"})
+                continue
+            normalized_excerpt = re.sub(r"\\s+", " ", excerpt).casefold()
+            if normalized_excerpt not in source_text_by_id.get(source_id, ""):
+                invalid_excerpts.append({"claim_id": review["claim_id"], "source_id": source_id, "reason": "excerpt_not_found_in_retrieved_source"})
                 continue
             evidence.append({
                 "source_id": source_id,
@@ -401,11 +411,12 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
             })
     blockers = [x for x in reviews if x["verdict"] in {"contradicted", "insufficient", "mixed"}]
     return {
-        "status": "needs_revision" if blockers or invalid_refs else "reviewed_with_support",
+        "status": "needs_revision" if blockers or invalid_refs or invalid_excerpts else "reviewed_with_support",
         "claim_count": len(clean_claims),
         "supported_claim_count": sum(x["verdict"] == "supported" for x in reviews),
         "blocked_claim_count": len(blockers),
         "invalid_model_source_ids": sorted(set(invalid_refs)),
+        "invalid_model_excerpts": invalid_excerpts,
         "claim_reviews": reviews,
         "unresolved_questions": result.data.get("unresolved_questions", [])[:30],
         "overall_assessment": result.data.get("overall_assessment", ""),
