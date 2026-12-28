@@ -879,8 +879,41 @@ def build_technique_candidates(resources: dict, limit: int = 60) -> list[dict]:
     return candidates[:max(0, limit)]
 
 
+def _normalise_jsonl_history(path: Path) -> int:
+    """Repair legacy literal-backslash-n separators without losing valid JSON records."""
+    if not path.exists():
+        return 0
+    raw = path.read_text(encoding="utf-8")
+    decoder = json.JSONDecoder()
+    cursor = 0
+    records = []
+    while cursor < len(raw):
+        while cursor < len(raw) and raw[cursor].isspace():
+            cursor += 1
+        if cursor >= len(raw):
+            break
+        if raw.startswith("\\n", cursor):
+            cursor += 2
+            continue
+        if raw.startswith("\\r\\n", cursor):
+            cursor += 4
+            continue
+        value, end = decoder.raw_decode(raw, cursor)
+        if not isinstance(value, dict):
+            raise ValueError(f"History record in {path} is not a JSON object at offset {cursor}.")
+        records.append(value)
+        cursor = end
+    canonical = "".join(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n" for item in records)
+    if canonical != raw:
+        temporary = path.with_suffix(path.suffix + ".normalising")
+        temporary.write_text(canonical, encoding="utf-8")
+        temporary.replace(path)
+    return len(records)
+
+
 def _append_jsonl(path: Path, rows: list[dict]) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
+    _normalise_jsonl_history(path)
     written = 0
     with path.open("a", encoding="utf-8") as stream:
         for row in rows:
