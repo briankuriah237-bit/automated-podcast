@@ -460,12 +460,16 @@ def audit_archive(path: Path) -> dict:
     }
     if not path.exists():
         findings.append({"severity": "critical", "code": "archive_missing", "message": "Studio archive not found."})
+        result["health_score"] = 0
+        result["status"] = "needs_attention"
         return result
     try:
         with zipfile.ZipFile(path) as archive:
             bad = archive.testzip()
             if bad:
                 findings.append({"severity": "critical", "code": "zip_crc_failed", "message": f"CRC error in {bad}"})
+                result["health_score"] = 0
+                result["status"] = "needs_attention"
                 return result
             infos = archive.infolist()
             result["file_count"] = len(infos)
@@ -505,7 +509,8 @@ def repair_archive(path: Path) -> dict:
     if not match or not path.exists():
         report["blocked"].append("Cannot infer target release version from archive name or archive is missing.")
         return report
-    target = match.group(1)
+    target_version = match.group(1)[1:]
+    target_tag = "v" + target_version
     try:
         with zipfile.ZipFile(path, "r") as source:
             bad = source.testzip()
@@ -530,17 +535,17 @@ def repair_archive(path: Path) -> dict:
             changed_members.append((info, data))
             continue
         found = pattern.findall(data)
-        stale = sorted({v.decode("ascii") for v in found if v.decode("ascii") != target})
+        stale = sorted({v.decode("ascii") for v in found if v.decode("ascii") != target_version})
         if stale:
             if len(stale) > 1:
                 report["blocked"].append(f"Multiple stale versions in {name}; manual review required.")
                 return report
             old = stale[0]
-            data, count = pattern.subn(b"documentary-studio:" + target.encode("ascii"), data)
+            data, count = pattern.subn(b"documentary-studio:" + target_tag.encode("ascii"), data)
             if count:
                 report["repairs"].append({
                     "file": name, "old_tag": f"documentary-studio:{old}",
-                    "new_tag": f"documentary-studio:{target}",
+                    "new_tag": f"documentary-studio:{target_tag}",
                     "replacement_count": count,
                     "policy": "test expectation only; production behaviour untouched",
                 })
