@@ -120,7 +120,7 @@ def validate_patch(patch: str) -> tuple[bool, str, dict]:
         "new_test_functions": added_tests,
     }
 
-def _read_recent_history(path: Path, limit: int = 10) -> list[dict]:
+def _read_recent_history(path: Path, limit: int = 4) -> list[dict]:
     if not path.is_file():
         return []
     entries = []
@@ -139,6 +139,35 @@ def _read_recent_history(path: Path, limit: int = 10) -> list[dict]:
     return entries
 
 
+def _compact_text_items(values, limit: int = 4, max_chars: int = 220) -> list[str]:
+    if not isinstance(values, list):
+        return []
+    output = []
+    for item in values[:limit]:
+        if isinstance(item, dict):
+            text = json.dumps(item, ensure_ascii=False, sort_keys=True)
+        else:
+            text = str(item)
+        output.append(text[:max_chars])
+    return output
+
+
+def _compact_stage_assessments(values, limit: int = 4) -> list[dict]:
+    if not isinstance(values, list):
+        return []
+    output = []
+    for item in values[:limit]:
+        if not isinstance(item, dict):
+            continue
+        output.append({
+            "stage": str(item.get("stage") or "")[:80],
+            "priority": str(item.get("priority") or "")[:12],
+            "gaps": _compact_text_items(item.get("gaps") or item.get("story_or_craft_risks"), 2, 180),
+            "measurable_target": str(item.get("measurable_target") or item.get("measurable_qc") or item.get("top_tier_standard") or "")[:220],
+        })
+    return output
+
+
 def load_context(root: Path, findings_path: Path | None) -> dict:
     findings = {}
     if findings_path and findings_path.is_file():
@@ -147,17 +176,25 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
         except (OSError, json.JSONDecodeError):
             findings = {"warning": "Findings file was unreadable."}
     if isinstance(findings, list):
-        findings = findings[:5]
+        findings = {
+            "top_backlog": [{
+                "priority": item.get("priority"),
+                "area": str(item.get("area") or "")[:80],
+                "problem": str(item.get("problem") or "")[:240],
+                "next_action": str(item.get("next_action") or "")[:240],
+            } for item in findings[:5] if isinstance(item, dict)]
+        }
     elif isinstance(findings, dict):
         findings = {
-            key: value for key, value in findings.items()
-            if key in {"status", "error_count", "coverage_area_count", "required_area_count",
-                       "resource_count", "video_count", "findings", "backlog"}
+            "status": findings.get("status"),
+            "error_count": findings.get("error_count"),
+            "coverage_area_count": findings.get("coverage_area_count"),
+            "required_area_count": findings.get("required_area_count"),
+            "resource_count": findings.get("resource_count"),
+            "video_count": findings.get("video_count"),
+            "findings": _compact_text_items(findings.get("findings"), 4, 220),
+            "backlog": _compact_text_items(findings.get("backlog"), 4, 220),
         }
-        if isinstance(findings.get("findings"), list):
-            findings["findings"] = findings["findings"][:6]
-        if isinstance(findings.get("backlog"), list):
-            findings["backlog"] = findings["backlog"][:10]
 
     brain_report_path = root / "reports" / "ai-brain" / "daily_brain_report.json"
     brain_report = {}
@@ -171,41 +208,32 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
 
     history = _read_recent_history(
         root / "reports" / "ai-brain" / "improvement_history.jsonl",
-        limit=6,
+        limit=4,
     )
     compact_history = [{
-        "timestamp": item.get("timestamp"),
-        "status": item.get("status"),
-        "hypothesis": str(item.get("hypothesis") or "")[:300],
-        "rejection_reason": str(item.get("rejection_reason") or item.get("error") or "")[:300],
+        "timestamp": str(item.get("timestamp") or "")[:32],
+        "status": str(item.get("status") or "")[:50],
+        "hypothesis": str(item.get("hypothesis") or "")[:180],
+        "rejection_reason": str(item.get("rejection_reason") or item.get("error") or "")[:180],
         "candidate_commit": item.get("candidate_commit"),
         "test_passed": item.get("test_passed"),
         "review_decisions": item.get("review_decisions", {}),
     } for item in history]
 
+    final_review = brain_report.get("final_independent_review") or {}
+    strategy = brain_report.get("normalised_strategy") or {}
+    creative = brain_report.get("normalised_creative_review") or {}
     brain_context = {
         "status": brain_report.get("status"),
         "all_models_completed": brain_report.get("all_models_completed"),
-        "priority_findings": (
-            (brain_report.get("final_independent_review") or {}).get("final_priority_findings", [])
-            or (brain_report.get("normalised_strategy") or {}).get("priority_findings", [])
-        )[:10],
-        "model_disagreements": (
-            (brain_report.get("final_independent_review") or {}).get("model_disagreements", [])
-        )[:5],
-        "research_stage_assessments": (
-            (brain_report.get("normalised_strategy") or {}).get("stage_assessments", [])
-        )[:6],
-        "creative_stage_assessments": (
-            (brain_report.get("normalised_creative_review") or {}).get("stage_assessments", [])
-        )[:12],
-        "roadmap": (
-            (brain_report.get("final_independent_review") or {}).get("final_roadmap", [])
-            or (brain_report.get("normalised_strategy") or {}).get("roadmap", [])
-        )[:10],
-        "reasons_to_hold": (
-            (brain_report.get("final_independent_review") or {}).get("reasons_to_hold", [])
-        )[:8],
+        "priority_findings": _compact_text_items(
+            final_review.get("final_priority_findings") or strategy.get("priority_findings"), 4, 220
+        ),
+        "model_disagreements": _compact_text_items(final_review.get("model_disagreements"), 3, 220),
+        "research_stage_assessments": _compact_stage_assessments(strategy.get("stage_assessments"), 4),
+        "creative_stage_assessments": _compact_stage_assessments(creative.get("stage_assessments"), 4),
+        "roadmap": _compact_text_items(final_review.get("final_roadmap") or strategy.get("roadmap"), 4, 220),
+        "reasons_to_hold": _compact_text_items(final_review.get("reasons_to_hold"), 3, 180),
     }
 
     code_context = {}
@@ -222,7 +250,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
         path = root / relative
         if path.is_file():
             source = path.read_text(encoding="utf-8")
-            code_context[relative] = source[:300] + "\n... middle omitted ...\n" + source[-700:]
+            code_context[relative] = source[:300] + "\n... omitted ...\n" + source[-700:]
     relevant_tests = [
         "tests/test_continuous_improvement_engine.py",
         "tests/test_autonomous_brain_stack.py",
@@ -234,7 +262,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
     for relative in relevant_tests:
         path = root / relative
         if path.is_file():
-            test_context[relative] = path.read_text(encoding="utf-8")[-500:]
+            test_context[relative] = path.read_text(encoding="utf-8")[-350:]
     return {
         "latest_audit_findings": findings,
         "daily_three_model_brain": brain_context,
