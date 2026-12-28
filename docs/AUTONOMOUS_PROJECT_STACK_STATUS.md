@@ -12,29 +12,31 @@ Repository: https://github.com/briankuriah237-bit/automated-podcast
 5. **Stage reviews** — story, script, visual and sound artifacts are reviewed section by section. Incomplete review is a blocker.
 6. **Final output QC** — ffprobe/ffmpeg runtime, resolution, frame rate, stream-duration, black/frozen frame, silence, loudness, true peak and subtitle checks. Rights ledger and factual evidence are mandatory for release.
 7. **Learning and self-improvement** — project-level repair plans include acceptance tests and rollback. The weekly guarded engineer proposes small code patches, runs all tests and a static security scan, then requires independent DeepSeek and Qwen 14B approvals before a commit.
-8. **Automation workflows** — separate fast regression checks, manual model smoke test, manifest-triggered project workflow and weekly self-improvement workflow.
+8. **Autonomous topic selection** — a weekly scout searches public US investigative-story leads, has Qwen 7B assess originality, evidence feasibility, visual feasibility and audience demand, and creates a project manifest only when minimum source-diversity and official-record thresholds pass. The workflow then runs the selected project as a second job, so the topic scout does not depend on a human dispatching another workflow.
+9. **Automation workflows** — daily free research, weekly topic scouting, autonomous project execution, weekly guarded self-improvement, full studio validation, and independent engine/model regression workflows.
+10. **Production handoff** — a SHA-256-checksummed Runpod production bundle contains approved source metadata, claim-linked short evidence excerpts, outline, script, visual and audio plans, rights-register template and render settings. It does not create Runpod resources.
 
 ## Latest automated validation
 
-The fast engine regression run for commit `c357fabb13aa6b0e67a9f18d28e820bc822689a0` succeeded:
+The fast engine regression run [52278376039](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52278376039) on commit `14f047cc854b0ad777444f2f24f98b83f2a96f4e` succeeded:
 
 - Python compilation: passed.
-- Full repository root Python test suite: **79 passed**.
+- Full repository root Python test suite: **88 passed**.
 - `git diff --check`: passed.
 
-This validates local logic and mocked API/model paths; it does not prove that the real GGUF models have been downloaded or loaded.
+The suite covers source-verification provenance and quote matching, high-risk corroboration thresholds, subtitle/audio/video QC, missing-plan generation, checksummed production handoff, topic selection and duplication checks, and patch-policy restrictions.
 
 The full v9.8.0 studio ZIP had previously passed its separate package validation: 248 tests, plus 24 subtests. This is separate from the new cloud brain code.
 
 ## Not yet proven / not yet connected
 
-- Live Qwen7/Qwen14/DeepSeek download and llama.cpp CPU inference benchmark.
-- Complete project run using all three actual models and actual research URLs.
+- The first complete three-model CPU smoke test passed at run [52277601277](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52277601277). Qwen 7B measured 2.282 tokens/sec; Qwen 14B 1.028 tokens/sec; DeepSeek 7B 7.146 tokens/sec. All three returned valid JSON and inference cost was $0.
+- A complete project run that researches a real topic, drafts the full script, verifies all claims with live model inference, and creates a successful production handoff has not yet been completed.
 - Full final video rendering on a funded Runpod GPU with measured quality output.
 - Secure YouTube upload/publishing adapter and private channel analytics connection.
 - Restore drills and backup persistence for a finished project bundle across the GitHub workflow and Runpod production stages.
 
-The model benchmark workflow and project workflow are committed and ready for dispatch. No Runpod Pod or Serverless endpoint has been created. The last account check returned a zero Runpod balance and no active Pods/endpoints.
+The model benchmark, weekly topic scout, project workflow and self-improvement workflow are committed. The weekly topic scout runs at 04:50 UTC (07:50 Kenya time) on Mondays. It selects a project only if there are at least four source URLs across two or more hosts and at least one official/primary candidate. Candidate scores are provisional model assessments, not measured audience analytics. No Runpod Pod or Serverless endpoint has been created. The last account check returned a zero Runpod balance and no active Pods/endpoints.
 
 ## Operating interpretation
 
