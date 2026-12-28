@@ -164,6 +164,118 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(result["invalid_model_excerpts"][0]["reason"],
                          "excerpt_not_found_in_retrieved_source")
 
+    def test_three_model_fact_check_requires_independent_qwen_agreement(self):
+        class EnsembleBrain(FakeBrain):
+            supports_independent_review = True
+            def call_json(self, role, task, context, **kwargs):
+                if role == "fact_checker":
+                    data = {"claim_reviews": [{
+                        "claim_id": "c-consensus", "verdict": "supported", "confidence": 0.92,
+                        "evidence": [
+                            {"source_id": "primary", "exact_excerpt": "The filing records the agreement in 2022."},
+                            {"source_id": "news", "exact_excerpt": "The company disclosed the agreement in its 2022 filing."},
+                        ],
+                        "chronology_notes": [], "missing_evidence": [],
+                    }]}
+                else:
+                    data = {"independent_reviews": [{
+                        "claim_id": "c-consensus", "verdict": "supported", "confidence": 0.84,
+                        "disagreement_reason": "The excerpts support the date and event.",
+                        "issues": [],
+                    }]}
+                return SimpleNamespace(enabled=True, status="completed", data=data, error=None,
+                                       usage={"prompt_tokens": 100, "completion_tokens": 50})
+        sources = [
+            {"source_id": "primary", "publisher_host": "sec.gov",
+             "source_type_hint": "primary_or_official_candidate",
+             "text": "The filing records the agreement in 2022."},
+            {"source_id": "news", "publisher_host": "example-news.com",
+             "source_type_hint": "secondary_or_unknown",
+             "text": "The company disclosed the agreement in its 2022 filing."},
+        ]
+        result = verify_claims_with_brain(
+            [{"claim_id": "c-consensus", "text": "The company disclosed the agreement in 2022.",
+              "source_ids": ["primary", "news"]}],
+            sources, EnsembleBrain(),
+        )
+        review = result["claim_reviews"][0]
+        self.assertEqual(result["status"], "reviewed_with_support")
+        self.assertEqual(review["verdict"], "supported")
+        self.assertEqual(review["model_consensus"], "agreement")
+        self.assertEqual(review["second_model_verdict"], "supported")
+        self.assertAlmostEqual(review["confidence"], 0.84)
+        self.assertEqual(result["models_in_verification"], ["deepseek7", "qwen7"])
+
+    def test_three_model_fact_check_downgrades_model_disagreement(self):
+        class EnsembleBrain(FakeBrain):
+            supports_independent_review = True
+            def call_json(self, role, task, context, **kwargs):
+                if role == "fact_checker":
+                    data = {"claim_reviews": [{
+                        "claim_id": "c-conflict", "verdict": "supported", "confidence": 0.95,
+                        "evidence": [
+                            {"source_id": "primary", "exact_excerpt": "The filing records the agreement in 2022."},
+                            {"source_id": "news", "exact_excerpt": "The company disclosed the agreement in its 2022 filing."},
+                        ],
+                    }]}
+                else:
+                    data = {"independent_reviews": [{
+                        "claim_id": "c-conflict", "verdict": "contradicted", "confidence": 0.7,
+                        "disagreement_reason": "The cited documents refer to a different event.",
+                        "issues": ["Potential event mismatch."],
+                    }]}
+                return SimpleNamespace(enabled=True, status="completed", data=data, error=None, usage=None)
+        sources = [
+            {"source_id": "primary", "publisher_host": "sec.gov",
+             "source_type_hint": "primary_or_official_candidate",
+             "text": "The filing records the agreement in 2022."},
+            {"source_id": "news", "publisher_host": "example-news.com",
+             "source_type_hint": "secondary_or_unknown",
+             "text": "The company disclosed the agreement in its 2022 filing."},
+        ]
+        result = verify_claims_with_brain(
+            [{"claim_id": "c-conflict", "text": "The company disclosed the agreement in 2022.",
+              "source_ids": ["primary", "news"]}],
+            sources, EnsembleBrain(),
+        )
+        review = result["claim_reviews"][0]
+        self.assertEqual(result["status"], "needs_revision")
+        self.assertEqual(review["verdict"], "mixed")
+        self.assertEqual(review["model_consensus"], "verdict_conflict")
+        self.assertIn("Independent model review disagreed", " ".join(review["missing_evidence"]))
+
+    def test_three_model_fact_check_blocks_claim_when_second_model_unavailable(self):
+        class EnsembleBrain(FakeBrain):
+            supports_independent_review = True
+            def call_json(self, role, task, context, **kwargs):
+                if role == "fact_checker":
+                    return SimpleNamespace(enabled=True, status="completed", data={"claim_reviews": [{
+                        "claim_id": "c-down", "verdict": "supported", "confidence": 0.9,
+                        "evidence": [
+                            {"source_id": "primary", "exact_excerpt": "The filing records the agreement in 2022."},
+                            {"source_id": "news", "exact_excerpt": "The company disclosed the agreement in its 2022 filing."},
+                        ],
+                    }]}, error=None, usage=None)
+                return SimpleNamespace(enabled=False, status="local_model_unavailable", data=None,
+                                       error="model download unavailable", usage=None)
+        sources = [
+            {"source_id": "primary", "publisher_host": "sec.gov",
+             "source_type_hint": "primary_or_official_candidate",
+             "text": "The filing records the agreement in 2022."},
+            {"source_id": "news", "publisher_host": "example-news.com",
+             "source_type_hint": "secondary_or_unknown",
+             "text": "The company disclosed the agreement in its 2022 filing."},
+        ]
+        result = verify_claims_with_brain(
+            [{"claim_id": "c-down", "text": "The company disclosed the agreement in 2022.",
+              "source_ids": ["primary", "news"]}],
+            sources, EnsembleBrain(),
+        )
+        self.assertEqual(result["status"], "needs_revision")
+        self.assertEqual(result["claim_reviews"][0]["verdict"], "insufficient")
+        self.assertEqual(result["claim_reviews"][0]["model_consensus"], "second_opinion_unavailable")
+        self.assertEqual(len(result["independent_second_opinion_failures"]), 1)
+
     def test_brain_unavailable_never_marks_claims_supported(self):
         result = verify_claims_with_brain(
             [{"claim_id": "c1", "text": "A statement."}],
