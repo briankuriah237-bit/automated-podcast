@@ -1,0 +1,209 @@
+{
+  "generated_at": "2026-12-28T09:26:04+00:00",
+  "archive": "US_Investigative_Documentary_Studio_v9.8.0.zip",
+  "valid_zip": true,
+  "file_count": 277,
+  "python_file_count": 107,
+  "test_file_count": 34,
+  "stage_coverage": {
+    "00_START_HERE": 10,
+    "01_RESEARCH": 9,
+    "02_SCRIPT": 3,
+    "03_VISUALS": 3,
+    "04_AUDIO": 2,
+    "05_EDITING": 17,
+    "06_QUALITY_CONTROL": 1,
+    "07_RUNPOD": 11,
+    "08_YOUTUBE": 23,
+    "09_RECOVERY": 5,
+    "10_ORCHESTRATION": 2,
+    "11_DISTRIBUTION": 3
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "code": "capability_not_detected",
+      "stage": "00_START_HERE",
+      "capability": "operator_runbook",
+      "message": "Static scan did not detect 'operator_runbook' evidence in 00_START_HERE."
+    },
+    {
+      "severity": "low",
+      "code": "capability_not_detected",
+      "stage": "01_RESEARCH",
+      "capability": "source_register",
+      "message": "Static scan did not detect 'source_register' evidence in 01_RESEARCH."
+    },
+    {
+      "severity": "low",
+      "code": "capability_not_detected",
+      "stage": "03_VISUALS",
+      "capability": "thumbnail_packaging",
+      "message": "Static scan did not detect 'thumbnail_packaging' evidence in 03_VISUALS."
+    },
+    {
+      "severity": "low",
+      "code": "capability_not_detected",
+      "stage": "06_QUALITY_CONTROL",
+      "capability": "automated_validation",
+      "message": "Static scan did not detect 'automated_validation' evidence in 06_QUALITY_CONTROL."
+    },
+    {
+      "severity": "low",
+      "code": "capability_not_detected",
+      "stage": "10_ORCHESTRATION",
+      "capability": "retry_and_resume",
+      "message": "Static scan did not detect 'retry_and_resume' evidence in 10_ORCHESTRATION."
+    },
+    {
+      "severity": "low",
+      "code": "capability_not_detected",
+      "stage": "11_DISTRIBUTION",
+      "capability": "package_metadata",
+      "message": "Static scan did not detect 'package_metadata' evidence in 11_DISTRIBUTION."
+    },
+    {
+      "severity": "low",
+      "code": "capability_not_detected",
+      "stage": "11_DISTRIBUTION",
+      "capability": "delivery_validation",
+      "message": "Static scan did not detect 'delivery_validation' evidence in 11_DISTRIBUTION."
+    }
+  ],
+  "stage_capabilities": {
+    "00_START_HERE": {
+      "checks": {
+        "setup_and_configuration": true,
+        "operator_runbook": false
+      },
+      "matched": 1,
+      "expected": 2,
+      "coverage_percent": 50.0,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "01_RESEARCH": {
+      "checks": {
+        "source_register": false,
+        "evidence_and_claim_verification": true,
+        "primary_record_strategy": true
+      },
+      "matched": 2,
+      "expected": 3,
+      "coverage_percent": 66.7,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "02_SCRIPT": {
+      "checks": {
+        "story_structure": true,
+        "fact_linkage": true,
+        "retention_design": true
+      },
+      "matched": 3,
+      "expected": 3,
+      "coverage_percent": 100.0,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "03_VISUALS": {
+      "checks": {
+        "visual_asset_workflow": true,
+        "rights_and_provenance": true,
+        "thumbnail_packaging": false
+      },
+      "matched": 2,
+      "expected": 3,
+      "coverage_percent": 66.7,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "04_AUDIO": {
+      "checks": {
+        "narration_workflow": true,
+        "sound_mix_and_loudness": true,
+        "caption_alignment": true
+      },
+      "matched": 3,
+      "expected": 3,
+      "coverage_percent": 100.0,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "05_EDITING": {
+      "checks": {
+        "timeline_and_render": true,
+        "motion_and_compositing": true,
+        "editorial_pacing": true
+      },
+      "matched": 3,
+      "expected": 3,
+      "coverage_percent": 100.0,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "06_QUALITY_CONTROL": {
+      "checks": {
+        "automated_validation": false,
+        "audio_video_checks": true,
+        "approval_and_blocking_gate": true
+      },
+      "matched": 2,
+      "expected": 3,
+      "coverage_percent": 66.7,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "07_RUNPOD": {
+      "checks": {
+        "container_or_worker": true,
+        "gpu_runtime": true,
+        "cost_or_shutdown_control": true
+      },
+      "matched": 3,
+      "expected": 3,
+      "coverage_percent": 100.0,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "08_YOUTUBE": {
+      "checks": {
+        "upload_workflow": true,
+        "metadata_packaging": true,
+        "captions_and_accessibility": true
+      },
+      "matched": 3,
+      "expected": 3,
+      "coverage_percent": 100.0,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "09_RECOVERY": {
+      "checks": {
+        "backup_workflow": true,
+        "restore_test": true,
+        "checkpointing": true
+      },
+      "matched": 3,
+      "expected": 3,
+      "coverage_percent": 100.0,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "10_ORCHESTRATION": {
+      "checks": {
+        "pipeline_orchestration": true,
+        "retry_and_resume": false,
+        "observability": true
+      },
+      "matched": 2,
+      "expected": 3,
+      "coverage_percent": 66.7,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    },
+    "11_DISTRIBUTION": {
+      "checks": {
+        "final_delivery": true,
+        "package_metadata": false,
+        "delivery_validation": false
+      },
+      "matched": 1,
+      "expected": 3,
+      "coverage_percent": 33.3,
+      "assessment": "static_indicator_only_not_a_functional_test"
+    }
+  },
+  "stage_capability_coverage_percent": 80.0,
+  "health_score": 100,
+  "status": "needs_attention"
+}

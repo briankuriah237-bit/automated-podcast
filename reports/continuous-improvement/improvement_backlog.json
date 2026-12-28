@@ -1,0 +1,65 @@
+[
+  {
+    "priority": "P1",
+    "area": "research_provider_reliability",
+    "problem": "47 public search requests failed.",
+    "next_action": "Use recorded provider/channel/query errors to add retry policy, alternative provider routing and provider-health metrics.",
+    "auto_fix": false
+  },
+  {
+    "priority": "P2",
+    "area": "00_START_HERE",
+    "problem": "Static scan did not detect 'operator_runbook' evidence in 00_START_HERE.",
+    "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
+    "auto_fix": false
+  },
+  {
+    "priority": "P2",
+    "area": "01_RESEARCH",
+    "problem": "Static scan did not detect 'source_register' evidence in 01_RESEARCH.",
+    "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
+    "auto_fix": false
+  },
+  {
+    "priority": "P2",
+    "area": "03_VISUALS",
+    "problem": "Static scan did not detect 'thumbnail_packaging' evidence in 03_VISUALS.",
+    "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
+    "auto_fix": false
+  },
+  {
+    "priority": "P2",
+    "area": "06_QUALITY_CONTROL",
+    "problem": "Static scan did not detect 'automated_validation' evidence in 06_QUALITY_CONTROL.",
+    "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
+    "auto_fix": false
+  },
+  {
+    "priority": "P2",
+    "area": "10_ORCHESTRATION",
+    "problem": "Static scan did not detect 'retry_and_resume' evidence in 10_ORCHESTRATION.",
+    "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
+    "auto_fix": false
+  },
+  {
+    "priority": "P2",
+    "area": "11_DISTRIBUTION",
+    "problem": "Static scan did not detect 'package_metadata' evidence in 11_DISTRIBUTION.",
+    "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
+    "auto_fix": false
+  },
+  {
+    "priority": "P2",
+    "area": "11_DISTRIBUTION",
+    "problem": "Static scan did not detect 'delivery_validation' evidence in 11_DISTRIBUTION.",
+    "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
+    "auto_fix": false
+  },
+  {
+    "priority": "P2",
+    "area": "technique_evaluation",
+    "problem": "New public techniques and tools require practical evaluation before adoption.",
+    "next_action": "Select candidates by evidence quality, rights, security, compatibility and cost; benchmark against the current baseline in an isolated environment.",
+    "auto_fix": false
+  }
+]

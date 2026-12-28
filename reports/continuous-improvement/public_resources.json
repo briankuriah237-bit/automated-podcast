@@ -1,0 +1,1032 @@
+{
+  "generated_at": "2026-12-28T09:25:52+00:00",
+  "engine_version": "2.0.0",
+  "status": "degraded",
+  "mode": "free_public_research_no_gpu",
+  "areas_queried": [
+    "01_research",
+    "02_story_development",
+    "03_scriptwriting",
+    "04_visual_research",
+    "05_thumbnail_title",
+    "06_narration",
+    "07_editing",
+    "08_audio",
+    "09_quality_control",
+    "10_youtube_publishing",
+    "11_analytics_learning",
+    "12_reliability_security"
+  ],
+  "areas_with_results": [
+    "01_research",
+    "04_visual_research",
+    "08_audio",
+    "12_reliability_security"
+  ],
+  "search_calls": {
+    "text": 39,
+    "news": 12
+  },
+  "resource_count": 10,
+  "error_count": 47,
+  "empty_query_count": 0,
+  "resources": [
+    {
+      "area": "12_reliability_security",
+      "title": "Anchore SBOM tracks software supply chain issues",
+      "summary": "Anchore announced the next phase of its SBOM strategy with the release of Anchore SBOM. With the addition of Anchore SBOM, Anchore Enterprise now provides a centralized platform for viewing, managing ...",
+      "url": "https://helpnetsecurity.com/2025/05/21/anchore-sbom/",
+      "domain": "helpnetsecurity.com",
+      "search_channel": "news",
+      "search_query": "software supply chain security CI CD dependency pinning SBOM provenance",
+      "published": "2025-05-21T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:25:37+00:00",
+      "score": 43,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 12,
+        "freshness_hint_0_15": 9,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 586,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "12_reliability_security",
+      "title": "Frontier AI is rewriting the economics of software supply chain security",
+      "summary": "The significance of Anthropic’s Mythos lies less in the model itself than in the broader shift it represents. AI is now capable of autonomously discovering vulnerabilities across large codebases, ...",
+      "url": "https://venturebeat.com/security/frontier-ai-is-rewriting-the-economics-of-software-supply-chain-security",
+      "domain": "venturebeat.com",
+      "search_channel": "news",
+      "search_query": "software supply chain security CI CD dependency pinning SBOM provenance",
+      "published": "2026-06-25T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:25:37+00:00",
+      "score": 43,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 12,
+        "freshness_hint_0_15": 9,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 186,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "12_reliability_security",
+      "title": "AI is changing the economics of software supply chain attacks",
+      "summary": "Attackers are increasingly moving upstream, targeting the systems that build and distribute code rather than the applications that emerge from them. CI/CD pipelines, package registries including npm ...",
+      "url": "https://venturebeat.com/security/ai-is-changing-the-economics-of-software-supply-chain-attacks",
+      "domain": "venturebeat.com",
+      "search_channel": "news",
+      "search_query": "software supply chain security CI CD dependency pinning SBOM provenance",
+      "published": "2026-09-15T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:25:37+00:00",
+      "score": 43,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 9,
+        "freshness_hint_0_15": 12,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 104,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "08_audio",
+      "title": "Dialogue Intelligibility Issues Explained By AES",
+      "summary": "The AES Technical Committee on Broadcast and Online Delivery has updated its loudness website with new content providing an overview of dialogue intelligibility in the media industry. Building on the ...",
+      "url": "https://rbr.com/dialogue-intelligibility-issues-explained-by-aes/",
+      "domain": "rbr.com",
+      "search_channel": "news",
+      "search_query": "documentary audio post production dialogue intelligibility loudness standards",
+      "published": "2026-11-20T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:24:26+00:00",
+      "score": 43,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 9,
+        "freshness_hint_0_15": 12,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 38,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "08_audio",
+      "title": "AES Adds Dialogue Intelligibility to Loudness Website",
+      "summary": "The professional video industry's #1 source for news, trends and product and tech information. Sign up below. * To subscribe, you must consent to Future’s privacy policy. Building on its “Improving ...",
+      "url": "https://tvtechnology.com/standards/aes-adds-dialogue-intelligibility-to-loudness-website",
+      "domain": "tvtechnology.com",
+      "search_channel": "news",
+      "search_query": "documentary audio post production dialogue intelligibility loudness standards",
+      "published": "2026-11-18T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:24:26+00:00",
+      "score": 43,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 9,
+        "freshness_hint_0_15": 12,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 40,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "04_visual_research",
+      "title": "Arkivism Is a Searchable Archive of More Than Four Million Free Public Domain Images",
+      "summary": "A new website called Arkivism aims to make searching for historical imagery considerably easier by bringing more than four million public domain images and videos together in one place. The ...",
+      "url": "https://petapixel.com/2026/11/27/arkivism-is-a-searchable-archive-of-more-than-four-million-free-public-domain-images/",
+      "domain": "petapixel.com",
+      "search_channel": "news",
+      "search_query": "historical archival footage public domain image research licensing provenance",
+      "published": "2026-11-27T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:23:20+00:00",
+      "score": 43,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 9,
+        "freshness_hint_0_15": 12,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 31,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "12_reliability_security",
+      "title": "Key Questions That Reveal Whether An SBOM Really Reduces Risk",
+      "summary": "This voice experience is generated by AI. Learn more. This voice experience is generated by AI. Learn more. A software bill of materials gives businesses visibility into the components and ...",
+      "url": "https://forbes.com/councils/forbestechcouncil/2026/10/09/key-questions-that-reveal-whether-an-sbom-really-reduces-risk/",
+      "domain": "forbes.com",
+      "search_channel": "news",
+      "search_query": "software supply chain security CI CD dependency pinning SBOM provenance",
+      "published": "2026-10-09T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:25:37+00:00",
+      "score": 40,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 6,
+        "freshness_hint_0_15": 12,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 80,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "08_audio",
+      "title": "Nugen Audio Unveils VisLM 3 Loudness Metering",
+      "summary": "NASHVILLE, Tenn.—Nugen Audio featured its newly launched VisLM 3 loudness metering solution at the just-concluded AES Show Nashville 2026. The latest version of VisLM introduces an expanded feature ...",
+      "url": "https://tvtechnology.com/production/nugen-audio-unveils-vislm-3-loudness-metering",
+      "domain": "tvtechnology.com",
+      "search_channel": "news",
+      "search_query": "documentary audio post production dialogue intelligibility loudness standards",
+      "published": "2026-11-02T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:24:26+00:00",
+      "score": 40,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 6,
+        "freshness_hint_0_15": 12,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 56,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "08_audio",
+      "title": "AES Dials In on Dialogue Intelligibility",
+      "summary": "The professional video industry's #1 source for news, trends and product and tech information. Sign up below. * To subscribe, you must consent to Future’s privacy policy. Based on the group’s ...",
+      "url": "https://tvtechnology.com/standards/aes-dials-in-on-dialogue-intelligibility",
+      "domain": "tvtechnology.com",
+      "search_channel": "news",
+      "search_query": "documentary audio post production dialogue intelligibility loudness standards",
+      "published": "2026-10-29T00:00:00+00:00",
+      "observed_at": "2026-12-28T09:24:26+00:00",
+      "score": 40,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 6,
+        "freshness_hint_0_15": 12,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 60,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    },
+    {
+      "area": "01_research",
+      "title": "Inside the anti-climate campaign against researchers",
+      "summary": "Conservative organizations are filing open records requests by the dozens at public universities, demanding emails, research drafts, correspondence with law firms and other documents from academics studying climate change. Targets and their allies say it ...",
+      "url": "https://politico.com/news/2026/09/28/climate-science-conservative-documents-universities-01065669",
+      "domain": "politico.com",
+      "search_channel": "news",
+      "search_query": "investigative research primary documents source verification triangulation",
+      "published": "2026-09-28T19:24:00+00:00",
+      "observed_at": "2026-12-28T09:22:39+00:00",
+      "score": 38,
+      "components": {
+        "domain_authority_hint_0_25": 7,
+        "source_type_hint_0_25": 5,
+        "query_relevance_0_25": 4,
+        "freshness_hint_0_15": 12,
+        "metadata_completeness_0_10": 10
+      },
+      "source_type": "secondary_or_unknown",
+      "age_days": 90,
+      "scoring_notice": "Heuristic discovery priority only; not evidence verification or endorsement.",
+      "verification_status": "unverified_lead",
+      "rights_status": "unknown_requires_review",
+      "adoption_status": "not_approved"
+    }
+  ],
+  "errors": [
+    {
+      "provider": "ddgs",
+      "area": "01_research",
+      "channel": "text",
+      "query": "investigative research primary documents source verification triangulation",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "01_research",
+      "channel": "text",
+      "query": "FOIA public records court filings SEC EDGAR archives congressional records",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "01_research",
+      "channel": "text",
+      "query": "OSINT geolocation chronology evidence provenance verification tools",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "01_research",
+      "channel": "text",
+      "query": "documentary research fact checking claim evidence conflict detection",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "02_story_development",
+      "channel": "text",
+      "query": "documentary story originality demand audience competition scoring framework",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "02_story_development",
+      "channel": "news",
+      "query": "documentary story originality demand audience competition scoring framework",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "02_story_development",
+      "channel": "text",
+      "query": "long form documentary narrative structure character stakes turning points",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "02_story_development",
+      "channel": "text",
+      "query": "YouTube documentary topic demand competition underserved angle research",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "03_scriptwriting",
+      "channel": "text",
+      "query": "investigative documentary script writing narrative pacing retention techniques",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "03_scriptwriting",
+      "channel": "news",
+      "query": "investigative documentary script writing narrative pacing retention techniques",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "03_scriptwriting",
+      "channel": "text",
+      "query": "documentary fact checking citations legal review defamation editorial standards",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "03_scriptwriting",
+      "channel": "text",
+      "query": "long form video audience retention chapter structure open loops storytelling",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "04_visual_research",
+      "channel": "text",
+      "query": "historical archival footage public domain image research licensing provenance",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "04_visual_research",
+      "channel": "text",
+      "query": "documentary visual storytelling maps data visualization evidence graphics",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "04_visual_research",
+      "channel": "text",
+      "query": "open source image restoration upscaling denoising archival video enhancement",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "05_thumbnail_title",
+      "channel": "text",
+      "query": "YouTube thumbnail title packaging experiment CTR official creator guidance",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "05_thumbnail_title",
+      "channel": "news",
+      "query": "YouTube thumbnail title packaging experiment CTR official creator guidance",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "05_thumbnail_title",
+      "channel": "text",
+      "query": "documentary thumbnail visual hierarchy typography compositing design research",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "05_thumbnail_title",
+      "channel": "text",
+      "query": "YouTube title testing audience packaging experiments case study",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "06_narration",
+      "channel": "text",
+      "query": "expressive text to speech prosody voice quality open source benchmark",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "06_narration",
+      "channel": "news",
+      "query": "expressive text to speech prosody voice quality open source benchmark",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "06_narration",
+      "channel": "text",
+      "query": "speech alignment word timestamps diarization subtitles benchmark research",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "06_narration",
+      "channel": "text",
+      "query": "documentary narration audio performance recording mastering standards",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "07_editing",
+      "channel": "text",
+      "query": "professional documentary editing workflow pacing J cuts L cuts sound design",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "07_editing",
+      "channel": "news",
+      "query": "professional documentary editing workflow pacing J cuts L cuts sound design",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "07_editing",
+      "channel": "text",
+      "query": "FFmpeg video editing color management optical flow interpolation benchmark",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "07_editing",
+      "channel": "text",
+      "query": "open source nonlinear video editor compositing motion graphics pipeline",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "07_editing",
+      "channel": "text",
+      "query": "documentary editing scene rhythm b roll evidence graphics workflow",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "08_audio",
+      "channel": "text",
+      "query": "documentary audio post production dialogue intelligibility loudness standards",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "08_audio",
+      "channel": "text",
+      "query": "EBU R128 ITU BS.1770 true peak loudness measurement audio mastering",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "08_audio",
+      "channel": "text",
+      "query": "noise reduction room tone dialogue restoration audio quality benchmark",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "09_quality_control",
+      "channel": "text",
+      "query": "automated video QC black frames freeze detection audio sync silence clipping",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "09_quality_control",
+      "channel": "news",
+      "query": "automated video QC black frames freeze detection audio sync silence clipping",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "09_quality_control",
+      "channel": "text",
+      "query": "video technical quality assurance subtitle accuracy spelling visual defects",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "09_quality_control",
+      "channel": "text",
+      "query": "automated media validation regression testing render reproducibility",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "10_youtube_publishing",
+      "channel": "text",
+      "query": "YouTube Data API resumable upload thumbnails captions official documentation",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "10_youtube_publishing",
+      "channel": "news",
+      "query": "YouTube Data API resumable upload thumbnails captions official documentation",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "10_youtube_publishing",
+      "channel": "text",
+      "query": "YouTube metadata chapters descriptions accessibility captions publishing",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "10_youtube_publishing",
+      "channel": "text",
+      "query": "YouTube policies reused repetitive content advertiser friendly guidelines official",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "11_analytics_learning",
+      "channel": "text",
+      "query": "YouTube Analytics API impressions click through retention audience official",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "11_analytics_learning",
+      "channel": "news",
+      "query": "YouTube Analytics API impressions click through retention audience official",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "11_analytics_learning",
+      "channel": "text",
+      "query": "YouTube experiments thumbnail test learn analytics decision framework",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "11_analytics_learning",
+      "channel": "text",
+      "query": "documentary channel analytics cohort retention subscriber conversion research",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "12_reliability_security",
+      "channel": "text",
+      "query": "software supply chain security CI CD dependency pinning SBOM provenance",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "12_reliability_security",
+      "channel": "text",
+      "query": "backup restore disaster recovery immutable backup restore test best practices",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "12_reliability_security",
+      "channel": "text",
+      "query": "AI agent prompt injection sandbox least privilege secure automation",
+      "error": "DDGSException: No results found."
+    },
+    {
+      "provider": "ddgs",
+      "area": "12_reliability_security",
+      "channel": "text",
+      "query": "reproducible builds test coverage observability incident postmortem",
+      "error": "DDGSException: No results found."
+    }
+  ],
+  "query_outcomes": [
+    {
+      "area": "01_research",
+      "channel": "text",
+      "query": "investigative research primary documents source verification triangulation",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "01_research",
+      "channel": "news",
+      "query": "investigative research primary documents source verification triangulation",
+      "status": "ok",
+      "result_count": 1,
+      "normalized_count": 1
+    },
+    {
+      "area": "01_research",
+      "channel": "text",
+      "query": "FOIA public records court filings SEC EDGAR archives congressional records",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "01_research",
+      "channel": "text",
+      "query": "OSINT geolocation chronology evidence provenance verification tools",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "01_research",
+      "channel": "text",
+      "query": "documentary research fact checking claim evidence conflict detection",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "02_story_development",
+      "channel": "text",
+      "query": "documentary story originality demand audience competition scoring framework",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "02_story_development",
+      "channel": "news",
+      "query": "documentary story originality demand audience competition scoring framework",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "02_story_development",
+      "channel": "text",
+      "query": "long form documentary narrative structure character stakes turning points",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "02_story_development",
+      "channel": "text",
+      "query": "YouTube documentary topic demand competition underserved angle research",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "03_scriptwriting",
+      "channel": "text",
+      "query": "investigative documentary script writing narrative pacing retention techniques",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "03_scriptwriting",
+      "channel": "news",
+      "query": "investigative documentary script writing narrative pacing retention techniques",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "03_scriptwriting",
+      "channel": "text",
+      "query": "documentary fact checking citations legal review defamation editorial standards",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "03_scriptwriting",
+      "channel": "text",
+      "query": "long form video audience retention chapter structure open loops storytelling",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "04_visual_research",
+      "channel": "text",
+      "query": "historical archival footage public domain image research licensing provenance",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "04_visual_research",
+      "channel": "news",
+      "query": "historical archival footage public domain image research licensing provenance",
+      "status": "ok",
+      "result_count": 1,
+      "normalized_count": 1
+    },
+    {
+      "area": "04_visual_research",
+      "channel": "text",
+      "query": "documentary visual storytelling maps data visualization evidence graphics",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "04_visual_research",
+      "channel": "text",
+      "query": "open source image restoration upscaling denoising archival video enhancement",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "05_thumbnail_title",
+      "channel": "text",
+      "query": "YouTube thumbnail title packaging experiment CTR official creator guidance",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "05_thumbnail_title",
+      "channel": "news",
+      "query": "YouTube thumbnail title packaging experiment CTR official creator guidance",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "05_thumbnail_title",
+      "channel": "text",
+      "query": "documentary thumbnail visual hierarchy typography compositing design research",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "05_thumbnail_title",
+      "channel": "text",
+      "query": "YouTube title testing audience packaging experiments case study",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "06_narration",
+      "channel": "text",
+      "query": "expressive text to speech prosody voice quality open source benchmark",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "06_narration",
+      "channel": "news",
+      "query": "expressive text to speech prosody voice quality open source benchmark",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "06_narration",
+      "channel": "text",
+      "query": "speech alignment word timestamps diarization subtitles benchmark research",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "06_narration",
+      "channel": "text",
+      "query": "documentary narration audio performance recording mastering standards",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "07_editing",
+      "channel": "text",
+      "query": "professional documentary editing workflow pacing J cuts L cuts sound design",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "07_editing",
+      "channel": "news",
+      "query": "professional documentary editing workflow pacing J cuts L cuts sound design",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "07_editing",
+      "channel": "text",
+      "query": "FFmpeg video editing color management optical flow interpolation benchmark",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "07_editing",
+      "channel": "text",
+      "query": "open source nonlinear video editor compositing motion graphics pipeline",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "07_editing",
+      "channel": "text",
+      "query": "documentary editing scene rhythm b roll evidence graphics workflow",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "08_audio",
+      "channel": "text",
+      "query": "documentary audio post production dialogue intelligibility loudness standards",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "08_audio",
+      "channel": "news",
+      "query": "documentary audio post production dialogue intelligibility loudness standards",
+      "status": "ok",
+      "result_count": 4,
+      "normalized_count": 4
+    },
+    {
+      "area": "08_audio",
+      "channel": "text",
+      "query": "EBU R128 ITU BS.1770 true peak loudness measurement audio mastering",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "08_audio",
+      "channel": "text",
+      "query": "noise reduction room tone dialogue restoration audio quality benchmark",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "09_quality_control",
+      "channel": "text",
+      "query": "automated video QC black frames freeze detection audio sync silence clipping",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "09_quality_control",
+      "channel": "news",
+      "query": "automated video QC black frames freeze detection audio sync silence clipping",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "09_quality_control",
+      "channel": "text",
+      "query": "video technical quality assurance subtitle accuracy spelling visual defects",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "09_quality_control",
+      "channel": "text",
+      "query": "automated media validation regression testing render reproducibility",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "10_youtube_publishing",
+      "channel": "text",
+      "query": "YouTube Data API resumable upload thumbnails captions official documentation",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "10_youtube_publishing",
+      "channel": "news",
+      "query": "YouTube Data API resumable upload thumbnails captions official documentation",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "10_youtube_publishing",
+      "channel": "text",
+      "query": "YouTube metadata chapters descriptions accessibility captions publishing",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "10_youtube_publishing",
+      "channel": "text",
+      "query": "YouTube policies reused repetitive content advertiser friendly guidelines official",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "11_analytics_learning",
+      "channel": "text",
+      "query": "YouTube Analytics API impressions click through retention audience official",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "11_analytics_learning",
+      "channel": "news",
+      "query": "YouTube Analytics API impressions click through retention audience official",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "11_analytics_learning",
+      "channel": "text",
+      "query": "YouTube experiments thumbnail test learn analytics decision framework",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "11_analytics_learning",
+      "channel": "text",
+      "query": "documentary channel analytics cohort retention subscriber conversion research",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "12_reliability_security",
+      "channel": "text",
+      "query": "software supply chain security CI CD dependency pinning SBOM provenance",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "12_reliability_security",
+      "channel": "news",
+      "query": "software supply chain security CI CD dependency pinning SBOM provenance",
+      "status": "ok",
+      "result_count": 4,
+      "normalized_count": 4
+    },
+    {
+      "area": "12_reliability_security",
+      "channel": "text",
+      "query": "backup restore disaster recovery immutable backup restore test best practices",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "12_reliability_security",
+      "channel": "text",
+      "query": "AI agent prompt injection sandbox least privilege secure automation",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    },
+    {
+      "area": "12_reliability_security",
+      "channel": "text",
+      "query": "reproducible builds test coverage observability incident postmortem",
+      "status": "error",
+      "result_count": 0,
+      "normalized_count": 0
+    }
+  ],
+  "guardrails": [
+    "Search results are discovery leads, not verified facts.",
+    "Authority and relevance are transparent heuristics, not factual confidence.",
+    "Do not download or execute discovered code or models automatically.",
+    "Check source dates, original documents, rights, licence, security, cost and compatibility before adoption."
+  ]
+}
