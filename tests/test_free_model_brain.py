@@ -71,6 +71,27 @@ class FreeModelBrainTests(unittest.TestCase):
     def test_14b_context_is_reduced_for_16gb_runner(self):
         self.assertEqual(MODEL_SPECS["qwen14"]["context"], 4096)
 
+    def test_smoke_test_routes_through_all_three_models_sequentially(self):
+        calls = []
+        def fake_call(role, task, context, **kwargs):
+            calls.append(role)
+            return type("Result", (), {
+                "status": "completed",
+                "data": {"ok": True},
+                "error": None,
+                "usage": {"completion_tokens": 12, "tokens_per_second": 2.0},
+                "enabled": True,
+            })()
+        with tempfile.TemporaryDirectory() as tmp:
+            brain = FreeModelBrain(cache_root=Path(tmp) / "cache")
+            with patch.object(brain, "call_json", side_effect=fake_call):
+                report = brain.smoke_test()
+            brain.close()
+        self.assertEqual(calls, ["research_director", "story_editor", "fact_checker"])
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["models_tested"], 3)
+        self.assertEqual(report["inference_cost_usd"], 0.0)
+
     def test_close_removes_temporary_model_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "cache"
