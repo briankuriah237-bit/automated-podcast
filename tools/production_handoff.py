@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from tools.documentary_output_qc import inspect_rights_ledger
+
 REQUIRED = {
     "source_register.json": "source_register",
     "source_verification.json": "source_verification",
@@ -122,7 +124,11 @@ def build_handoff(project_dir: Path, manifest_path: Path, output_path: Path) -> 
         factual_gate = "passed_ai_assessment_requires_editorial_legal_review"
 
     required_asset_count = len(asset_requirements)
-    rights_gate = "blocked_unacquired_assets" if required_asset_count else "blocked_unverified_visual_plan"
+    rights_ledger_path = project_dir / "asset_rights_register_template.csv"
+    rights_ledger_validation = inspect_rights_ledger(rights_ledger_path if rights_ledger_path.is_file() else None)
+    rights_gate = "cleared" if rights_ledger_validation.get("status") == "cleared" else (
+        "blocked_unacquired_assets" if required_asset_count else "blocked_unverified_visual_plan"
+    )
     job = {
         "schema_version": "1.0",
         "project_id": manifest.get("project_id") or project_dir.name,
@@ -157,6 +163,7 @@ def build_handoff(project_dir: Path, manifest_path: Path, output_path: Path) -> 
         "asset_rights_gate": {
             "status": rights_gate,
             "asset_search_requirement_count": required_asset_count,
+            "rights_ledger_validation": rights_ledger_validation,
             "required_fields_per_acquired_asset": [
                 "source_url", "creator_or_rights_holder", "licence_or_legal_basis",
                 "permission_scope", "attribution", "acquisition_timestamp", "scene_id",
