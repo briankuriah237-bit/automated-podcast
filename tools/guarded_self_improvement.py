@@ -81,6 +81,19 @@ def validate_patch(patch: str) -> tuple[bool, str, dict]:
     if len(patch.splitlines()) > 350:
         return False, "Patch exceeds 350 lines.", {}
     paths = extract_diff_paths(patch)
+    # Existing tests are append-only: a model may add a new regression test,
+    # but it cannot rewrite or remove existing assertions, fixtures or tests.
+    current_path = None
+    for diff_line in patch.splitlines():
+        if diff_line.startswith("--- a/"):
+            current_path = diff_line[6:].strip()
+        elif diff_line.startswith("--- /dev/null"):
+            current_path = None
+        elif diff_line.startswith("+++ b/"):
+            current_path = diff_line[6:].strip()
+        elif diff_line.startswith("-") and not diff_line.startswith("---"):
+            if current_path and current_path.startswith("tests/"):
+                return False, "Existing test files are append-only; patches may add tests but may not remove or rewrite existing test lines.", {}
     if not paths:
         return False, "Patch contains no unified-diff file headers.", {}
     if not paths.issubset(ALLOWED_FILES):
