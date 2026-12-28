@@ -23,6 +23,11 @@ class FreeModelBrainTests(unittest.TestCase):
         self.assertEqual(ROLE_MODEL["technical_director"], "deepseek7")
         self.assertEqual(ROLE_MODEL["topic_scout_backup"], "deepseek7")
         self.assertEqual(ROLE_MODEL["implementation_reviewer"], "qwen14")
+        self.assertEqual(ROLE_MODEL["fact_checker_second_opinion"], "qwen7")
+        self.assertEqual(ROLE_MODEL["brain_cycle_analyst"], "qwen7")
+        self.assertEqual(ROLE_MODEL["brain_cycle_creative"], "qwen14")
+        self.assertEqual(ROLE_MODEL["brain_cycle_critic"], "deepseek7")
+        self.assertTrue(FreeModelBrain.supports_independent_review)
         self.assertEqual(set(ROLE_MODEL.values()), {"qwen7", "qwen14", "deepseek7"})
 
     def test_health_has_zero_paid_inference(self):
