@@ -1,6 +1,10 @@
 name: Free AI Brain — Three Model CPU Benchmark
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/free-model-brain-smoke.yml'
   workflow_dispatch:
 
 permissions:
