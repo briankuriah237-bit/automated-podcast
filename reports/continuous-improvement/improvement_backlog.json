@@ -1,12 +1,5 @@
 [
   {
-    "priority": "P1",
-    "area": "research_provider_reliability",
-    "problem": "47 public search requests failed.",
-    "next_action": "Use recorded provider/channel/query errors to add retry policy, alternative provider routing and provider-health metrics.",
-    "auto_fix": false
-  },
-  {
     "priority": "P2",
     "area": "00_START_HERE",
     "problem": "Static scan did not detect 'operator_runbook' evidence in 00_START_HERE.",

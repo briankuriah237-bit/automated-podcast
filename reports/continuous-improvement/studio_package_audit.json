@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T09:26:04+00:00",
+  "generated_at": "2026-12-28T09:31:14+00:00",
   "archive": "US_Investigative_Documentary_Studio_v9.8.0.zip",
   "valid_zip": true,
   "file_count": 277,
@@ -18,6 +18,121 @@
     "09_RECOVERY": 5,
     "10_ORCHESTRATION": 2,
     "11_DISTRIBUTION": 3
+  },
+  "stage_file_samples": {
+    "00_START_HERE": [
+      "00_START_HERE/FIRST_RUN_PROMPT_US.md",
+      "00_START_HERE/FIRST_RUN_PROMPT_US_v9_2_6.md",
+      "00_START_HERE/FIRST_RUN_PROMPT_US_v9_2_7.md",
+      "00_START_HERE/FIRST_RUN_PROMPT_US_v9_2_8.md",
+      "00_START_HERE/FIRST_RUN_PROMPT_US_v9_3_0.md",
+      "00_START_HERE/FIRST_RUN_PROMPT_US_v9_5_0.md",
+      "00_START_HERE/FIRST_RUN_PROMPT_US_v9_5_8.md",
+      "00_START_HERE/README.md",
+      "00_START_HERE/VERSION.md",
+      "00_START_HERE/WINDOWS_CHROME_UPLOAD_QUICKSTART.md"
+    ],
+    "01_RESEARCH": [
+      "01_RESEARCH/00_us_topic_discovery.md",
+      "01_RESEARCH/RESEARCH_ENGINE.md",
+      "01_RESEARCH/evergreen_search_phrases_template.csv",
+      "01_RESEARCH/evidence_register.csv",
+      "01_RESEARCH/first_video_topic_scan_checklist.md",
+      "01_RESEARCH/research_dossier_template.md",
+      "01_RESEARCH/source_standards.md",
+      "01_RESEARCH/topic_candidates_template.csv",
+      "01_RESEARCH/topic_scout_prompt.md"
+    ],
+    "02_SCRIPT": [
+      "02_SCRIPT/25_minute_structure.md",
+      "02_SCRIPT/fact_check_template.json",
+      "02_SCRIPT/narration_script_template.md"
+    ],
+    "03_VISUALS": [
+      "03_VISUALS/asset_register.csv",
+      "03_VISUALS/shotlist.csv",
+      "03_VISUALS/visual_direction.md"
+    ],
+    "04_AUDIO": [
+      "04_AUDIO/narration_and_mix.md",
+      "04_AUDIO/pronunciation_dictionary_template.csv"
+    ],
+    "05_EDITING": [
+      "05_EDITING/ADVANCED_POST_PRODUCTION_STANDARD.md",
+      "05_EDITING/MOTION_GRAPHICS_GUIDE.md",
+      "05_EDITING/assets/sfx/README.md",
+      "05_EDITING/assets/sfx/cinematic_impact.wav",
+      "05_EDITING/assets/sfx/data_riser.wav",
+      "05_EDITING/assets/sfx/map_route_whoosh.wav",
+      "05_EDITING/assets/sfx/paper_reveal.wav",
+      "05_EDITING/assets/sfx/soft_whoosh.wav",
+      "05_EDITING/assets/sfx/timeline_tick.wav",
+      "05_EDITING/editing_and_delivery.md",
+      "05_EDITING/editorial_engine_template.json",
+      "05_EDITING/kdenlive_project_template.kdenlive",
+      "05_EDITING/motion_graphics_templates.json",
+      "05_EDITING/multishot_timeline_template.json",
+      "05_EDITING/sound_design_library_template.json",
+      "05_EDITING/timeline.csv",
+      "05_EDITING/timeline_authoring_guide.md"
+    ],
+    "06_QUALITY_CONTROL": [
+      "06_QUALITY_CONTROL/final_signoff.md"
+    ],
+    "07_RUNPOD": [
+      "07_RUNPOD/README.md",
+      "07_RUNPOD/README_REMOTE_WORKSTATION.md",
+      "07_RUNPOD/deploy/build-and-push-ghcr.yml",
+      "07_RUNPOD/deploy/build_image.sh",
+      "07_RUNPOD/deploy/runpod_env.example",
+      "07_RUNPOD/image/Dockerfile",
+      "07_RUNPOD/image/entrypoint.sh",
+      "07_RUNPOD/launch_checklist.md",
+      "07_RUNPOD/runpod_launch_plan.json",
+      "07_RUNPOD/runpod_setup.md",
+      "07_RUNPOD/session_ledger.csv"
+    ],
+    "08_YOUTUBE": [
+      "08_YOUTUBE/LEARNING_SYSTEM.md",
+      "08_YOUTUBE/README_METADATA_RESEARCH.md",
+      "08_YOUTUBE/THUMBNAIL_ASSESSMENT_v9.2.4.md",
+      "08_YOUTUBE/THUMBNAIL_ASSESSMENT_v9.2.5.md",
+      "08_YOUTUBE/THUMBNAIL_PRODUCTION.md",
+      "08_YOUTUBE/analytics/performance_review_template.json",
+      "08_YOUTUBE/channel_progress_template.json",
+      "08_YOUTUBE/learning/channel_baseline_template.json",
+      "08_YOUTUBE/learning/creator_benchmark_template.json",
+      "08_YOUTUBE/metadata_research.competitor_videos.csv",
+      "08_YOUTUBE/metadata_research.search_evidence.csv",
+      "08_YOUTUBE/metadata_research_agent_prompt.md",
+      "08_YOUTUBE/metadata_research_protocol.md",
+      "08_YOUTUBE/performance_learning_review.md",
+      "08_YOUTUBE/performance_log.csv",
+      "08_YOUTUBE/retention_plan_template.json",
+      "08_YOUTUBE/thumbnail_assets/README.md",
+      "08_YOUTUBE/thumbnail_quality_checklist.md",
+      "08_YOUTUBE/thumbnail_visual_system.md",
+      "08_YOUTUBE/upload_log.csv",
+      "08_YOUTUBE/upload_workflow.md",
+      "08_YOUTUBE/youtube_upload_package.example.json",
+      "08_YOUTUBE/ypp_readiness_checklist.md"
+    ],
+    "09_RECOVERY": [
+      "09_RECOVERY/ISSUE_TEMPLATE.md",
+      "09_RECOVERY/README.md",
+      "09_RECOVERY/REPAIR_POLICY.md",
+      "09_RECOVERY/WORKFLOW_INTEGRATION.md",
+      "09_RECOVERY/backup_restore_drill.md"
+    ],
+    "10_ORCHESTRATION": [
+      "10_ORCHESTRATION/README.md",
+      "10_ORCHESTRATION/STAGE_COMMANDS.md"
+    ],
+    "11_DISTRIBUTION": [
+      "11_DISTRIBUTION/README.md",
+      "11_DISTRIBUTION/shorts_moments_template.csv",
+      "11_DISTRIBUTION/shorts_posting_checklist.md"
+    ]
   },
   "findings": [
     {
