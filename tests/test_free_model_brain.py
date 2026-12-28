@@ -38,11 +38,9 @@ class FreeModelBrainTests(unittest.TestCase):
         self.assertEqual(value["verdict"], "supported")
 
     def test_reasoning_prefix_with_example_object_uses_final_json(self):
-        text = (
-            "<think>First consider an example {\\\"draft\\\": true}. "
-            "Now produce the final object.</think>\\n"
-            "{\\\"ok\\\": true, \\\"model\\\": \\\"deepseek\\\"}"
-        )
+        text = """<think>First consider an example {"draft": true}.
+Now produce the final object.</think>
+{"ok": true, "model": "deepseek"}"""
         self.assertEqual(
             FreeModelBrain.parse_json(text),
             {"ok": True, "model": "deepseek"},
