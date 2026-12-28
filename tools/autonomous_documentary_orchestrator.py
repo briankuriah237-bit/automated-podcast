@@ -298,6 +298,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "output": str(improvement_path),
     }
 
+    report["brain_usage"] = list(getattr(brain, "usage", []))
     report["publishable"] = not report["blockers"]
     report["status"] = "ready_for_publishing" if report["publishable"] else "autonomous_repair_required"
     report["autonomy_policy"] = (
