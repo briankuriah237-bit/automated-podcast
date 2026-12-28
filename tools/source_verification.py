@@ -448,8 +448,8 @@ def main():
     args = parser.parse_args()
     if not args.claims:
         parser.error("--claims is required")
-    from tools.runpod_ai_brain import RunpodAIBrain
-    report = run_dossier(args.claims, args.sources, args.output, RunpodAIBrain())
+    from tools.free_model_brain import FreeModelBrain
+    report = run_dossier(args.claims, args.sources, args.output, FreeModelBrain())
     print(json.dumps({
         "status": report["verification"]["status"],
         "sources_retrieved": report["sources_retrieved"],
