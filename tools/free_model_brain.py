@@ -31,7 +31,7 @@ MODEL_SPECS = {
     "qwen7": {
         "name": "Qwen2.5-7B-Instruct",
         "repo_id": "Qwen/Qwen2.5-7B-Instruct-GGUF",
-        "revision": "81712b7fbbb2cf9e40eca58e20d6d15a8f41e344",
+        "revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
         "files": [
             "qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
             "qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf",
@@ -60,7 +60,7 @@ MODEL_SPECS = {
     "deepseek7": {
         "name": "DeepSeek-R1-Distill-Qwen-7B",
         "repo_id": "bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF",
-        "revision": "3e96c9c6d250e67534ee31e188455d9a70b224b0",
+        "revision": "361004151d4f4f6b446dc5e6d46fbf4422a80d5f",
         "files": ["DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf"],
         "first_file": "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
         "expected_bytes": 4_900_000_000,
@@ -73,6 +73,7 @@ MODEL_SPECS = {
 ROLE_MODEL = {
     "research_director": "qwen7",
     "fact_checker": "deepseek7",
+    "fact_checker_second_opinion": "qwen7",
     "story_editor": "qwen14",
     "script_editor": "qwen14",
     "script_writer": "qwen14",
@@ -82,6 +83,9 @@ ROLE_MODEL = {
     "implementation_reviewer": "qwen14",
     "self_improvement_engineer": "qwen7",
     "performance_analyst": "qwen7",
+    "brain_cycle_analyst": "qwen7",
+    "brain_cycle_creative": "qwen14",
+    "brain_cycle_critic": "deepseek7",
 }
 
 SYSTEM_GUARDRAILS = """You are one specialist member of a three-model AI brain for a professional US investigative documentary studio.
@@ -107,6 +111,8 @@ class BrainResult:
     usage: dict[str, Any] | None = None
 
 class FreeModelBrain:
+    supports_independent_review = True
+
     def __init__(self, *, cache_root: str | Path | None = None,
                  server_image: str = LLAMA_CPP_IMAGE,
                  threads: int = 4, startup_timeout: int = 900,
@@ -246,18 +252,23 @@ class FreeModelBrain:
     def _chat(self, model_key: str, role: str, task: str, context: dict[str, Any],
               max_output_tokens: int, temperature: float) -> BrainResult:
         spec = MODEL_SPECS[model_key]
-        messages = [
-            {
-                "role": "system",
-                "content": SYSTEM_GUARDRAILS + "\n\nSPECIALIST LENS: "
-                           + MODEL_LENSES[model_key] + "\n\nTASK ROLE: " + role
-                           + ("\nYou are conducting an independent engineering review of a code change. Assess maintainability, reliability, tests, regression risk and production readiness. Never approve a change that weakens safeguards." if role == "implementation_reviewer" else ""),
-            },
-            {
+        role_detail = (
+            "\\nYou are conducting an independent engineering review of a code change. Assess maintainability, reliability, tests, regression risk and production readiness. Never approve a change that weakens safeguards."
+            if role == "implementation_reviewer" else ""
+        )
+        user_content = json.dumps({"task": task, "context": context}, ensure_ascii=False)
+        guardrails = SYSTEM_GUARDRAILS + "\\n\\nSPECIALIST LENS: " + MODEL_LENSES[model_key] + "\\n\\nTASK ROLE: " + role + role_detail
+        if model_key == "deepseek7":
+            # DeepSeek-R1's model card recommends a single user prompt rather than a system message.
+            messages = [{
                 "role": "user",
-                "content": json.dumps({"task": task, "context": context}, ensure_ascii=False),
-            },
-        ]
+                "content": guardrails + "\\n\\nThink carefully and skeptically. Keep internal reasoning private. Return only the final JSON object.\\n\\n" + user_content,
+            }]
+        else:
+            messages = [
+                {"role": "system", "content": guardrails},
+                {"role": "user", "content": user_content},
+            ]
         estimated_input_tokens = max(1, (len(json.dumps(messages, ensure_ascii=False)) + 3) // 4)
         output_room = spec["context"] - estimated_input_tokens - 512
         if output_room < 128:
@@ -269,7 +280,7 @@ class FreeModelBrain:
         body = {
             "model": spec["name"],
             "messages": messages,
-            "temperature": temperature,
+            "temperature": 0.6 if model_key == "deepseek7" else temperature,
             "max_tokens": safe_output_tokens,
             "response_format": {"type": "json_object"},
         }
