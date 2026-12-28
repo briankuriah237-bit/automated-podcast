@@ -27,7 +27,7 @@ Reports are committed to `reports/continuous-improvement/`. They include public 
 
 ## Free three-model AI brain
 
-The project orchestrator and guarded self-improvement agent use three pinned local GGUF models through llama.cpp: **Qwen2.5-7B** (research planning and structured work), **Qwen2.5-14B** (creative direction and script/visual/audio reviews), and **DeepSeek-R1-Distill-Qwen-7B** (evidence checking and skeptical technical review). They load one at a time on a free public GitHub-hosted CPU runner. No paid model API, Runpod AI endpoint or Runpod API key is used by the default brain.
+The project orchestrator and guarded self-improvement agent use three pinned local GGUF models through llama.cpp: **Qwen2.5-7B** (research planning and structured work), **Qwen2.5-14B** (creative direction and script/visual/audio reviews), and **DeepSeek-R1-Distill-Qwen-7B** (evidence checking and skeptical technical review). They load one at a time on a free public GitHub-hosted CPU runner. No paid model API, Runpod AI endpoint or Runpod API key is used by the default brain. The daily research workflow now calls all three in sequence for a cooperative audit of all twelve production stages. DeepSeek makes the first claim assessment and Qwen 7B independently challenges it; disagreements block the claim.
 
 The autonomous topic scout runs weekly, researches candidate US investigative stories and only selects a project when source diversity, an official-record lead, originality and evidence-feasibility thresholds pass. It creates a project manifest and starts the autonomous project workflow. That project brain gathers public source leads, drafts story/script/visual/audio candidates, checks claims against retrieved source text and performs final-output QC when a rendered video is supplied. The weekly AI engineer proposes small code improvements, runs the full regression suite and static security checks, then requires two independent model reviews before committing a patch.
 
@@ -41,7 +41,7 @@ See [Free AI Brain deployment details](docs/FREE_AI_BRAIN.md) and [Autonomous st
 
 The current project pipeline creates a checksummed Runpod production handoff, but it does not yet launch Runpod GPU rendering or publish to YouTube. Those are the remaining production/publishing adapters to connect and verify. Runpod remains reserved for funded rendering, not AI inference.
 
-## Top-tier stage standards## Top-tier stage standards
+## Top-tier stage standards
 
 The measurable acceptance standard for every production stage is documented in [Stage Quality Gates](docs/STAGE_QUALITY_GATES.md). It covers evidence provenance, originality and audience demand, claim-linked scripting, asset rights, thumbnail accuracy, narration/subtitle quality, editing, sound, technical QC, compute safety, YouTube packaging, analytics and recovery. Missing measurements must remain "not measured"; quality gates cannot be averaged away by stronger scores in other stages.
 
@@ -59,7 +59,7 @@ This provides autonomous discovery and safe maintenance without allowing an unre
 
 ## Compute, cost and access
 
-The daily discovery loop and the three-model brain run on free public GitHub-hosted CPU runners; model inference has no API token charge. CPU speed, available disk/RAM, public-search rate limits, workflow duration and GitHub service limits still apply. The brain downloads and runs one GGUF model at a time; the actual live model-load benchmark has not yet been run. No system can honestly promise unlimited processing, unlimited free search, or unrestricted reasoning.
+The daily discovery loop and the three-model brain run on free public GitHub-hosted CPU runners; local model inference has no API token charge. CPU speed, available disk/RAM, public-search rate limits, workflow duration and GitHub service limits still apply. The brain downloads and runs one GGUF model at a time. The live CPU smoke test measured Qwen 7B at 2.282 tokens/sec, Qwen 14B at 1.028 tokens/sec and DeepSeek 7B at 7.146 tokens/sec; all returned valid JSON in 239.36 seconds total. No system can promise unlimited processing, unlimited free search or unrestricted reasoning.
 
 The **GPU Research — Read-only Balance Check** workflow is manual only. If the optional `RUNPOD_API_KEY` secret is configured, it can read the Runpod prepaid balance. It cannot create Pods, endpoints, volumes or any other billable resource. A balance increase alone never starts a paid workload. No Runpod resource may be created without separate explicit approval.
 
@@ -79,6 +79,7 @@ The **GPU Research — Read-only Balance Check** workflow is manual only. If the
 - Autonomous weekly topic scout: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-topic-scout.yml
 - Autonomous documentary project: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-documentary-project.yml
 - Free three-model CPU benchmark: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml
+- Daily three-model learning report: https://github.com/briankuriah237-bit/automated-podcast/tree/main/reports/ai-brain
 - Weekly guarded AI self-improvement: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/ai-self-improvement.yml
 - Fast research-engine regression tests: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/engine-tests.yml
 - Studio regression validation: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/documentary-studio.yml
