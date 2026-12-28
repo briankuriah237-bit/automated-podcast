@@ -346,14 +346,21 @@ class FreeModelBrain:
 
     def smoke_test(self) -> dict[str, Any]:
         checks = [
-            ("qwen7", "research_director", "Return JSON with exactly these fields: model, ok. Set ok to true.", {"test": "structured JSON smoke check"}),
-            ("qwen14", "story_editor", "Return JSON with exactly these fields: model, ok. Set ok to true.", {"test": "creative reviewer smoke check"}),
-            ("deepseek7", "fact_checker", "Return JSON with exactly these fields: model, ok. Set ok to true.", {"test": "reasoning reviewer smoke check"}),
+            ("qwen7", "research_director",
+             'Return only this JSON object and no other text: {"model":"qwen7","ok":true}.',
+             {"test": "structured JSON smoke check"}),
+            ("qwen14", "story_editor",
+             'Return only this JSON object and no other text: {"model":"qwen14","ok":true}.',
+             {"test": "creative reviewer smoke check"}),
+            ("deepseek7", "fact_checker",
+             'Think through the check, then return only this final JSON object with no markdown or text: {"model":"deepseek7","ok":true}.',
+             {"test": "reasoning reviewer smoke check"}),
         ]
         results = []
         started = time.monotonic()
         for model_key, role, task, context in checks:
-            token_limit = 512 if model_key == "deepseek7" else 160
+            # Reasoning models may consume tokens before the final structured object.
+            token_limit = 1400 if model_key == "deepseek7" else 240
             result = self.call_json(role, task, context, max_output_tokens=token_limit, temperature=0.0)
             results.append({
                 "model_key": model_key,
