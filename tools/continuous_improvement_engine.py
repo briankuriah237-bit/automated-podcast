@@ -372,6 +372,7 @@ def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
                         item = normalize_resource(area, query, raw, channel)
                         if not item:
                             continue
+                        item["search_backend"] = successful_backend
                         key = item["url"]
                         prior = resources.get(key)
                         if prior is None or item["score"] > prior["score"]:
