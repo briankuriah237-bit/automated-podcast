@@ -415,7 +415,7 @@ def main():
         },
     }
     with history_path.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(history_entry, ensure_ascii=False) + "\\n")
+        stream.write(json.dumps(history_entry, ensure_ascii=False) + "\n")
     print(json.dumps({
         "status": result.get("status"),
         "report": str(output),
