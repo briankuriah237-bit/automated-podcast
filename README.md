@@ -21,9 +21,13 @@ The engine is version 2.0.0 at `tools/continuous_improvement_engine.py`. Its rem
 - YouTube publishing, accessibility, metadata, policy and monetization.
 - Analytics, retention learning, backups, reproducibility, security and incident recovery.
 
-It searches public web and news indexes, samples public YouTube metadata without downloading media, deduplicates source URLs, scores leads with explainable heuristic components, captures per-query failures, compares repeated public-count observations, audits the studio ZIP inventory and writes a prioritized improvement backlog.
+It searches public web and news indexes, samples public YouTube metadata without downloading media, deduplicates source URLs, scores leads with explainable heuristic components, captures per-query failures, compares repeated public-count observations, audits the studio ZIP inventory and stage capability indicators, and writes a prioritized improvement backlog. Static capability matches are explicitly not treated as functional proof.
 
 Reports are committed to `reports/continuous-improvement/`. They include public research leads, competitor snapshots, package inventory/audit, run diagnostics, and improvement priorities. A zero-result competitor collection is now explicitly marked as failed/degraded; it is not interpreted as evidence that no competitors exist.
+
+## Top-tier stage standards
+
+The measurable acceptance standard for every production stage is documented in [Stage Quality Gates](docs/STAGE_QUALITY_GATES.md). It covers evidence provenance, originality and audience demand, claim-linked scripting, asset rights, thumbnail accuracy, narration/subtitle quality, editing, sound, technical QC, compute safety, YouTube packaging, analytics and recovery. Missing measurements must remain "not measured"; quality gates cannot be averaged away by stronger scores in other stages.
 
 ## Repairs and improvement policy
 
