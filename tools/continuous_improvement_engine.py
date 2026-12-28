@@ -391,6 +391,21 @@ def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
 def _safe_int(value):
     return int(value) if isinstance(value, (int, float)) and value >= 0 else None
 
+class _YtDlpCollectorLogger:
+    def __init__(self):
+        self.errors = []
+        self.warnings = []
+
+    def debug(self, message):
+        return None
+
+    def warning(self, message):
+        self.warnings.append(str(message)[:350])
+
+    def error(self, message):
+        self.errors.append(str(message)[:350])
+
+
 def collect_competitor_videos(max_results: int = 5, detail_limit: int = 2, pause: float = 0.25) -> dict:
     try:
         import yt_dlp
@@ -404,8 +419,9 @@ def collect_competitor_videos(max_results: int = 5, detail_limit: int = 2, pause
     for query in VIDEO_QUERIES:
         row_count = 0
         try:
+            collector_logger = _YtDlpCollectorLogger()
             opts = {
-                "quiet": True, "no_warnings": True, "skip_download": True,
+                "quiet": True, "no_warnings": True, "logger": collector_logger, "skip_download": True,
                 "extract_flat": "in_playlist", "ignoreerrors": True,
                 "noplaylist": True, "socket_timeout": 18, "playlistend": max_results,
                 "extractor_retries": 2, "retries": 2,
@@ -464,6 +480,11 @@ def collect_competitor_videos(max_results: int = 5, detail_limit: int = 2, pause
                     )
                     videos[vid] = item
                     row_count += 1
+            for message in collector_logger.errors:
+                errors.append({"provider": "yt-dlp", "query": query, "error": message})
+            for message in collector_logger.warnings:
+                # Preserve warnings as diagnostics without downgrading collection health.
+                outcomes.append({"query": query, "status": "warning", "diagnostic": message[:250]})
             outcomes.append({"query": query, "status": "ok" if row_count else "empty", "video_count": row_count})
         except Exception as exc:
             error = f"{type(exc).__name__}: {str(exc)[:350]}"
@@ -547,12 +568,30 @@ def audit_archive(path: Path) -> dict:
                 names.append(info.filename)
                 if info.file_size > 150_000_000:
                     findings.append({"severity": "high", "code": "oversized_archive_member", "message": f"Large archive member: {info.filename}"})
+            # The ZIP is often wrapped in one project-root directory. Normalize that
+            # prefix so stage discovery works for both flat and wrapped archives.
+            raw_names = list(names)
+            raw_parts = [PurePosixPath(n).parts for n in raw_names if PurePosixPath(n).parts]
+            roots = {parts[0] for parts in raw_parts}
+            has_top_level_files = any(len(parts) == 1 for parts in raw_parts)
+            normalized_to_original = {n: n for n in raw_names}
+            if len(roots) == 1 and not has_top_level_files and next(iter(roots)) not in STAGE_DIRS:
+                normalized_to_original = {
+                    "/".join(PurePosixPath(n).parts[1:]): n
+                    for n in raw_names if len(PurePosixPath(n).parts) > 1
+                }
+            names = list(normalized_to_original)
             result["python_file_count"] = sum(n.endswith(".py") for n in names)
             result["test_file_count"] = sum("/tests/" in "/" + n or n.startswith("tests/") for n in names if n.endswith(".py"))
             capability_results = {}
             all_capabilities = 0
             found_capabilities = 0
-            info_by_name = {info.filename: info for info in infos}
+            original_info_by_name = {info.filename: info for info in infos}
+            info_by_name = {
+                normalized: original_info_by_name[original]
+                for normalized, original in normalized_to_original.items()
+                if original in original_info_by_name
+            }
             for stage in sorted(STAGE_DIRS):
                 members = [n for n in names if n == stage or n.startswith(stage + "/")]
                 files = [n for n in members if not n.endswith("/")]
@@ -570,7 +609,7 @@ def audit_archive(path: Path) -> dict:
                     if text_bytes >= 4_000_000:
                         break
                     try:
-                        decoded = archive.read(name).decode("utf-8", errors="ignore")
+                        decoded = archive.read(info.filename).decode("utf-8", errors="ignore")
                         chunks.append(decoded[:500_000])
                         text_bytes += len(decoded)
                     except (KeyError, RuntimeError, OSError):
