@@ -5,13 +5,6 @@ on:
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'tools/continuous_improvement_engine.py'
-      - 'tools/requirements-free-research.txt'
-      - 'tests/test_continuous_improvement_engine.py'
-      - '.github/workflows/competitor-watch.yml'
 
 permissions:
   contents: write
