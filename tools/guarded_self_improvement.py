@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Guarded AI self-improvement: propose, isolate, test, review, and commit patches.
+
+The model cannot modify budgets, credentials, workflow permissions, rights gates,
+publishing gates, dependency manifests, or its own brain adapter. A patch must
+modify tests, add at least one new test, pass all tests and receive a separate
+technical review before it is committed. Any failure restores the clean baseline.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from tools.runpod_ai_brain import RunpodAIBrain
+
+ALLOWED_FILES = {
+    "tools/continuous_improvement_engine.py",
+    "tools/source_verification.py",
+    "tools/documentary_output_qc.py",
+    "tools/autonomous_documentary_orchestrator.py",
+    "tests/test_continuous_improvement_engine.py",
+    "tests/test_source_verification.py",
+    "tests/test_documentary_output_qc.py",
+    "tests/test_autonomous_documentary_orchestrator.py",
+}
+PROTECTED_TERMS = re.compile(
+    r"AI_BRAIN_.*BUDGET|RUNPOD_API_KEY|publishable|rights_status|license|licence|"
+    r"legal_basis|critical_gate|allowlist|budget cap|secret|permission_scope",
+    re.IGNORECASE,
+)
+
+def git(args, *, check=True, capture=True):
+    result = subprocess.run(
+        ["git", *args], text=True, capture_output=capture, check=False
+    )
+    if check and result.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {result.stderr[-2000:]}")
+    return result
+
+def pytest_count() -> int:
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "tests"],
+        text=True, capture_output=True, check=False,
+    )
+    if result.returncode not in (0, 5):
+        raise RuntimeError("Could not count baseline tests: " + result.stderr[-1500:])
+    text = result.stdout + "\n" + result.stderr
+    match = re.search(r"(\d+)\s+tests?\s+collected", text)
+    if match:
+        return int(match.group(1))
+    # Pytest's quiet collection often prints one node ID per line.
+    return sum(1 for line in result.stdout.splitlines() if "::" in line)
+
+def extract_diff_paths(patch: str) -> set[str]:
+    paths = set()
+    for line in patch.splitlines():
+        if line.startswith("+++ b/"):
+            paths.add(line[6:].strip())
+        elif line.startswith("--- a/"):
+            paths.add(line[6:].strip())
+    return paths
+
+def validate_patch(patch: str) -> tuple[bool, str, dict]:
+    if not patch.strip():
+        return False, "Model did not return a patch.", {}
+    if len(patch.splitlines()) > 350:
+        return False, "Patch exceeds 350 lines.", {}
+    paths = extract_diff_paths(patch)
+    if not paths:
+        return False, "Patch contains no unified-diff file headers.", {}
+    if not paths.issubset(ALLOWED_FILES):
+        return False, "Patch touches a file outside the explicit allowlist: " + ", ".join(sorted(paths - ALLOWED_FILES)), {}
+    if not any(path.startswith("tests/") for path in paths):
+        return False, "Patch must add or update regression tests.", {}
+    added = [line[1:] for line in patch.splitlines() if line.startswith("+") and not line.startswith("+++")]
+    removed = [line[1:] for line in patch.splitlines() if line.startswith("-") and not line.startswith("---")]
+    added_tests = sum(bool(re.search(r"def\s+test_[A-Za-z0-9_]+", line)) for line in added)
+    removed_tests = sum(bool(re.search(r"def\s+test_[A-Za-z0-9_]+", line)) for line in removed)
+    if added_tests < 1:
+        return False, "Patch must add at least one new test function.", {}
+    if removed_tests > 0:
+        return False, "Patch may not delete existing test functions.", {}
+    protected = [line for line in added + removed if PROTECTED_TERMS.search(line)]
+    if protected:
+        return False, "Patch touches protected budget, rights, secret, or publishing controls.", {}
+    if any(line.startswith("GIT binary patch") for line in patch.splitlines()):
+        return False, "Binary patches are forbidden.", {}
+    return True, "Patch satisfies static scope checks.", {
+        "paths": sorted(paths),
+        "added_lines": len(added),
+        "removed_lines": len(removed),
+        "new_test_functions": added_tests,
+    }
+
+def load_context(root: Path, findings_path: Path | None) -> dict:
+    findings = {}
+    if findings_path and findings_path.is_file():
+        try:
+            findings = json.loads(findings_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            findings = {"warning": "Findings file was unreadable."}
+    code_context = {}
+    for relative in (
+        "tools/continuous_improvement_engine.py",
+        "tools/source_verification.py",
+        "tools/documentary_output_qc.py",
+        "tools/autonomous_documentary_orchestrator.py",
+    ):
+        path = root / relative
+        if path.is_file():
+            code_context[relative] = path.read_text(encoding="utf-8")[:12000]
+    test_files = sorted((root / "tests").glob("test_*.py"))
+    test_context = {
+        str(path.relative_to(root)): path.read_text(encoding="utf-8")[-2500:]
+        for path in test_files[:12]
+    }
+    return {"findings": findings, "code_context": code_context, "test_context": test_context}
+
+def run_all_tests() -> dict:
+    compile_result = subprocess.run(
+        [sys.executable, "-m", "compileall", "-q", "tools", "tests"],
+        text=True, capture_output=True, check=False,
+    )
+    test_result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "tests", "--disable-warnings"],
+        text=True, capture_output=True, check=False,
+    )
+    return {
+        "compile_returncode": compile_result.returncode,
+        "compile_stderr": compile_result.stderr[-2500:],
+        "pytest_returncode": test_result.returncode,
+        "pytest_stdout": test_result.stdout[-8000:],
+        "pytest_stderr": test_result.stderr[-2500:],
+        "passed": compile_result.returncode == 0 and test_result.returncode == 0,
+    }
+
+def self_improve(root: Path, brain: RunpodAIBrain, findings_path: Path | None = None,
+                 *, commit: bool = True) -> dict:
+    root = root.resolve()
+    baseline = git(["rev-parse", "HEAD"]).stdout.strip()
+    status = git(["status", "--porcelain"]).stdout.strip()
+    if status:
+        return {"status": "blocked_dirty_worktree", "message": "Self-improvement requires a clean worktree."}
+    before_count = pytest_count()
+    context = load_context(root, findings_path)
+    proposal = brain.call_json(
+        "self_improvement_engineer",
+        "Find the single highest-value, reproducible defect or missing capability in the supplied research/audit engine. "
+        "Return JSON keys: hypothesis, expected_benefit, unified_diff, tests_to_prove, risks, rollback. "
+        "Produce a small unified diff only for files in this allowlist: " + ", ".join(sorted(ALLOWED_FILES)) + ". "
+        "You MUST modify a test file and add a new test function. Do not modify budgets, credentials, security/rights/legal/publishing gates, "
+        "workflows, dependencies, or this AI brain adapter. Do not weaken existing tests or controls. Return an empty diff if no safe, worthwhile change exists.",
+        context,
+        purpose="research",
+        max_output_tokens=7000,
+        temperature=0.1,
+    )
+    if proposal.status != "completed" or not proposal.data:
+        return {"status": proposal.status, "error": proposal.error, "baseline_commit": baseline}
+    patch = str(proposal.data.get("unified_diff") or "")
+    valid, reason, patch_meta = validate_patch(patch)
+    report = {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "baseline_commit": baseline,
+        "hypothesis": proposal.data.get("hypothesis"),
+        "expected_benefit": proposal.data.get("expected_benefit"),
+        "patch_validation": reason,
+        "patch_metadata": patch_meta,
+        "model_usage": proposal.usage,
+    }
+    if not valid:
+        report["status"] = "proposal_rejected"
+        report["rejection_reason"] = reason
+        return report
+
+    patch_file = root / ".ai-improvement.patch"
+    patch_file.write_text(patch, encoding="utf-8")
+    try:
+        check = git(["apply", "--check", str(patch_file)], check=False)
+        if check.returncode != 0:
+            report.update({"status": "patch_does_not_apply", "error": check.stderr[-2500:]})
+            return report
+        apply = git(["apply", str(patch_file)], check=False)
+        if apply.returncode != 0:
+            report.update({"status": "patch_apply_failed", "error": apply.stderr[-2500:]})
+            return report
+        after_count = pytest_count()
+        if after_count < before_count:
+            report.update({"status": "rejected_test_count_decreased", "before": before_count, "after": after_count})
+            git(["reset", "--hard", baseline])
+            return report
+        test_results = run_all_tests()
+        report["test_results"] = test_results
+        report["test_count_before"] = before_count
+        report["test_count_after"] = after_count
+        if not test_results["passed"]:
+            report["status"] = "rejected_tests_failed"
+            git(["reset", "--hard", baseline])
+            return report
+        diff = git(["diff", "--", *sorted(ALLOWED_FILES)]).stdout
+        review = brain.call_json(
+            "technical_director",
+            "Independently review this isolated patch and its test evidence. Return JSON keys: decision (approve or reject), defects, safety_concerns, regression_risks, evidence_of_improvement. Reject if the patch changes behaviour without a regression test, weakens quality, factual, rights, security or budget controls, or has no measurable benefit.",
+            {"patch": diff[:22000], "test_results": test_results, "hypothesis": report["hypothesis"]},
+            purpose="research",
+            max_output_tokens=1800,
+            temperature=0.05,
+        )
+        report["independent_review"] = review.data
+        if review.status != "completed" or not review.data or str(review.data.get("decision", "")).lower() != "approve":
+            report["status"] = "rejected_independent_review"
+            git(["reset", "--hard", baseline])
+            return report
+        if commit:
+            git(["config", "user.name", "documentary-ai-engineer"])
+            git(["config", "user.email", "documentary-ai-engineer@users.noreply.github.com"])
+            git(["add", "--", *sorted(ALLOWED_FILES)])
+            git(["commit", "-m", "Apply tested autonomous documentary engine improvement"])
+            report["candidate_commit"] = git(["rev-parse", "HEAD"]).stdout.strip()
+            report["status"] = "validated_and_committed"
+        else:
+            report["status"] = "validated_not_committed"
+        report["rollback_commit"] = baseline
+        return report
+    finally:
+        patch_file.unlink(missing_ok=True)
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--findings", type=Path, default=Path("reports/continuous-improvement/improvement_backlog.json"))
+    parser.add_argument("--no-commit", action="store_true")
+    parser.add_argument("--report", type=Path, default=Path("reports/ai-brain/self_improvement_run.json"))
+    args = parser.parse_args()
+    root = args.root.resolve()
+    findings = args.findings if args.findings.is_absolute() else root / args.findings
+    result = self_improve(root, RunpodAIBrain(), findings, commit=not args.no_commit)
+    output = args.report if args.report.is_absolute() else root / args.report
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({"status": result.get("status"), "report": str(output)}, indent=2))
+    return 0 if result.get("status") in {"validated_and_committed", "validated_not_committed", "proposal_rejected", "disabled_no_api_key", "blocked_budget"} else 2
+
+if __name__ == "__main__":
+    raise SystemExit(main())
