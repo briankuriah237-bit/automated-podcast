@@ -633,14 +633,41 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "publishable": False,
     }
 
-    # 1. Retrieve source material and persist metadata only; raw extracts stay in memory.
+    # 1. AI research director plans targeted searches; public search results are leads, not facts.
+    research_plan = create_project_research_plan(manifest, brain)
+    discovery = discover_project_sources(
+        research_plan,
+        manifest.get("source_urls", []) if isinstance(manifest.get("source_urls", []), list) else [],
+        limit=40,
+    )
+    _save_json(output_root / "research_plan.json", research_plan)
+    _save_json(output_root / "source_discovery.json", discovery)
+    report["stages"]["research_planning"] = {
+        "status": research_plan.get("status"),
+        "query_count": len(research_plan.get("research_queries", [])),
+        "output": str(output_root / "research_plan.json"),
+    }
+    report["stages"]["source_discovery"] = {
+        "status": discovery.get("status"),
+        "queries_run": discovery.get("queries_run", 0),
+        "search_result_count": discovery.get("search_result_count", 0),
+        "source_urls_selected": len(discovery.get("urls", [])),
+        "provider_errors": len(discovery.get("errors", [])),
+        "output": str(output_root / "source_discovery.json"),
+    }
+
+    # 2. Retrieve bounded public source pages and preserve provenance.
     sources, failures = [], []
-    source_urls = manifest.get("source_urls", [])
-    if not isinstance(source_urls, list):
-        source_urls = []
-    for url in source_urls[:40]:
+    search_by_url = {item.get("url"): item for item in discovery.get("results", [])}
+    for url in discovery.get("urls", [])[:40]:
         try:
-            sources.append(fetch_source(str(url)))
+            source = fetch_source(str(url))
+            search_record = search_by_url.get(url, {})
+            source["search_result_title"] = search_record.get("title")
+            source["search_result_snippet"] = search_record.get("snippet")
+            source["search_query"] = search_record.get("query")
+            source["search_backend"] = search_record.get("backend")
+            sources.append(source)
         except Exception as exc:
             failures.append({"url": str(url), "error": f"{type(exc).__name__}: {str(exc)[:500]}"})
     report["stages"]["source_retrieval"] = {
@@ -652,10 +679,31 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     source_manifest = [{k: v for k, v in source.items() if k != "text"} for source in sources]
     _save_json(output_root / "source_register.json", {"sources": source_manifest, "failures": failures})
 
-    # 2. Claim extraction or user-supplied claim register, then AI cross-check.
+    # 3. Generate missing story/script/visual/audio candidates from the evidence gathered.
+    manifest_script_path = safe_project_path(workspace, manifest.get("script_path"))
+    generated_artifacts = {"status": "not_needed", "generated_artifacts": []}
+    if not manifest_script_path and sources and (manifest.get("title") or manifest.get("topic")):
+        generated_artifacts = draft_project_artifacts(manifest, sources, output_root, brain)
+        report["stages"]["creative_generation"] = generated_artifacts
+        if generated_artifacts.get("status") != "completed":
+            report["blockers"].append("AI story/script/production-plan generation did not complete all required sections.")
+    script_path = manifest_script_path or (
+        Path(generated_artifacts["script_path"])
+        if generated_artifacts.get("script_path") else None
+    )
+    story_outline_path = safe_project_path(workspace, manifest.get("story_outline_path")) or (
+        Path(generated_artifacts["outline_path"]) if generated_artifacts.get("outline_path") else None
+    )
+    visual_plan_path = safe_project_path(workspace, manifest.get("visual_plan_path")) or (
+        Path(generated_artifacts["visual_plan_path"]) if generated_artifacts.get("visual_plan_path") else None
+    )
+    audio_plan_path = safe_project_path(workspace, manifest.get("audio_plan_path")) or (
+        Path(generated_artifacts["audio_plan_path"]) if generated_artifacts.get("audio_plan_path") else None
+    )
+
+    # 4. Claim extraction or user-supplied claim register, then independent AI cross-check.
     claims_path = safe_project_path(workspace, manifest.get("claims_path"))
     claims_data = _read_json(claims_path, default=None)
-    script_path = safe_project_path(workspace, manifest.get("script_path"))
     script = _read_text(script_path)
     if claims_data is None and script:
         claims_data = extract_claims_from_script(script, brain)
@@ -702,10 +750,10 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "source_register": source_manifest[:30],
     }
     artifact_map = {
-        "story_outline": manifest.get("story_outline_path"),
-        "script": manifest.get("script_path"),
-        "visual_plan": manifest.get("visual_plan_path"),
-        "audio_plan": manifest.get("audio_plan_path"),
+        "story_outline": str(story_outline_path.relative_to(workspace)) if story_outline_path and workspace in story_outline_path.parents else manifest.get("story_outline_path"),
+        "script": str(script_path.relative_to(workspace)) if script_path and workspace in script_path.parents else manifest.get("script_path"),
+        "visual_plan": str(visual_plan_path.relative_to(workspace)) if visual_plan_path and workspace in visual_plan_path.parents else manifest.get("visual_plan_path"),
+        "audio_plan": str(audio_plan_path.relative_to(workspace)) if audio_plan_path and workspace in audio_plan_path.parents else manifest.get("audio_plan_path"),
     }
     stage_reviews = {}
     for stage, relative_path in artifact_map.items():
