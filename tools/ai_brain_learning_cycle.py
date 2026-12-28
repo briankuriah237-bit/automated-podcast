@@ -179,8 +179,8 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
     resources = _load(reports_dir / "public_resources.json", {})
     techniques = _load(reports_dir / "technique_candidates.json", [])
     allowed_urls = {x.get("url") for x in techniques if isinstance(x, dict) and x.get("url")}
+    own_brain = brain is None
     brain = brain or FreeModelBrain()
-    own_brain = True
     calls: dict[str, dict] = {}
     started = datetime.now(timezone.utc)
     try:
