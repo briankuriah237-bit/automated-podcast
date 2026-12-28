@@ -312,7 +312,7 @@ def _claim_tokens(text: str) -> set[str]:
 
 
 def _relevant_source_excerpt(source_text: str, claim_text: str, max_chars: int = 1400) -> str:
-    text = re.sub(r"\\s+", " ", source_text or "").strip()
+    text = re.sub(r"\s+", " ", source_text or "").strip()
     if len(text) <= max_chars:
         return text
     tokens = _claim_tokens(claim_text)
@@ -357,7 +357,7 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
 
     source_by_id = {str(source.get("source_id")): source for source in sources if source.get("source_id")}
     source_text_by_id = {
-        source_id: re.sub(r"\\s+", " ", str(source.get("text") or "")).casefold()
+        source_id: re.sub(r"\s+", " ", str(source.get("text") or "")).casefold()
         for source_id, source in source_by_id.items()
     }
     source_context_by_id = {}
@@ -461,7 +461,7 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
                     invalid_excerpts.append({"claim_id": claim_id, "source_id": source_id,
                                              "reason": "missing_or_overlong_excerpt"})
                     continue
-                normalized_excerpt = re.sub(r"\\s+", " ", excerpt).casefold()
+                normalized_excerpt = re.sub(r"\s+", " ", excerpt).casefold()
                 if normalized_excerpt not in source_text_by_id.get(source_id, ""):
                     invalid_excerpts.append({"claim_id": claim_id, "source_id": source_id,
                                              "reason": "excerpt_not_found_in_retrieved_source"})
@@ -495,7 +495,7 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
             claim_text = claim_record["text"].casefold()
             high_risk = (
                 risk_level in {"high", "critical", "allegation", "accusation"}
-                or bool(re.search(r"\\b(alleged|accused|fraud|criminal|abuse|corruption|bribery|misconduct)\\b", claim_text))
+                or bool(re.search(r"\b(alleged|accused|fraud|criminal|abuse|corruption|bribery|misconduct)\b", claim_text))
             )
             corroboration_status = (
                 "primary_and_independent" if primary_count >= 1 and len(domains) >= 2
