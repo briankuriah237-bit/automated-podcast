@@ -7,7 +7,7 @@ from pathlib import Path
 from tools.continuous_improvement_engine import (
     ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _search_with_fallback, _video_completeness_score, add_snapshot_deltas,
     audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive, research_health,
-    score_resource, write_reports,
+    score_resource, write_reports, _normalise_jsonl_history, _append_jsonl,
 )
 
 class ContinuousImprovementEngineTests(unittest.TestCase):
@@ -206,6 +206,28 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
     def test_research_with_zero_resources_is_failed(self):
         health = research_health([], 0, 0)
         self.assertEqual(health["status"], "failed")
+
+    def test_jsonl_history_repairs_legacy_literal_newline_separators(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "legacy.jsonl"
+            legacy = (
+                '{"id": 1, "note": "contains \\\\n escaped text"}\\n'
+                '{"id": 2, "note": "second record"}\\n'
+            )
+            path.write_text(legacy, encoding="utf-8")
+            count = _normalise_jsonl_history(path)
+            lines = path.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(count, 2)
+            self.assertEqual([json.loads(line)["id"] for line in lines], [1, 2])
+            self.assertIn("contains \\n escaped text", json.loads(lines[0])["note"])
+
+    def test_jsonl_append_normalises_previous_records_before_new_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "history.jsonl"
+            path.write_text('{"id": 1}\\n', encoding="utf-8")
+            _append_jsonl(path, [{"id": 2}])
+            lines = path.read_text(encoding="utf-8").splitlines()
+            self.assertEqual([json.loads(line)["id"] for line in lines], [1, 2])
 
     def test_reports_keep_append_only_history_across_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
