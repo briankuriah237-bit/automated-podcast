@@ -6,15 +6,29 @@ on:
     paths:
       - 'tools/continuous_improvement_engine.py'
       - 'tools/free_research_watch.py'
+      - 'tools/free_model_brain.py'
+      - 'tools/source_verification.py'
+      - 'tools/documentary_output_qc.py'
+      - 'tools/autonomous_documentary_orchestrator.py'
+      - 'tools/guarded_self_improvement.py'
       - 'tools/requirements-free-research.txt'
       - 'tests/test_continuous_improvement_engine.py'
       - 'tests/test_free_research_watch.py'
+      - 'tests/test_free_model_brain.py'
+      - 'tests/test_autonomous_brain_stack.py'
       - '.github/workflows/engine-tests.yml'
   pull_request:
     paths:
       - 'tools/continuous_improvement_engine.py'
+      - 'tools/free_model_brain.py'
+      - 'tools/source_verification.py'
+      - 'tools/documentary_output_qc.py'
+      - 'tools/autonomous_documentary_orchestrator.py'
+      - 'tools/guarded_self_improvement.py'
       - 'tools/requirements-free-research.txt'
       - 'tests/test_continuous_improvement_engine.py'
+      - 'tests/test_free_model_brain.py'
+      - 'tests/test_autonomous_brain_stack.py'
   workflow_dispatch:
 
 permissions:
@@ -27,7 +41,7 @@ concurrency:
 jobs:
   unit-and-contract-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -47,7 +61,7 @@ jobs:
 
       - name: Run focused engine regressions
         run: |
-          python -m pytest -q tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py --disable-warnings
+          python -m pytest -q tests --disable-warnings
 
       - name: Check whitespace and patch integrity
         run: git diff --check
