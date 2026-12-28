@@ -23,6 +23,7 @@ from tools.autonomous_documentary_orchestrator import (
 )
 from tools.guarded_self_improvement import validate_patch
 from tools.production_handoff import build_handoff
+from tools.autonomous_topic_scout import score_candidate, _normalise_topic
 
 class FakeResponse:
     def __init__(self, body, content_type="text/html; charset=utf-8", url="https://example.com/story"):
@@ -243,6 +244,80 @@ class OutputQCTests(unittest.TestCase):
         self.assertEqual(report["status"], "blocked")
         self.assertFalse(report["publishable"])
         self.assertTrue({"subtitles_missing", "asset_rights_not_cleared", "factual_evidence_not_cleared"} <= codes)
+
+class AutonomousTopicScoutTests(unittest.TestCase):
+    def setUp(self):
+        self.discovered = [
+            {"url": "https://www.sec.gov/Archives/edgar/data/1", "host": "www.sec.gov",
+             "source_type_hint": "primary_or_official_candidate", "title": "Official filing", "snippet": "Filing details"},
+            {"url": "https://www.reuters.com/example/story", "host": "www.reuters.com",
+             "source_type_hint": "secondary_or_unknown", "title": "Independent report", "snippet": "Reporting details"},
+            {"url": "https://www.nytimes.com/example/story", "host": "www.nytimes.com",
+             "source_type_hint": "secondary_or_unknown", "title": "Historical analysis", "snippet": "Analysis details"},
+            {"url": "https://www.wsj.com/example/story", "host": "www.wsj.com",
+             "source_type_hint": "secondary_or_unknown", "title": "Business report", "snippet": "Business details"},
+        ]
+        self.candidate = {
+            "working_title": "The Hidden Decisions Behind an American Business Collapse",
+            "topic": "The rise and fall of a major American industrial company",
+            "central_question": "Which documented decisions led to the company's collapse?",
+            "defensible_angle": "Trace the decisions against the original regulatory and court records.",
+            "time_period": "1990 to 2010",
+            "known_people_or_entities": ["Example Company"],
+            "source_urls": [item["url"] for item in self.discovered],
+            "scores": {
+                "originality": 85, "audience_demand": 80,
+                "evidence_feasibility": 90, "visual_feasibility": 75,
+                "differentiation": 80,
+            },
+        }
+
+    def _score(self, candidate, discovered=None, previous=None):
+        with patch("tools.autonomous_topic_scout.validate_public_url", side_effect=lambda value: value):
+            return score_candidate(candidate, discovered or self.discovered, previous or [])
+
+    def test_topic_candidate_passes_only_with_multiple_discovered_sources_and_official_record(self):
+        candidate, reason = self._score(self.candidate)
+        self.assertIsNotNone(candidate, reason)
+        self.assertGreaterEqual(candidate["overall_score"], 70)
+        self.assertIn("www.sec.gov", candidate["official_source_hosts"])
+        self.assertEqual(len(candidate["source_urls"]), 4)
+        self.assertEqual(candidate["status"], "candidate_requires_project_source_verification")
+
+    def test_topic_candidate_rejects_model_invented_or_unknown_source_urls(self):
+        data = dict(self.candidate)
+        data["source_urls"] = self.candidate["source_urls"][:3] + ["https://invented.example/fake"]
+        candidate, reason = self._score(data)
+        self.assertIsNone(candidate)
+        self.assertIn("four discovered URLs", reason)
+
+    def test_topic_candidate_rejects_missing_official_primary_source(self):
+        secondary = [dict(item, source_type_hint="secondary_or_unknown") for item in self.discovered]
+        candidate, reason = self._score(self.candidate, discovered=secondary)
+        self.assertIsNone(candidate)
+        self.assertIn("official/primary-source", reason)
+
+    def test_topic_candidate_rejects_duplicate_previous_topic(self):
+        candidate, reason = self._score(
+            self.candidate,
+            previous=[{"topic": "THE RISE AND FALL OF A MAJOR AMERICAN INDUSTRIAL COMPANY"}],
+        )
+        self.assertIsNone(candidate)
+        self.assertIn("duplicates", reason)
+
+    def test_topic_candidate_rejects_low_evidence_feasibility_even_with_high_demand(self):
+        data = dict(self.candidate)
+        data["scores"] = dict(self.candidate["scores"], evidence_feasibility=45, audience_demand=100)
+        candidate, reason = self._score(data)
+        self.assertIsNone(candidate)
+        self.assertIn("quality threshold", reason)
+
+    def test_topic_normalization_ignores_punctuation_and_case(self):
+        self.assertEqual(
+            _normalise_topic("Rise & Fall: Example Company!"),
+            _normalise_topic("rise fall example company"),
+        )
+
 
 class OrchestrationAndSelfImprovementTests(unittest.TestCase):
     def test_existing_script_gets_missing_outline_visual_and_audio_plans(self):
