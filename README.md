@@ -29,7 +29,7 @@ Reports are committed to `reports/continuous-improvement/`. They include public 
 
 The project orchestrator and guarded self-improvement agent use three pinned local GGUF models through llama.cpp: **Qwen2.5-7B** (research planning and structured work), **Qwen2.5-14B** (creative direction and script/visual/audio reviews), and **DeepSeek-R1-Distill-Qwen-7B** (evidence checking and skeptical technical review). They load one at a time on a free public GitHub-hosted CPU runner. No paid model API, Runpod AI endpoint or Runpod API key is used by the default brain. The daily research workflow now calls all three in sequence for a cooperative audit of all twelve production stages. DeepSeek makes the first claim assessment and Qwen 7B independently challenges it; disagreements block the claim.
 
-The autonomous topic scout runs weekly, researches candidate US investigative stories and only selects a project when source diversity, an official-record lead, originality and evidence-feasibility thresholds pass. It creates a project manifest and starts the autonomous project workflow. That project brain gathers public source leads, drafts story/script/visual/audio candidates, checks claims against retrieved source text and performs final-output QC when a rendered video is supplied. The weekly AI engineer proposes small code improvements, runs the full regression suite and static security checks, then requires two independent model reviews before committing a patch.
+The autonomous topic scout runs weekly, researches candidate US investigative stories and only selects a project when source diversity, an official-record lead, originality and evidence-feasibility thresholds pass. It creates a project manifest and starts the autonomous project workflow. That project brain gathers public source leads, drafts story/script/visual/audio candidates, checks claims against retrieved source text and performs final-output QC when a rendered video is supplied. The daily AI engineer reads the latest three-model assessment and its own persistent improvement history, proposes a small code improvement across research, source verification, orchestration, media QC, topic scouting or production handoff, adds a regression test, runs the full suite and static security checks, then requires independent DeepSeek and Qwen 14B approval before committing a patch. Rejections and test failures are recorded so the next cycle can avoid repeating the same failed proposal.
 
 See [Free AI Brain deployment details](docs/FREE_AI_BRAIN.md) and [Autonomous stack implementation status](docs/AUTONOMOUS_PROJECT_STACK_STATUS.md).
 
@@ -45,14 +45,14 @@ The current project pipeline creates a checksummed Runpod production handoff, bu
 
 The measurable acceptance standard for every production stage is documented in [Stage Quality Gates](docs/STAGE_QUALITY_GATES.md). It covers evidence provenance, originality and audience demand, claim-linked scripting, asset rights, thumbnail accuracy, narration/subtitle quality, editing, sound, technical QC, compute safety, YouTube packaging, analytics and recovery. Missing measurements must remain "not measured"; quality gates cannot be averaged away by stronger scores in other stages.
 
-## Repairs and improvement policy
+## Autonomous implementation and repair policy
 
 The engine has a strict repair boundary:
 
-- It may automatically make only deterministic, allowlisted maintenance repairs that do not alter production behaviour. The current allowlist corrects a stale release-tag expectation inside package test files when it conflicts with the version in the ZIP filename.
-- The package workflow first checks the archive, applies the test-only correction, extracts it with path-traversal and symlink checks, compiles the Python source, and runs the full regression suite plus JSON and shell validation.
-- The repaired ZIP is committed only after validation succeeds.
-- Other defects become prioritized findings and repair proposals. Production logic, editorial decisions, factual claims, source rights, credentials, security controls and publishing behaviour are not autonomously rewritten or bypassed.
+- The daily AI engineer can implement small code repairs and capabilities in the allowlisted research engine, source verifier, documentary orchestrator, output QC, topic scout, production handoff and their tests.
+- Each behaviour change must include a new regression test, compile successfully, pass the complete test suite, pass a static security scan and receive two independent model approvals. Failed candidates are rolled back.
+- The engineer reads the latest daily Qwen/DeepSeek stage audit and a persistent JSONL history of accepted/rejected attempts. It publishes its run report and learning history back to the repository after every run.
+- The current automated code-patch scope is the repository control plane. It does not yet rewrite arbitrary files inside the versioned Runpod studio ZIP, change model configuration, dependencies, workflow permissions, credentials, budgets, rights/legal gates or publishing release gates. Those remain protected until a separately tested package-level repair mechanism exists.
 - Discovered software, models, datasets, footage, music, fonts and other assets are never automatically installed or adopted. Their licences, security, terms, compatibility, quality and cost must be reviewed and benchmarked first.
 
 This provides autonomous discovery and safe maintenance without allowing an unreviewed search result or agent suggestion to rewrite the production system.
@@ -80,7 +80,7 @@ The **GPU Research — Read-only Balance Check** workflow is manual only. If the
 - Autonomous documentary project: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-documentary-project.yml
 - Free three-model CPU benchmark: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml
 - Daily three-model learning report: https://github.com/briankuriah237-bit/automated-podcast/tree/main/reports/ai-brain
-- Weekly guarded AI self-improvement: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/ai-self-improvement.yml
+- Daily guarded AI self-improvement: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/ai-self-improvement.yml
 - Fast research-engine regression tests: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/engine-tests.yml
 - Studio regression validation: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/documentary-studio.yml
 - Read-only Runpod balance check: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/self-improvement-daemon.yml
