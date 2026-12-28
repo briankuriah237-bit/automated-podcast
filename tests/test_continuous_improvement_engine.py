@@ -177,6 +177,7 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
             self.assertTrue(result["valid_zip"])
             self.assertTrue(all(value == 1 for value in result["stage_coverage"].values()))
             self.assertEqual(result["test_file_count"], 5)
+            self.assertEqual(result["stage_file_samples"]["01_RESEARCH"], ["01_RESEARCH/README.md"])
 
     def test_youtube_diagnostic_logger_preserves_errors_and_warnings(self):
         logger = _YtDlpCollectorLogger()
