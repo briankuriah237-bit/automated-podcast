@@ -26,6 +26,8 @@ OPTIONAL = {
     "extracted_claims.json",
     "final_output_qc.json",
     "orchestration_report.json",
+    "source_extracts.json",
+    "asset_rights_register_template.csv",
     "autonomous_repair_and_learning_plan.json",
 }
 
@@ -202,6 +204,9 @@ def build_handoff(project_dir: Path, manifest_path: Path, output_path: Path) -> 
 
     stage_dir = output_path.parent / "production_handoff"
     stage_dir.mkdir(parents=True, exist_ok=True)
+    (stage_dir / "asset_requirements.json").write_text(
+        json.dumps(asset_requirements, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     for name, source_path in paths.items():
         destination = stage_dir / source_path.name
         destination.write_bytes(source_path.read_bytes())
