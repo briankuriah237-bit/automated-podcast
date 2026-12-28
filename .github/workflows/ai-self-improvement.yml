@@ -2,14 +2,14 @@ name: Autonomous AI Engineer — Weekly Self Improvement
 
 on:
   schedule:
-    - cron: '17 4 * * 1'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: guarded-ai-self-improvement
+  group: studio-main-updates
   cancel-in-progress: false
 
 jobs:
@@ -51,18 +51,25 @@ jobs:
           df -h /
           docker info --format 'Docker server: {{.ServerVersion}}'
 
-      - name: Propose, patch, test and obtain two-model approval
+      - name: Propose, implement, test and independently review an improvement
         id: improvement
         shell: bash
         run: |
           mkdir -p reports/ai-brain
+          set +e
           python tools/guarded_self_improvement.py \
             --root . \
             --findings reports/continuous-improvement/improvement_backlog.json \
             --report reports/ai-brain/self_improvement_run.json
+          ENGINE_EXIT=$?
+          set -e
+          if [ ! -f reports/ai-brain/self_improvement_run.json ]; then
+            printf '%s\n' '{"status":"engine_failed_before_report","error":"Self-improvement process exited before writing its run report."}' > reports/ai-brain/self_improvement_run.json
+          fi
           STATUS=$(python -c "import json; print(json.load(open('reports/ai-brain/self_improvement_run.json'))['status'])")
           echo "status=$STATUS" >> "$GITHUB_OUTPUT"
-          echo "Self-improvement result: $STATUS"
+          echo "engine_exit=$ENGINE_EXIT" >> "$GITHUB_OUTPUT"
+          echo "Self-improvement result: $STATUS (exit $ENGINE_EXIT)"
 
       - name: Push only a fully tested and independently approved code improvement
         if: steps.improvement.outputs.status == 'validated_and_committed'
@@ -70,6 +77,39 @@ jobs:
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
+
+      - name: Persist improvement result and long-term learning history
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p reports/ai-brain
+          if [ ! -f reports/ai-brain/self_improvement_run.json ]; then
+            printf '%s\n' '{"status":"workflow_failed","error":"No self-improvement report was generated."}' > reports/ai-brain/self_improvement_run.json
+          fi
+          if [ ! -f reports/ai-brain/improvement_history.jsonl ]; then
+            printf '%s\n' '{"status":"workflow_failed","hypothesis":null,"test_passed":false}' > reports/ai-brain/improvement_history.jsonl
+          fi
+          git config user.name 'documentary-ai-engineer'
+          git config user.email 'documentary-ai-engineer@users.noreply.github.com'
+          git add reports/ai-brain/self_improvement_run.json reports/ai-brain/improvement_history.jsonl
+          if ! git diff --cached --quiet; then
+            git commit -m 'Persist autonomous engine improvement outcome'
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo 'Improvement report rebase conflicted; artifact remains available for recovery.'
+                exit 1
+              fi
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Main advanced during improvement report publication (attempt $attempt/5); retrying."
+              sleep "$attempt"
+            done
+            echo 'Could not persist self-improvement report after five retries.'
+            exit 1
+          fi
 
       - name: Upload self-improvement evidence
         if: always()
