@@ -49,6 +49,12 @@ jobs:
           python -m compileall -q tools tests
           python -m pytest -q tests --disable-warnings
 
+      - name: Remove generated Python caches before autonomous patching
+        run: |
+          find . -type d -name '__pycache__' -prune -exec rm -rf {} +
+          rm -rf .pytest_cache
+          git status --short
+
       - name: Show free compute resources
         run: |
           echo "CPU cores: $(nproc)"
