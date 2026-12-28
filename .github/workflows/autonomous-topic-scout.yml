@@ -1,0 +1,211 @@
+name: Autonomous Weekly Documentary Topic Scout
+
+on:
+  schedule:
+    - cron: '50 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      max_results:
+        description: 'Maximum public search results per query'
+        required: false
+        type: number
+        default: 5
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autonomous-weekly-topic-scout
+  cancel-in-progress: false
+
+jobs:
+  discover-and-select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    outputs:
+      manifest_path: ${{ steps.scout.outputs.manifest_path }}
+      scout_status: ${{ steps.scout.outputs.scout_status }}
+    steps:
+      - name: Checkout research and project history
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+          sparse-checkout: |
+            .github
+            tools
+            tests
+            docs
+            projects
+            reports
+          sparse-checkout-cone-mode: true
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements-free-research.txt
+
+      - name: Install free research and brain dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt
+          python -m compileall -q tools tests
+          python -m pytest -q tests --disable-warnings
+
+      - name: Show free runner capacity
+        run: |
+          echo "CPU cores: $(nproc)"
+          free -h
+          df -h /
+          docker info --format 'Docker server: {{.ServerVersion}}'
+
+      - name: Search for story opportunities and score one candidate
+        id: scout
+        shell: bash
+        env:
+          MAX_RESULTS: ${{ inputs.max_results || 5 }}
+        run: |
+          mkdir -p reports/topic-scout
+          set +e
+          python -m tools.autonomous_topic_scout \
+            --repo-root . \
+            --max-results "$MAX_RESULTS" \
+            --report reports/topic-scout/run.json
+          scout_rc=$?
+          set -e
+          if [ ! -f reports/topic-scout/latest_topic_scout.json ]; then
+            echo "Topic scout did not produce a report."
+            exit 1
+          fi
+          STATUS=$(python -c "import json; print(json.load(open('reports/topic-scout/latest_topic_scout.json'))['status'])")
+          MANIFEST=$(python -c "import json; x=json.load(open('reports/topic-scout/latest_topic_scout.json')); print(x.get('project_manifest') or '')")
+          echo "scout_status=$STATUS" >> "$GITHUB_OUTPUT"
+          echo "manifest_path=$MANIFEST" >> "$GITHUB_OUTPUT"
+          echo "Scout result: $STATUS"
+          echo "Selected manifest: ${MANIFEST:-none}"
+          # An empty result or provider/model outage is still valuable diagnostic output.
+          if [ "$scout_rc" -ne 0 ] && [ "$STATUS" = "project_manifest_created" ]; then
+            exit "$scout_rc"
+          fi
+
+      - name: Commit topic history, scout report and selected project manifest
+        run: |
+          git config user.name 'documentary-topic-scout'
+          git config user.email 'documentary-topic-scout@users.noreply.github.com'
+          git add reports/topic-scout
+          MANIFEST="${{ steps.scout.outputs.manifest_path }}"
+          if [ -n "$MANIFEST" ]; then
+            git add "$MANIFEST"
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish autonomous documentary topic scout result'
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo 'Topic-scout commit conflicted with main; preserving the run artifact for reconciliation.'
+                exit 1
+              fi
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Main advanced during topic scout publication (attempt $attempt/5); retrying."
+              sleep "$attempt"
+            done
+            echo 'Unable to publish the topic-scout report after five retries.'
+            exit 1
+          else
+            echo 'No topic scout files changed.'
+          fi
+
+      - name: Upload topic scout evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: autonomous-topic-scout
+          path: reports/topic-scout/
+          if-no-files-found: warn
+          retention-days: 14
+
+  produce-selected-project:
+    needs: discover-and-select
+    if: needs.discover-and-select.outputs.manifest_path != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout selected manifest and production code from main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          sparse-checkout: |
+            .github
+            tools
+            tests
+            docs
+            projects
+            reports
+          sparse-checkout-cone-mode: true
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements-free-research.txt
+
+      - name: Install free brain, source and production QC dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt
+          python -m compileall -q tools
+          python -m pytest -q tests --disable-warnings
+
+      - name: Install FFmpeg and FFprobe for final media QC
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Run the autonomous documentary project brain
+        id: project
+        shell: bash
+        env:
+          MANIFEST_PATH: ${{ needs.discover-and-select.outputs.manifest_path }}
+        run: |
+          set +e
+          python -m tools.autonomous_documentary_orchestrator \
+            --manifest "$MANIFEST_PATH" \
+            --workspace "$GITHUB_WORKSPACE"
+          rc=$?
+          echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -eq 2 ]; then
+            echo 'The project was researched and drafted, but evidence, rights, or final-output gates remain blocked.'
+            exit 0
+          fi
+          exit "$rc"
+
+      - name: Upload complete documentary dossier and Runpod handoff
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: autonomous-documentary-dossier
+          path: reports/projects/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Report project and release state
+        if: always()
+        shell: bash
+        run: |
+          echo "## Autonomous documentary project" >> "$GITHUB_STEP_SUMMARY"
+          echo "Manifest: ${{ needs.discover-and-select.outputs.manifest_path }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Topic scout: ${{ needs.discover-and-select.outputs.scout_status }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.project.outputs.exit_code }}" = "2" ]; then
+            echo "Project dossier created; release is blocked until factual, rights and output QC gates clear." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.project.outputs.exit_code }}" = "0" ]; then
+            echo "Project pipeline completed. Inspect the dossier and production handoff." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Project pipeline failed before completion; inspect job logs." >> "$GITHUB_STEP_SUMMARY"
+          fi
