@@ -51,43 +51,167 @@ def _save_json(path: Path, value: dict) -> None:
     temp.write_text(json.dumps(value, indent=2, ensure_ascii=False), encoding="utf-8")
     temp.replace(path)
 
+def _split_text(text: str, max_chars: int, overlap: int = 180) -> list[str]:
+    value = (text or "").strip()
+    if not value:
+        return []
+    chunks = []
+    start = 0
+    while start < len(value):
+        end = min(len(value), start + max_chars)
+        if end < len(value):
+            boundary = max(value.rfind("\\n", start + int(max_chars * 0.6), end),
+                           value.rfind(". ", start + int(max_chars * 0.6), end),
+                           value.rfind(" ", start + int(max_chars * 0.6), end))
+            if boundary > start:
+                end = boundary + 1
+        chunk = value[start:end].strip()
+        if chunk:
+            chunks.append(chunk)
+        if end >= len(value):
+            break
+        start = max(start + 1, end - overlap)
+    return chunks
+
+
 def extract_claims_from_script(script: str, brain: FreeModelBrain) -> dict:
-    result = brain.call_json(
-        "fact_checker",
-        "Extract every material factual assertion that requires evidence checking. Include names, dates, quantities, causal claims, allegations, quotations, and statements about intent. Do not treat opinions, clearly labelled analysis or transitions as facts. Return JSON keys: claims (array of {claim_id, text, script_location, event_date_asserted, risk_level}), omitted_or_ambiguous_sections (array). Do not invent sources.",
-        {"script": script},
-        purpose="research",
-        max_output_tokens=5000,
-        temperature=0.05,
-    )
-    if result.status != "completed" or not result.data:
-        return {"status": result.status, "error": result.error, "claims": []}
-    claims = result.data.get("claims", [])
-    clean = []
-    for index, item in enumerate(claims):
-        if isinstance(item, dict) and str(item.get("text", "")).strip():
-            clean.append({
-                "claim_id": str(item.get("claim_id") or f"claim_{index + 1}"),
-                "text": str(item["text"])[:1200],
-                "script_location": str(item.get("script_location") or "")[:300],
+    chunks = _split_text(script, max_chars=4200, overlap=200)
+    all_claims = []
+    seen_claims = set()
+    omissions = []
+    usage = []
+    failed_chunks = []
+    for chunk_index, chunk in enumerate(chunks, start=1):
+        result = brain.call_json(
+            "fact_checker",
+            "Extract every material factual assertion requiring evidence checking from THIS SCRIPT SECTION. Include names, dates, quantities, causal claims, allegations, quotations, and statements about intent. Do not treat opinions, clearly labelled analysis or transitions as facts. Return JSON keys: claims (array of {claim_id, text, script_location, event_date_asserted, risk_level}), omitted_or_ambiguous_sections (array). Do not invent sources. Do not assume facts from adjacent sections.",
+            {"script_section": chunk, "section_number": chunk_index, "section_count": len(chunks)},
+            purpose="research",
+            max_output_tokens=1600,
+            temperature=0.05,
+        )
+        if result.usage:
+            usage.append(result.usage)
+        if result.status != "completed" or not result.data:
+            failed_chunks.append({"section": chunk_index, "status": result.status, "error": result.error})
+            continue
+        omissions.extend(result.data.get("omitted_or_ambiguous_sections", [])[:10])
+        for item in result.data.get("claims", []):
+            if not isinstance(item, dict) or not str(item.get("text", "")).strip():
+                continue
+            claim_text = str(item["text"])[:1200]
+            normalized = re.sub(r"\\W+", " ", claim_text.casefold()).strip()
+            if normalized in seen_claims:
+                continue
+            seen_claims.add(normalized)
+            all_claims.append({
+                "claim_id": f"section_{chunk_index}_" + str(item.get("claim_id") or len(all_claims) + 1),
+                "text": claim_text,
+                "script_location": str(item.get("script_location") or f"Script section {chunk_index}")[:300],
                 "event_date_asserted": item.get("event_date_asserted"),
                 "risk_level": item.get("risk_level", "normal"),
                 "source_ids": [],
             })
-    return {"status": "completed", "claims": clean, "usage": result.usage,
-            "omitted_or_ambiguous_sections": result.data.get("omitted_or_ambiguous_sections", [])}
+    status = "completed" if not failed_chunks else "partial_extraction" if all_claims else "provider_error"
+    return {
+        "status": status,
+        "claims": all_claims,
+        "sections_processed": len(chunks) - len(failed_chunks),
+        "sections_total": len(chunks),
+        "failed_sections": failed_chunks,
+        "usage": usage,
+        "omitted_or_ambiguous_sections": omissions[:50],
+    }
+
+
+def _merge_stage_reviews(stage: str, reviews: list[dict]) -> dict:
+    successful = [item for item in reviews if item.get("status") == "completed" and isinstance(item.get("data"), dict)]
+    if not successful:
+        return {"decision": "blocked", "issues": ["No model section review completed."], "section_reviews": reviews}
+    merged = {}
+    list_keys = {
+        "strengths", "weaknesses", "structural_gaps", "recommended_changes", "factual_risks",
+        "originality_risks", "acceptance_tests", "material_claims", "change_log",
+        "unsupported_or_unclear_claims", "retention_risks", "scenes", "asset_search_queries",
+        "rights_requirements", "continuity_risks", "narration_risks", "sound_design_notes",
+        "mix_targets", "issues", "risks",
+    }
+    for key in list_keys:
+        values = []
+        seen = set()
+        for item in successful:
+            raw = item["data"].get(key, [])
+            if not isinstance(raw, list):
+                continue
+            for value in raw:
+                marker = json.dumps(value, sort_keys=True, ensure_ascii=False) if isinstance(value, (dict, list)) else str(value)
+                if marker not in seen:
+                    seen.add(marker)
+                    values.append(value)
+        if values:
+            merged[key] = values
+    text_keys = {"revised_script", "revised_visual_plan", "revised_audio_plan"}
+    for key in text_keys:
+        parts = [str(item["data"].get(key)).strip() for item in successful if item["data"].get(key)]
+        if parts:
+            merged[key] = "\\n\\n".join(parts)
+    decisions = [str(item["data"].get("decision", "")).lower() for item in successful]
+    if any(decision in {"block", "blocked", "reject", "rejected"} for decision in decisions):
+        merged["decision"] = "blocked"
+    elif any(decision in {"revise", "needs_revision", "major_changes"} for decision in decisions) or len(successful) != len(reviews):
+        merged["decision"] = "revise"
+    else:
+        merged["decision"] = decisions[0] if decisions else "review"
+    merged["section_count"] = len(reviews)
+    merged["completed_sections"] = len(successful)
+    merged["partial_review"] = len(successful) != len(reviews)
+    merged["section_reviews"] = reviews
+    return merged
+
 
 def _stage_review(stage: str, text: str, context: dict, brain: FreeModelBrain, purpose: str) -> dict:
     role, task = STAGE_ROLES[stage]
-    result = brain.call_json(role, task, {"artifact": text, **context}, purpose=purpose,
-                             max_output_tokens=6000, temperature=0.15)
+    chunk_size = 4200 if stage == "script" else 6000
+    chunks = _split_text(text, max_chars=chunk_size, overlap=160)
+    compact_context = {
+        "project_id": context.get("project_id"),
+        "title": context.get("title"),
+        "audience": context.get("audience"),
+        "style": context.get("style"),
+        "target_runtime_minutes": context.get("target_runtime_minutes"),
+        "claim_verification_status": context.get("claim_verification_status"),
+        "claims": context.get("claims", [])[:8],
+        "source_register": [
+            {key: source.get(key) for key in ("source_id", "title", "publication_date", "publisher_host", "source_type_hint")}
+            for source in context.get("source_register", [])[:6]
+        ],
+    }
+    section_reviews = []
+    usage = []
+    for index, chunk in enumerate(chunks, start=1):
+        result = brain.call_json(
+            role,
+            task + " Review only the supplied artifact section. Preserve factual caveats and source references. Return the requested JSON fields for this section; do not invent context not supplied.",
+            {"artifact_section": chunk, "section_number": index, "section_count": len(chunks), **compact_context},
+            purpose=purpose,
+            max_output_tokens=1300 if stage == "script" else 1100,
+            temperature=0.15,
+        )
+        if result.usage:
+            usage.append(result.usage)
+        section_reviews.append({
+            "section": index, "status": result.status,
+            "data": result.data, "error": result.error, "usage": result.usage,
+        })
+    combined = _merge_stage_reviews(stage, section_reviews)
+    status = "completed" if combined.get("completed_sections") == len(chunks) else "partial_review" if combined.get("completed_sections") else "local_model_unavailable"
     return {
         "stage": stage,
-        "status": result.status,
-        "enabled": result.enabled,
-        "review": result.data,
-        "error": result.error,
-        "usage": result.usage,
+        "status": status,
+        "enabled": True,
+        "review": combined,
+        "error": None if status == "completed" else "One or more artifact sections could not be reviewed.",
+        "usage": usage,
     }
 
 def create_improvement_plan(results: dict, brain: FreeModelBrain) -> dict:
