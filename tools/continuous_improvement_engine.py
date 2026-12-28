@@ -879,6 +879,16 @@ def build_technique_candidates(resources: dict, limit: int = 60) -> list[dict]:
     return candidates[:max(0, limit)]
 
 
+def _append_jsonl(path: Path, rows: list[dict]) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    written = 0
+    with path.open("a", encoding="utf-8") as stream:
+        for row in rows:
+            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+            written += 1
+    return written
+
+
 def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, repairs: dict | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     previous_path = out_dir / "competitor_videos.json"
@@ -891,6 +901,56 @@ def write_reports(out_dir: Path, resources: dict, videos: dict, audit: dict, rep
     videos = add_snapshot_deltas(videos, previous)
     backlog = build_improvement_backlog(resources, videos, audit)
     technique_candidates = build_technique_candidates(resources)
+
+    # Preserve append-only observations so recurring sources and performance changes
+    # can be measured across days instead of relying only on the latest overwritten file.
+    history_dir = out_dir / "history"
+    run_time = resources.get("generated_at") or now_utc()
+    resource_history = [{
+        "run_generated_at": run_time,
+        "url": item.get("url"),
+        "area": item.get("area"),
+        "title": item.get("title"),
+        "score": item.get("score"),
+        "source_type": item.get("source_type"),
+        "search_backend": item.get("search_backend"),
+        "published": item.get("published"),
+        "observed_at": item.get("observed_at"),
+        "verification_status": item.get("verification_status"),
+        "rights_status": item.get("rights_status"),
+    } for item in resources.get("resources", [])]
+    video_history = [{
+        "run_generated_at": run_time,
+        "video_id": item.get("video_id"),
+        "url": item.get("url"),
+        "title": item.get("title"),
+        "channel": item.get("channel"),
+        "views": item.get("views"),
+        "likes": item.get("likes"),
+        "comments": item.get("comments"),
+        "duration_seconds": item.get("duration_seconds"),
+        "observed_at": item.get("observed_at"),
+    } for item in videos.get("videos", [])]
+    _append_jsonl(history_dir / "research_leads.jsonl", resource_history)
+    _append_jsonl(history_dir / "competitor_snapshots.jsonl", video_history)
+    _append_jsonl(history_dir / "run_history.jsonl", [{
+        "generated_at": run_time,
+        "engine_version": ENGINE_VERSION,
+        "research_status": resources.get("status"),
+        "research_resources": resources.get("resource_count", 0),
+        "research_areas_covered": resources.get("coverage_area_count", len(resources.get("areas_with_results", []))),
+        "research_coverage_percent": resources.get("coverage_percent", 0),
+        "research_errors": resources.get("error_count", 0),
+        "empty_queries": resources.get("empty_query_count", 0),
+        "competitor_status": videos.get("status"),
+        "competitor_videos": videos.get("video_count", 0),
+        "competitor_errors": len(videos.get("errors", [])),
+        "package_health_score": audit.get("health_score"),
+        "stage_capability_coverage_percent": audit.get("stage_capability_coverage_percent"),
+        "finding_count": len(audit.get("findings", [])),
+        "backlog_count": len(backlog),
+        "technique_candidate_count": len(technique_candidates),
+    }])
     (out_dir / "public_resources.json").write_text(json.dumps(resources, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "competitor_videos.json").write_text(json.dumps(videos, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "studio_package_audit.json").write_text(json.dumps(audit, indent=2, ensure_ascii=False), encoding="utf-8")
