@@ -1,3 +1,5 @@
 ddgs>=9.16.1,<10
 yt-dlp[default]>=2026.12.12
 pytest>=8,<10
+huggingface_hub>=0.30,<2
+pypdf>=5,<7
