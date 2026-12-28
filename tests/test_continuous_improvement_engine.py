@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tools.continuous_improvement_engine import (
     ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, add_snapshot_deltas,
-    audit_archive, canonical_url, normalize_resource, repair_archive,
+    audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive,
     score_resource,
 )
 
@@ -185,6 +185,34 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
         logger.error("sign in to confirm you are not a bot")
         self.assertEqual(logger.warnings, ["rate limited"])
         self.assertEqual(logger.errors, ["sign in to confirm you are not a bot"])
+
+    def test_technique_candidates_are_never_auto_approved(self):
+        resources = {"resources": [
+            {"url": "https://github.com/example/editor", "title": "Open source video editor",
+             "summary": "Repository for a video editing tool and compositing framework",
+             "area": "07_editing", "score": 87, "source_type": "code_repository",
+             "published": "2026-12-01", "observed_at": "2026-12-28T00:00:00+00:00"},
+            {"url": "https://arxiv.org/abs/1234", "title": "Benchmark for speech alignment",
+             "summary": "Research paper with benchmark results and evaluation method",
+             "area": "06_narration", "score": 79, "source_type": "institutional_or_research",
+             "published": None, "observed_at": "2026-12-28T00:00:00+00:00"},
+        ]}
+        candidates = build_technique_candidates(resources)
+        self.assertEqual(len(candidates), 2)
+        self.assertIn("software_or_tool", candidates[0]["candidate_types"])
+        self.assertFalse(any(item["adoption_approved"] for item in candidates))
+        self.assertTrue(all(item["licence_status"] == "unknown_review_required" for item in candidates))
+        self.assertTrue(all(item["benchmark_status"] == "not_run" for item in candidates))
+
+    def test_technique_candidates_deduplicate_canonical_urls_and_apply_limit(self):
+        resources = {"resources": [
+            {"url": "https://example.com/tool?utm_source=a", "title": "Video tool", "area": "07_editing", "score": 8},
+            {"url": "https://www.example.com/tool?utm_source=b", "title": "Video tool duplicate", "area": "07_editing", "score": 9},
+            {"url": "https://example.org/paper", "title": "A study", "area": "01_research", "score": 7},
+        ]}
+        candidates = build_technique_candidates(resources, limit=1)
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["url"], "https://example.com/tool")
 
     def test_archive_audit_marks_missing_package_as_attention(self):
         with tempfile.TemporaryDirectory() as tmp:
