@@ -37,6 +37,17 @@ class FreeModelBrainTests(unittest.TestCase):
         value = FreeModelBrain.parse_json("<think>reasoning</think>\n{\"verdict\":\"supported\"}")
         self.assertEqual(value["verdict"], "supported")
 
+    def test_reasoning_prefix_with_example_object_uses_final_json(self):
+        text = (
+            "<think>First consider an example {\\\"draft\\\": true}. "
+            "Now produce the final object.</think>\\n"
+            "{\\\"ok\\\": true, \\\"model\\\": \\\"deepseek\\\"}"
+        )
+        self.assertEqual(
+            FreeModelBrain.parse_json(text),
+            {"ok": True, "model": "deepseek"},
+        )
+
     def test_non_json_is_rejected(self):
         with self.assertRaises(ValueError):
             FreeModelBrain.parse_json("no structured response")
