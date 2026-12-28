@@ -5,7 +5,7 @@ import zipfile
 from pathlib import Path
 
 from tools.continuous_improvement_engine import (
-    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, add_snapshot_deltas,
+    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _video_completeness_score, add_snapshot_deltas,
     audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive,
     score_resource,
 )
@@ -185,6 +185,16 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
         logger.error("sign in to confirm you are not a bot")
         self.assertEqual(logger.warnings, ["rate limited"])
         self.assertEqual(logger.errors, ["sign in to confirm you are not a bot"])
+
+    def test_enriched_competitor_record_scores_higher_than_flat_result(self):
+        flat = {"title": "Video", "channel": "Channel", "metadata_completeness": "search_result_only"}
+        enriched = {
+            "title": "Video", "channel": "Channel", "channel_url": "https://youtube.com/@channel",
+            "published_at": "20261201", "duration_seconds": 900, "views": 1000,
+            "likes": 20, "comments": 4, "thumbnail_url": "https://i.ytimg.com/x.jpg",
+            "metadata_completeness": "detail_enriched",
+        }
+        self.assertGreater(_video_completeness_score(enriched), _video_completeness_score(flat))
 
     def test_technique_candidates_are_never_auto_approved(self):
         resources = {"resources": [
