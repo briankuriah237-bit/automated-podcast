@@ -297,16 +297,34 @@ def normalize_resource(area: str, query: str, raw: dict, channel: str) -> dict |
         "adoption_status": "not_approved",
     }
 
-def _retry_call(fn, query: str, limit: int, retries: int = 2):
+def _retry_call(fn, query: str, limit: int, retries: int = 2, backend: str = "auto"):
     last_error = None
     for attempt in range(retries + 1):
         try:
-            return list(fn(query, max_results=limit) or []), None
+            rows = list(fn(query, max_results=limit, region="us-en", backend=backend) or [])
+            return rows, None
         except Exception as exc:  # provider errors must be reported, never silently swallowed
-            last_error = f"{type(exc).__name__}: {str(exc)[:350]}"
+            message = str(exc)
+            # DDGS explicitly raises this when a backend returns no rows.
+            # It is an empty result, not a network/provider exception.
+            if "no results found" in message.lower():
+                return [], None
+            last_error = f"{type(exc).__name__}: {message[:350]}"
             if attempt < retries:
                 time.sleep(0.4 * (2 ** attempt))
     return [], last_error
+
+
+def _search_with_fallback(method, query: str, limit: int, backends: list[str]) -> tuple[list[dict], list[dict], str | None]:
+    """Try independent documented DDGS backends; retain diagnostics for real provider failures."""
+    failures = []
+    for backend in backends:
+        rows, error = _retry_call(method, query, limit, retries=1, backend=backend)
+        if rows:
+            return rows, failures, backend
+        if error:
+            failures.append({"backend": backend, "error": error})
+    return [], failures, None
 
 def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
     try:
@@ -342,7 +360,10 @@ def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
                         errors.append({"provider": "ddgs", "area": area, "channel": channel, "query": query, "error": "Channel unavailable"})
                         outcomes.append({"area": area, "channel": channel, "query": query, "status": "unavailable", "result_count": 0})
                         continue
-                    rows, error = _retry_call(method, query, max_per_query)
+                    backends = ["bing", "brave", "duckduckgo"] if channel == "text" else ["bing", "yahoo", "duckduckgo"]
+                    rows, backend_failures, successful_backend = _search_with_fallback(
+                        method, query, max_per_query, backends
+                    )
                     calls[channel] += 1
                     added = 0
                     for raw in rows:
@@ -356,13 +377,19 @@ def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
                         if prior is None or item["score"] > prior["score"]:
                             resources[key] = item
                         added += 1
-                    status = "error" if error else "ok" if rows else "empty"
+                    status = "ok" if rows else "error" if backend_failures else "empty"
                     outcomes.append({
                         "area": area, "channel": channel, "query": query,
                         "status": status, "result_count": len(rows), "normalized_count": added,
+                        "successful_backend": successful_backend,
+                        "fallback_failures": backend_failures,
                     })
-                    if error:
-                        errors.append({"provider": "ddgs", "area": area, "channel": channel, "query": query, "error": error})
+                    for failure in backend_failures:
+                        errors.append({
+                            "provider": f"ddgs:{failure['backend']}",
+                            "area": area, "channel": channel, "query": query,
+                            "error": failure["error"],
+                        })
                     time.sleep(pause)
     ordered = sorted(resources.values(), key=lambda r: (r["score"], r["area"]), reverse=True)
     areas_found = sorted({r["area"] for r in ordered})
