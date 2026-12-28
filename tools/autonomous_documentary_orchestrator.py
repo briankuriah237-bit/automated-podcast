@@ -1115,6 +1115,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     _copy_handoff_artifact(story_outline_path, output_root / "story_outline_candidate.json", structured_json=True)
     _copy_handoff_artifact(visual_plan_path, output_root / "visual_plan_candidate.json", structured_json=True)
     _copy_handoff_artifact(audio_plan_path, output_root / "audio_plan_candidate.json", structured_json=True)
+    _copy_handoff_artifact(rights_path, output_root / "asset_rights_register_template.csv")
 
     # Build a portable, checksummed production handoff for a separately funded GPU worker.
     try:
