@@ -884,7 +884,7 @@ def _append_jsonl(path: Path, rows: list[dict]) -> int:
     written = 0
     with path.open("a", encoding="utf-8") as stream:
         for row in rows:
-            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n")
+            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
             written += 1
     return written
 
