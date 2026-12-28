@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir -p reports/ai-brain
           set +e
-          python tools/guarded_self_improvement.py \
+          python -m tools.guarded_self_improvement \
             --root . \
             --findings reports/continuous-improvement/improvement_backlog.json \
             --report reports/ai-brain/self_improvement_run.json
