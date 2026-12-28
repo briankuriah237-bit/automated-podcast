@@ -29,15 +29,17 @@ Reports are committed to `reports/continuous-improvement/`. They include public 
 
 The project orchestrator and guarded self-improvement agent use three pinned local GGUF models through llama.cpp: **Qwen2.5-7B** (research planning and structured work), **Qwen2.5-14B** (creative direction and script/visual/audio reviews), and **DeepSeek-R1-Distill-Qwen-7B** (evidence checking and skeptical technical review). They load one at a time on a free public GitHub-hosted CPU runner. No paid model API, Runpod AI endpoint or Runpod API key is used by the default brain.
 
-The new autonomous project workflow creates research plans, gathers public source leads, drafts story/script/visual/audio candidates, checks claims against retrieved source text and performs final-output QC when a rendered video is supplied. The weekly AI engineer proposes small code improvements, runs the full regression suite and static security checks, then requires two independent model reviews before committing a patch.
+The autonomous topic scout runs weekly, researches candidate US investigative stories and only selects a project when source diversity, an official-record lead, originality and evidence-feasibility thresholds pass. It creates a project manifest and starts the autonomous project workflow. That project brain gathers public source leads, drafts story/script/visual/audio candidates, checks claims against retrieved source text and performs final-output QC when a rendered video is supplied. The weekly AI engineer proposes small code improvements, runs the full regression suite and static security checks, then requires two independent model reviews before committing a patch.
 
 See [Free AI Brain deployment details](docs/FREE_AI_BRAIN.md) and [Autonomous stack implementation status](docs/AUTONOMOUS_PROJECT_STACK_STATUS.md).
 
 **Start a documentary:** copy `projects/example/manifest.template.json` to `projects/<project-id>/manifest.json`, fill its title/topic and optional seed URLs, then commit it. The [Autonomous Documentary Project workflow](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-documentary-project.yml) starts automatically. You can also dispatch it manually with the manifest path.
 
-**Benchmark the three free models:** run the [Free AI Brain CPU benchmark](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml). It measures the actual runner, loads the three pinned models sequentially and checks JSON response output. The live model load/throughput test has not yet been completed.
+**Measured free-model performance:** the live [Free AI Brain CPU benchmark](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52277601277) passed for all three models. Measured speeds on one public GitHub runner: Qwen 7B **2.28 tokens/sec**, Qwen 14B **1.03 tokens/sec**, DeepSeek 7B **7.15 tokens/sec**. They loaded sequentially and returned valid JSON; total smoke test time was about four minutes, with $0 inference cost.
 
-The current project workflow does not yet launch Runpod production rendering or publish to YouTube. Those are separate production/publishing adapters still to connect and verify. Runpod remains reserved for funded rendering, not AI inference.
+**Start an autonomous weekly story search:** the [Autonomous Weekly Documentary Topic Scout](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-topic-scout.yml) runs Monday at 07:50 Kenya time. It searches for source-rich stories and, if one passes the provisional quality checks, automatically starts a complete project research/script/evidence/production-planning run. It can also be started manually from the workflow page.
+
+The current project pipeline creates a checksummed Runpod production handoff, but it does not yet launch Runpod GPU rendering or publish to YouTube. Those are the remaining production/publishing adapters to connect and verify. Runpod remains reserved for funded rendering, not AI inference.
 
 ## Top-tier stage standards## Top-tier stage standards
 
@@ -74,6 +76,10 @@ The **GPU Research — Read-only Balance Check** workflow is manual only. If the
 - Repository: https://github.com/briankuriah237-bit/automated-podcast
 - Actions: https://github.com/briankuriah237-bit/automated-podcast/actions
 - Continuous research and audit: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/competitor-watch.yml
+- Autonomous weekly topic scout: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-topic-scout.yml
+- Autonomous documentary project: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-documentary-project.yml
+- Free three-model CPU benchmark: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml
+- Weekly guarded AI self-improvement: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/ai-self-improvement.yml
 - Fast research-engine regression tests: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/engine-tests.yml
 - Studio regression validation: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/documentary-studio.yml
 - Read-only Runpod balance check: https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/self-improvement-daemon.yml
