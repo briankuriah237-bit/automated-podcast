@@ -41,11 +41,25 @@ jobs:
         shell: bash
         env:
           INPUT_PATH: ${{ inputs.manifest_path }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_PATH: ${{ github.event_path }}
         run: |
           if [ -n "$INPUT_PATH" ]; then
             MANIFEST="$INPUT_PATH"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            MANIFEST=$(python - <<'PY'
+          import json, os
+          event = json.load(open(os.environ["EVENT_PATH"], encoding="utf-8"))
+          paths = []
+          for commit in event.get("commits", []):
+              paths.extend(commit.get("added", []))
+              paths.extend(commit.get("modified", []))
+          matches = sorted({path for path in paths if path.startswith("projects/") and path.endswith("/manifest.json")})
+          print(matches[0] if matches else "")
+          PY
+          )
           else
-            MANIFEST=$(find projects -type f -name manifest.json -print | sort | tail -n 1)
+            MANIFEST=""
           fi
           if [ -z "$MANIFEST" ] || [ ! -f "$MANIFEST" ]; then
             echo "No project manifest found. Add projects/<project>/manifest.json or supply manifest_path."
