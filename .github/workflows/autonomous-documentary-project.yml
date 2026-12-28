@@ -1,0 +1,115 @@
+name: Autonomous Documentary Project — Free AI Brain
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/**/manifest.json'
+  workflow_dispatch:
+    inputs:
+      manifest_path:
+        description: 'Repository-relative path to the documentary project manifest JSON'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-documentary-project
+  cancel-in-progress: false
+
+jobs:
+  create-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout project, tools and templates only
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github
+            tools
+            tests
+            docs
+            projects
+          sparse-checkout-cone-mode: true
+          fetch-depth: 1
+
+      - name: Resolve project manifest path
+        id: manifest
+        shell: bash
+        env:
+          INPUT_PATH: ${{ inputs.manifest_path }}
+        run: |
+          if [ -n "$INPUT_PATH" ]; then
+            MANIFEST="$INPUT_PATH"
+          else
+            MANIFEST=$(find projects -type f -name manifest.json -print | sort | tail -n 1)
+          fi
+          if [ -z "$MANIFEST" ] || [ ! -f "$MANIFEST" ]; then
+            echo "No project manifest found. Add projects/<project>/manifest.json or supply manifest_path."
+            exit 1
+          fi
+          python -c "import json,sys; json.load(open(sys.argv[1],encoding='utf-8'))" "$MANIFEST"
+          echo "path=$MANIFEST" >> "$GITHUB_OUTPUT"
+          echo "Using project manifest: $MANIFEST"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/requirements-free-research.txt
+
+      - name: Install free brain and research dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt
+          python -m compileall -q tools
+
+      - name: Show CPU, RAM, disk and Docker capacity
+        run: |
+          echo "CPU cores: $(nproc)"
+          free -h
+          df -h /
+          docker info --format 'Docker server: {{.ServerVersion}}'
+
+      - name: Run autonomous research, script generation, evidence verification and production reviews
+        id: project
+        shell: bash
+        env:
+          MANIFEST_PATH: ${{ steps.manifest.outputs.path }}
+        run: |
+          set +e
+          python -m tools.autonomous_documentary_orchestrator --manifest "$MANIFEST_PATH" --workspace "$GITHUB_WORKSPACE"
+          rc=$?
+          echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -eq 2 ]; then
+            echo "The autonomous system has produced work, but one or more factual, rights or output-quality gates remain blocked."
+            exit 0
+          fi
+          exit "$rc"
+
+      - name: Upload complete research and production candidate dossier
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: autonomous-documentary-project
+          path: reports/projects/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Explain release state
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.project.outputs.exit_code }}" = "2" ]; then
+            echo "## Documentary release is blocked" >> "$GITHUB_STEP_SUMMARY"
+            echo "Research, script, production-plan, source-verification or final-output gates need repair. Review the uploaded dossier." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.project.outputs.exit_code }}" = "0" ]; then
+            echo "## Autonomous project run completed" >> "$GITHUB_STEP_SUMMARY"
+            echo "Review the uploaded dossier for status and generated assets." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Project run failed" >> "$GITHUB_STEP_SUMMARY"
+            echo "Review the workflow logs for infrastructure or execution errors." >> "$GITHUB_STEP_SUMMARY"
+          fi
