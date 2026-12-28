@@ -5,7 +5,7 @@ import zipfile
 from pathlib import Path
 
 from tools.continuous_improvement_engine import (
-    ENGINE_VERSION, PIPELINE, STAGE_DIRS, add_snapshot_deltas,
+    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, add_snapshot_deltas,
     audit_archive, canonical_url, normalize_resource, repair_archive,
     score_resource,
 )
@@ -144,6 +144,41 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
         result = score_resource("https://sec.gov/test", "Test", "test", "test")
         self.assertIn("heuristic", result["scoring_notice"].lower())
         self.assertLessEqual(result["score"], 100)
+
+    def test_stage_audit_detects_research_capabilities_from_package_material(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "studio_v9.8.0.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr(
+                    "01_RESEARCH/primary_sources.md",
+                    "Primary source strategy, court filings, source ledger, citations, evidence and fact-checking.",
+                )
+            result = audit_archive(path)
+            checks = result["stage_capabilities"]["01_RESEARCH"]["checks"]
+            self.assertTrue(checks["source_register"])
+            self.assertTrue(checks["evidence_and_claim_verification"])
+            self.assertTrue(checks["primary_record_strategy"])
+            self.assertEqual(result["stage_capabilities"]["01_RESEARCH"]["assessment"],
+                             "static_indicator_only_not_a_functional_test")
+
+    def test_stage_capability_matrix_covers_all_production_stages(self):
+        self.assertEqual(set(STAGE_CAPABILITIES), STAGE_DIRS)
+        self.assertTrue(all(capabilities for capabilities in STAGE_CAPABILITIES.values()))
+
+    def test_archive_audit_marks_missing_package_as_attention(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = audit_archive(Path(tmp) / "absent.zip")
+            self.assertEqual(result["status"], "needs_attention")
+            self.assertEqual(result["health_score"], 0)
+
+    def test_allowlisted_repair_does_not_report_false_changes_when_tag_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "studio_v9.8.0.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("tests/test_pipeline.py", "assert 'documentary-studio:v9.8.0' in workflow")
+            result = repair_archive(path)
+            self.assertFalse(result["changed"])
+            self.assertFalse(result["repairs"])
 
 if __name__ == "__main__":
     unittest.main()
