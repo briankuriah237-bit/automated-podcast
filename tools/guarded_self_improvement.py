@@ -34,7 +34,7 @@ ALLOWED_FILES = {
 PROTECTED_TERMS = re.compile(
     r"AI_BRAIN_.*BUDGET|RUNPOD_API_KEY|publishable|rights_status|license|licence|"
     r"legal_basis|critical_gate|allowlist|budget cap|secret|permission_scope|"
-    r"RUNPOD_API_KEY|GITHUB_TOKEN|os\\.environ|os\\.getenv|api[_-]?key|credential|authorization|bearer",
+    r"RUNPOD_API_KEY|GITHUB_TOKEN|os\.environ|os\.getenv|api[_-]?key|credential|authorization|bearer",
     re.IGNORECASE,
 )
 
