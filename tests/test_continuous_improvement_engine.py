@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tools.continuous_improvement_engine import (
     ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _search_with_fallback, _video_completeness_score, add_snapshot_deltas,
-    audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive, research_health,
+    audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive, research_health, scan_python_source,
     score_resource, write_reports, _normalise_jsonl_history, _append_jsonl,
 )
 
@@ -186,6 +186,32 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
         logger.error("sign in to confirm you are not a bot")
         self.assertEqual(logger.warnings, ["rate limited"])
         self.assertEqual(logger.errors, ["sign in to confirm you are not a bot"])
+
+    def test_static_python_audit_detects_shell_and_tls_risks(self):
+        source = """
+import subprocess
+import requests
+subprocess.run("echo unsafe", shell=True)
+requests.get("https://example.com", verify=False)
+"""
+        findings = scan_python_source("scripts/example.py", source)
+        codes = {item["code"] for item in findings}
+        self.assertIn("subprocess_shell_true", codes)
+        self.assertIn("tls_verification_disabled", codes)
+        self.assertTrue(all(item["severity"] == "high" for item in findings))
+
+    def test_static_python_audit_reports_syntax_errors(self):
+        findings = scan_python_source("scripts/broken.py", "def broken(:\\n")
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["code"], "python_syntax_error")
+        self.assertEqual(findings[0]["severity"], "high")
+
+    def test_static_python_audit_flags_secret_patterns_without_echoing_secret(self):
+        token = "ghp_" + ("A" * 40)
+        findings = scan_python_source("scripts/config.py", f'TOKEN = "{token}"')
+        self.assertEqual(findings[0]["code"], "possible_hardcoded_secret")
+        self.assertEqual(findings[0]["severity"], "critical")
+        self.assertNotIn(token, json.dumps(findings))
 
     def test_research_is_degraded_when_area_coverage_is_too_low(self):
         health = research_health(["01_research", "02_story_development"], 4, 0)
