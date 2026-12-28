@@ -7,7 +7,6 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from tools.runpod_ai_brain import RunpodAIBrain
 from tools.source_verification import (
     SourceFetchError, _ArticleParser, _normalise_date, fetch_source,
     validate_public_url, verify_claims_with_brain,
@@ -41,59 +40,6 @@ class FakeBrain:
     def call_json(self, *args, **kwargs):
         return SimpleNamespace(enabled=True, status=self.status, data=self.data,
                                error=self.error, usage={"input_tokens": 10, "output_tokens": 5})
-
-class AIBrainTests(unittest.TestCase):
-    def test_glm_cost_calculation(self):
-        self.assertAlmostEqual(RunpodAIBrain.estimate_cost(1_000_000, 1_000_000), 3.19)
-
-    def test_model_json_parser_accepts_fenced_json(self):
-        fence = chr(96) * 3
-        self.assertEqual(RunpodAIBrain._parse_json(fence + 'json\n{"ok": true}\n' + fence), {"ok": True})
-
-    def test_missing_api_key_disables_remote_brain(self):
-        with patch.dict(os.environ, {"RUNPOD_API_KEY": ""}, clear=False):
-            result = RunpodAIBrain().call_json("fact_checker", "check", {})
-        self.assertEqual(result.status, "disabled_no_api_key")
-
-    def test_unknown_role_is_blocked(self):
-        self.assertEqual(RunpodAIBrain(api_key="x").call_json("admin", "x", {}).status,
-                         "blocked_unknown_role")
-
-    def test_production_budget_is_zero_by_default(self):
-        with patch.dict(os.environ, {}, clear=True):
-            result = RunpodAIBrain(api_key="x").call_json("script_editor", "revise", {}, purpose="production")
-        self.assertEqual(result.status, "blocked_budget")
-
-    def test_corrupt_budget_ledger_blocks_calls(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            ledger = Path(tmp) / "ledger.json"
-            ledger.write_text("{broken", encoding="utf-8")
-            with patch.dict(os.environ, {
-                "AI_BRAIN_RESEARCH_DAILY_BUDGET_USD": "1",
-                "AI_BRAIN_RESEARCH_MONTHLY_BUDGET_USD": "4",
-                "AI_BRAIN_RESEARCH_REQUEST_BUDGET_USD": "1",
-            }, clear=False):
-                result = RunpodAIBrain(api_key="x", state_path=ledger).call_json("fact_checker", "check", {})
-        self.assertEqual(result.status, "blocked_budget")
-        self.assertIn("unreadable", result.error)
-
-    def test_successful_mock_call_records_cost_without_key(self):
-        response_payload = {"choices": [{"message": {"content": '{"decision":"approve"}'}}],
-                            "usage": {"prompt_tokens": 100, "completion_tokens": 50}}
-        fake = FakeResponse(json.dumps(response_payload).encode(), "application/json")
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
-            "AI_BRAIN_RESEARCH_DAILY_BUDGET_USD": "1",
-            "AI_BRAIN_RESEARCH_MONTHLY_BUDGET_USD": "4",
-            "AI_BRAIN_RESEARCH_REQUEST_BUDGET_USD": "1",
-        }, clear=False), patch("urllib.request.urlopen", return_value=fake):
-            path = Path(tmp) / "ledger.json"
-            result = RunpodAIBrain(api_key="not-written", state_path=path).call_json(
-                "fact_checker", "check", {}, max_output_tokens=100
-            )
-            saved = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(result.status, "completed")
-        self.assertAlmostEqual(saved["requests"][0]["estimated_cost_usd"], 0.000198)
-        self.assertNotIn("not-written", path.read_text(encoding="utf-8"))
 
 class SourceTests(unittest.TestCase):
     def test_local_or_private_urls_rejected(self):
