@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from tools.runpod_ai_brain import RunpodAIBrain
+from tools.free_model_brain import FreeModelBrain
 from tools.source_verification import fetch_source, verify_claims_with_brain
 from tools.documentary_output_qc import run_documentary_qc
 
@@ -51,7 +51,7 @@ def _save_json(path: Path, value: dict) -> None:
     temp.write_text(json.dumps(value, indent=2, ensure_ascii=False), encoding="utf-8")
     temp.replace(path)
 
-def extract_claims_from_script(script: str, brain: RunpodAIBrain) -> dict:
+def extract_claims_from_script(script: str, brain: FreeModelBrain) -> dict:
     result = brain.call_json(
         "fact_checker",
         "Extract every material factual assertion that requires evidence checking. Include names, dates, quantities, causal claims, allegations, quotations, and statements about intent. Do not treat opinions, clearly labelled analysis or transitions as facts. Return JSON keys: claims (array of {claim_id, text, script_location, event_date_asserted, risk_level}), omitted_or_ambiguous_sections (array). Do not invent sources.",
@@ -77,7 +77,7 @@ def extract_claims_from_script(script: str, brain: RunpodAIBrain) -> dict:
     return {"status": "completed", "claims": clean, "usage": result.usage,
             "omitted_or_ambiguous_sections": result.data.get("omitted_or_ambiguous_sections", [])}
 
-def _stage_review(stage: str, text: str, context: dict, brain: RunpodAIBrain, purpose: str) -> dict:
+def _stage_review(stage: str, text: str, context: dict, brain: FreeModelBrain, purpose: str) -> dict:
     role, task = STAGE_ROLES[stage]
     result = brain.call_json(role, task, {"artifact": text, **context}, purpose=purpose,
                              max_output_tokens=6000, temperature=0.15)
@@ -90,7 +90,7 @@ def _stage_review(stage: str, text: str, context: dict, brain: RunpodAIBrain, pu
         "usage": result.usage,
     }
 
-def create_improvement_plan(results: dict, brain: RunpodAIBrain) -> dict:
+def create_improvement_plan(results: dict, brain: FreeModelBrain) -> dict:
     task = (
         "Convert the run evidence into an autonomous repair and learning plan. Return JSON keys: "
         "priority_findings, hypotheses, repair_actions, benchmark_plan, rollback_plan, blocked_actions. "
@@ -137,7 +137,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     project_id = str(manifest.get("project_id") or manifest_path.parent.name)
     output_root = safe_project_path(workspace, manifest.get("output_dir") or f"reports/projects/{project_id}")
     output_root.mkdir(parents=True, exist_ok=True)
-    brain = RunpodAIBrain()
+    brain = FreeModelBrain()
     report: dict[str, Any] = {
         "project_id": project_id,
         "title": manifest.get("title"),
