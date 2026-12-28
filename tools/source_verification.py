@@ -231,8 +231,10 @@ def fetch_source(url: str, *, timeout_seconds: int = 20, max_bytes: int = MAX_SO
         text, pdf_meta = _extract_pdf(data)
         title = pdf_meta.get("pdf_title")
         author = pdf_meta.get("pdf_author")
-        published = _normalise_date(pdf_meta.get("pdf_creation_date"))
-        metadata = pdf_meta
+        # PDF creation metadata is not necessarily the document's publication date.
+        # Preserve it separately instead of misrepresenting it as publication chronology.
+        published = None
+        metadata = {**pdf_meta, "publication_date_extracted": False}
         extraction = "pdf_text"
     else:
         charset = "utf-8"
