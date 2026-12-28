@@ -384,7 +384,7 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
             if source_id not in seen:
                 chosen.append(source)
                 seen.add(source_id)
-            if len(chosen) >= 2:
+            if len(chosen) >= 3:
                 break
         if not chosen:
             chosen = sources[:4]
@@ -411,8 +411,8 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
     usage_records = []
     valid_verdicts = {"supported", "contradicted", "mixed", "insufficient"}
     # Small batches keep the 8K-context reasoning model inside its prompt window.
-    for offset in range(0, len(clean_claims), 4):
-        batch = clean_claims[offset:offset + 4]
+    for offset in range(0, len(clean_claims), 2):
+        batch = clean_claims[offset:offset + 2]
         batch_source_ids = []
         for claim in batch:
             for source_id in claim_source_map[claim["claim_id"]]:
@@ -547,7 +547,7 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
                 "missing_evidence": ["No valid model review returned."],
             })
     blockers = [review for review in reviews if review["verdict"] in {"contradicted", "insufficient", "mixed"}]
-    expected_batches = (len(clean_claims) + 3) // 4
+    expected_batches = (len(clean_claims) + 1) // 2
     all_batches_failed = bool(failures) and len(failures) == expected_batches
     verification_status = (
         "ai_verification_unavailable" if all_batches_failed
