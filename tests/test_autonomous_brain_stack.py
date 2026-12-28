@@ -21,7 +21,7 @@ from tools.autonomous_documentary_orchestrator import (
     create_project_research_plan, draft_project_artifacts, generate_missing_production_plans,
     _split_text, _merge_stage_reviews, _copy_handoff_artifact,
 )
-from tools.guarded_self_improvement import validate_patch
+from tools.guarded_self_improvement import validate_patch, load_context, _read_recent_history, ALLOWED_FILES
 from tools.production_handoff import build_handoff
 from tools.autonomous_topic_scout import score_candidate, _normalise_topic
 
@@ -720,6 +720,67 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
         valid, reason, _ = validate_patch(patch)
         self.assertFalse(valid)
         self.assertIn("protected", reason)
+
+    def test_self_improvement_context_reads_daily_brain_findings_and_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            brain_dir = root / "reports" / "ai-brain"
+            brain_dir.mkdir(parents=True)
+            (brain_dir / "daily_brain_report.json").write_text(json.dumps({
+                "status": "completed",
+                "all_models_completed": True,
+                "normalised_strategy": {
+                    "priority_findings": ["Source verification lacks an independent counter-evidence pass."],
+                    "stage_assessments": [{"stage": "01_research", "priority": "P1"}],
+                    "roadmap": ["Add source contradiction testing."],
+                },
+                "normalised_creative_review": {
+                    "stage_assessments": [{"stage": "07_editing", "priority": "P1"}],
+                },
+                "final_independent_review": {
+                    "final_priority_findings": ["Add source contradiction testing."],
+                    "model_disagreements": [{"topic": "source count"}],
+                    "final_roadmap": ["Add a measurable evidence benchmark."],
+                    "reasons_to_hold": ["Do not weaken the rights gate."],
+                },
+            }), encoding="utf-8")
+            history_path = brain_dir / "improvement_history.jsonl"
+            history_path.write_text(
+                json.dumps({"status": "rejected_tests_failed", "hypothesis": "old repair",
+                            "rejection_reason": "regression test failed"}) + "\n"
+                + "{corrupt history row}\n"
+                + json.dumps({"status": "validated_and_committed", "hypothesis": "accepted fix",
+                              "candidate_commit": "abc123", "test_passed": True}) + "\n",
+                encoding="utf-8",
+            )
+            findings = root / "improvement_backlog.json"
+            findings.write_text(json.dumps({"status": "ok", "findings": ["one issue"]}), encoding="utf-8")
+            context = load_context(root, findings)
+            recent = _read_recent_history(history_path, limit=10)
+        self.assertTrue(context["daily_three_model_brain"]["all_models_completed"])
+        self.assertEqual(context["daily_three_model_brain"]["priority_findings"],
+                         ["Add source contradiction testing."])
+        self.assertEqual(context["daily_three_model_brain"]["creative_stage_assessments"][0]["stage"], "07_editing")
+        self.assertEqual(context["daily_three_model_brain"]["reasons_to_hold"], ["Do not weaken the rights gate."])
+        self.assertEqual(len(recent), 2)
+        self.assertEqual(context["recent_self_improvement_history"][0]["rejection_reason"], "regression test failed")
+        self.assertTrue(context["recent_self_improvement_history"][1]["test_passed"])
+
+    def test_self_improvement_allowlist_covers_all_control_plane_stages_but_not_brain_or_workflows(self):
+        self.assertTrue({
+            "tools/continuous_improvement_engine.py",
+            "tools/free_research_watch.py",
+            "tools/source_verification.py",
+            "tools/documentary_output_qc.py",
+            "tools/autonomous_documentary_orchestrator.py",
+            "tools/ai_brain_learning_cycle.py",
+            "tools/autonomous_topic_scout.py",
+            "tools/production_handoff.py",
+            "tests/test_ai_brain_learning_cycle.py",
+            "tests/test_free_research_watch.py",
+        }.issubset(ALLOWED_FILES))
+        self.assertNotIn("tools/free_model_brain.py", ALLOWED_FILES)
+        self.assertFalse(any(path.startswith(".github/") for path in ALLOWED_FILES))
 
     def test_self_improvement_requires_new_test(self):
         patch = (
