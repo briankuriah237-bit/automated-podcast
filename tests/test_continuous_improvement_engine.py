@@ -1,0 +1,149 @@
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from tools.continuous_improvement_engine import (
+    ENGINE_VERSION, PIPELINE, STAGE_DIRS, add_snapshot_deltas,
+    audit_archive, canonical_url, normalize_resource, repair_archive,
+    score_resource,
+)
+
+class ContinuousImprovementEngineTests(unittest.TestCase):
+    def test_engine_has_all_pipeline_areas(self):
+        self.assertEqual(len(PIPELINE), 12)
+        self.assertIn("07_editing", PIPELINE)
+        self.assertIn("12_reliability_security", PIPELINE)
+        self.assertEqual(ENGINE_VERSION, "2.0.0")
+
+    def test_canonical_url_removes_trackers_but_keeps_meaningful_query(self):
+        self.assertEqual(
+            canonical_url("HTTPS://WWW.Example.com/path?utm_source=x&id=7#section"),
+            "https://example.com/path?id=7",
+        )
+
+    def test_canonical_url_rejects_unsafe_schemes_and_credentials(self):
+        self.assertIsNone(canonical_url("javascript:alert(1)"))
+        self.assertIsNone(canonical_url("https://user:pass@example.com/"))
+        self.assertIsNone(canonical_url("not a url"))
+
+    def test_resource_scoring_prioritizes_primary_sources(self):
+        official = score_resource(
+            "https://www.sec.gov/edgar", "SEC filing database",
+            "Company filings and official disclosure", "company SEC filing database",
+        )
+        blog = score_resource(
+            "https://example.net/post", "Company filing database",
+            "A blog about a company", "company SEC filing database",
+        )
+        self.assertGreater(official["score"], blog["score"])
+        self.assertIn("components", official)
+        self.assertIn("scoring_notice", official)
+
+    def test_resource_score_does_not_claim_verification(self):
+        row = normalize_resource(
+            "01_research", "court filing evidence",
+            {"href": "https://courtlistener.com/docket/1", "title": "Court filing", "body": "Original docket"},
+            "text",
+        )
+        self.assertEqual(row["verification_status"], "unverified_lead")
+        self.assertEqual(row["rights_status"], "unknown_requires_review")
+        self.assertEqual(row["adoption_status"], "not_approved")
+
+    def test_invalid_resource_url_is_rejected(self):
+        self.assertIsNone(normalize_resource("01_research", "query", {"href": "file:///etc/passwd"}, "text"))
+
+    def test_snapshot_delta_requires_valid_time_interval(self):
+        old = {"videos": [{"video_id": "x", "views": 100, "observed_at": "2026-12-27T00:00:00+00:00"}]}
+        new = {"videos": [{"video_id": "x", "views": 160, "title": "T",
+                           "url": "https://youtube.com/watch?v=x", "channel": "C",
+                           "observed_at": "2026-12-28T00:00:00+00:00"}]}
+        result = add_snapshot_deltas(new, old)
+        self.assertEqual(result["snapshot_deltas"][0]["views_delta"], 60)
+        self.assertEqual(result["snapshot_deltas"][0]["interval_hours"], 24)
+        self.assertEqual(result["snapshot_deltas"][0]["views_per_hour_observed"], 2.5)
+
+    def test_snapshot_delta_does_not_divide_by_zero_or_guess_interval(self):
+        old = {"videos": [{"video_id": "x", "views": 100, "observed_at": "bad"}]}
+        new = {"videos": [{"video_id": "x", "views": 200, "observed_at": "bad"}]}
+        result = add_snapshot_deltas(new, old)
+        self.assertIsNone(result["snapshot_deltas"][0]["views_per_hour_observed"])
+
+    def test_archive_audit_reports_corrupt_or_missing_package(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = audit_archive(Path(tmp) / "missing.zip")
+            self.assertEqual(missing["status"], "needs_attention")
+            self.assertEqual(missing["findings"][0]["code"], "archive_missing")
+            path = Path(tmp) / "broken.zip"
+            path.write_bytes(b"not a zip")
+            broken = audit_archive(path)
+            self.assertFalse(broken["valid_zip"])
+            self.assertEqual(broken["findings"][0]["code"], "archive_unreadable")
+
+    def test_archive_audit_checks_stage_coverage_and_zip_integrity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "studio_v9.8.0.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                for stage in STAGE_DIRS:
+                    z.writestr(stage + "/README.md", "stage")
+                for n in range(5):
+                    z.writestr(f"tests/test_{n}.py", "assert True")
+                z.writestr("scripts/main.py", "print('ok')")
+            result = audit_archive(path)
+            self.assertTrue(result["valid_zip"])
+            self.assertEqual(result["file_count"], 18)
+            self.assertEqual(result["test_file_count"], 5)
+            self.assertTrue(all(value == 1 for value in result["stage_coverage"].values()))
+
+    def test_repair_updates_only_stale_image_tag_in_test_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "US_Investigative_Documentary_Studio_v9.8.0.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("tests/test_pipeline.py", "assert 'documentary-studio:v9.5.8' in workflow")
+                z.writestr("scripts/runtime.py", "IMAGE='documentary-studio:v9.5.8'")
+            report = repair_archive(path)
+            self.assertTrue(report["changed"])
+            self.assertEqual(len(report["repairs"]), 1)
+            with zipfile.ZipFile(path) as z:
+                self.assertIn(b"documentary-studio:v9.8.0", z.read("tests/test_pipeline.py"))
+                self.assertIn(b"documentary-studio:v9.5.8", z.read("scripts/runtime.py"))
+                self.assertIsNone(z.testzip())
+
+    def test_repair_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "US_Investigative_Documentary_Studio_v9.8.0.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("tests/test_pipeline.py", "assert 'documentary-studio:v9.8.0' in workflow")
+            first = repair_archive(path)
+            second = repair_archive(path)
+            self.assertFalse(first["changed"])
+            self.assertFalse(second["changed"])
+
+    def test_repair_refuses_multiple_stale_versions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "studio_v9.8.0.zip"
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("tests/test_pipeline.py", "x='documentary-studio:v9.5.8'; y='documentary-studio:v9.6.0'")
+            result = repair_archive(path)
+            self.assertFalse(result["changed"])
+            self.assertTrue(result["blocked"])
+
+    def test_repair_never_changes_runtime_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "studio_v9.8.0.zip"
+            original = b"image='documentary-studio:v9.5.8'"
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("scripts/runtime.py", original)
+            result = repair_archive(path)
+            self.assertFalse(result["changed"])
+            with zipfile.ZipFile(path) as z:
+                self.assertEqual(z.read("scripts/runtime.py"), original)
+
+    def test_reported_authority_is_only_heuristic(self):
+        result = score_resource("https://sec.gov/test", "Test", "test", "test")
+        self.assertIn("heuristic", result["scoring_notice"].lower())
+        self.assertLessEqual(result["score"], 100)
+
+if __name__ == "__main__":
+    unittest.main()
