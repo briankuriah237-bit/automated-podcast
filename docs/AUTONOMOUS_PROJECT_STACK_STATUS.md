@@ -21,7 +21,7 @@ Repository: https://github.com/briankuriah237-bit/automated-podcast
 The latest fast engine regression run [52279352029](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52279352029) on commit `28ea02bc0765b76c321b3e79de7bad9087453ad8` succeeded:
 
 - Python compilation: passed.
-- Full repository root Python test suite: **91 passed, 1 warning**.
+- Full repository root Python test suite: **93 passed, 1 warning**.
 - `git diff --check`: passed.
 
 The suite covers source-verification provenance and quote matching, high-risk corroboration thresholds, subtitle/audio/video QC, missing-plan generation, checksummed production handoff, topic selection and duplication checks, and patch-policy restrictions.
