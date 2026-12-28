@@ -1,0 +1,356 @@
+{
+  "status": "blocked_model_unavailable",
+  "generated_at": "2026-12-28T10:46:16+00:00",
+  "error": "ValueError: Model response did not contain a JSON object.",
+  "search": {
+    "status": "ok",
+    "results": [
+      {
+        "url": "https://www.archives.gov/research/court-records/archives",
+        "host": "www.archives.gov",
+        "title": "Judicial Records - National ArchivesArchives | Department of Justice ArchiveCases and Criminals — FBIFBI — Federal Bureau of InvestigationInternet Archive: Digital Library of Free & Borrowable Texts ...Public Records - Court Records, Law, and Legal History ...",
+        "snippet": "This information will help you identify and locate Federal court documents within our holdings. These documents are records of hearings and trials, often including exhibits offered as evidence, of Federal jurisdiction. See full list on archives.gov You can see a limited number of court case files in the National Archives Catalog. However, at this time most of the information available on this website describes the records, rather than shows them to you. Start with search tips for the National Archives Catalog. If the records you want to see are not available for viewing online, your options a... See full list on archives.gov • United States Federal Judiciary, U.S. Courts to learn more about ",
+        "query": "US historical mystery public records court documents archive investigation",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://guides.loc.gov/business-history-research/general-resources",
+        "host": "guides.loc.gov",
+        "title": "General Reference Resources - Business History: A Resource ...",
+        "snippet": "Dec 2, 2026 · This is a directory of archives and libraries in the United States that hold archival collections on American business history. It is organized by state and includes overview of the institution and information on noteworthy collections provided by archivists and librarians from each institution.",
+        "query": "American business empire rise and fall biography primary sources archives",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://www.nrc.gov/docs/ML1209/ML12093A081.pdf",
+        "host": "www.nrc.gov",
+        "title": "A Failure of Initiative - Final Report of the Select ... - NRC",
+        "snippet": "Our report marks the culmination of 9 public hearings, scores of interviews and briefings, and the review of more than 500,000 pages of documents. Our investigation revealed that Katrina was a national failure, an abdication of the most solemn obligation to provide for the common welfare.",
+        "query": "American public institution failure investigation congressional hearing government report",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://www.gao.gov/for-congress/reports",
+        "host": "www.gao.gov",
+        "title": "Reports | U.S. GAO",
+        "snippet": "Requests for GAO reports must come from congressional committees, subcommittees, or Members of Congress. In conjunction with Members of Congress, we developed our Congressional Protocols, which outline our policies and procedures for accepting and completing work.",
+        "query": "American public institution failure investigation congressional hearing government report",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://guides.loc.gov/business-and-labor-history/a-z-list",
+        "host": "guides.loc.gov",
+        "title": "A-Z List of Primary Sources - Business and Labor History ...",
+        "snippet": "Dec 2, 2026 · Together, they illuminate the early evolution of this most ubiquitous feature of modern American business and culture. It should be noted that these primary historical documents reflect the attitudes, perspectives, and beliefs of different times.",
+        "query": "American business empire rise and fall biography primary sources archives",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://www.archives.gov/research/court-records",
+        "host": "www.archives.gov",
+        "title": "National Archives Court Records",
+        "snippet": "Jan 29, 2025 · Locate and Order court records in the Federal Records Centers. Court Records at the National Archives cover more than 200 years of court proceedings at the federal level. The earliest court records in our holdings date to approximately 1790.",
+        "query": "US historical mystery public records court documents archive investigation",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://www.sec.gov/search-filings",
+        "host": "www.sec.gov",
+        "title": "Search Filings - SEC.gov",
+        "snippet": "View a listing of real-time filings as they are submitted into the EDGAR system. Also view daily filings by form type within the past week. Tutorials and resources to help users locate filings, conduct research, and retrieve specific information in EDGAR.",
+        "query": "United States company collapse investigation court filings SEC annual report timeline",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://wts.sec.gov/",
+        "host": "wts.sec.gov",
+        "title": "SEC.gov | Home",
+        "snippet": "There are no upcoming events at this time. The SEC engages in rulemaking through a transparent process guided by the Administrative Procedure Act and informed by public comment. Members of the public are invited to share comments on proposed rulemakings.",
+        "query": "United States company collapse investigation court filings SEC annual report timeline",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://www.justice.gov/archives/doj-archive",
+        "host": "www.justice.gov",
+        "title": "Archives | Department of Justice Archive",
+        "snippet": "This is archived content from the U.S. Department of Justice website. The information here may be outdated and links may no longer function. Please contact webmaster@usdoj.gov if you have any questions about the archive site.",
+        "query": "US historical mystery public records court documents archive investigation",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://www.archives.gov/research/databases",
+        "host": "www.archives.gov",
+        "title": "Online Databases | National Archives",
+        "snippet": "Sep 12, 2024 · Directory of Archives and Manuscript Repositories in the United States, with information on over 5,480 repositories and 132,300 collections of primary source material across the United States.",
+        "query": "American business empire rise and fall biography primary sources archives",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://vault.fbi.gov/",
+        "host": "vault.fbi.gov",
+        "title": "FBI — Federal Bureau of Investigation",
+        "snippet": "To that end, the FBI Vault features a collection of documents and other media that have been processed under the Freedom of Information Act (FOIA). These files have been released either as...",
+        "query": "US historical mystery public records court documents archive investigation",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://www.sec.gov/reports",
+        "host": "www.sec.gov",
+        "title": "Reports and Publications - SEC.gov",
+        "snippet": "Dec 9, 2026 · This listing includes periodic SEC reports and publications. See also FOIA Frequently Requested Documents and SEC Data Resources for periodic data reports and updates.",
+        "query": "United States company collapse investigation court filings SEC annual report timeline",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://guides.loc.gov/finding-government-documents/congressional-committee-reports",
+        "host": "guides.loc.gov",
+        "title": "Congressional Committee Reports - Finding U.S. Government ...",
+        "snippet": "Explore government in action with the most comprehensive web-based resource available for congressional hearings, public issues, legislation, history, and legal research.",
+        "query": "American public institution failure investigation congressional hearing government report",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://crsreports.congress.gov/",
+        "host": "crsreports.congress.gov",
+        "title": "CRS Reports",
+        "snippet": "CRS Reports",
+        "query": "American public institution failure investigation congressional hearing government report",
+        "backend": "bing",
+        "source_type_hint": "primary_or_official_candidate"
+      },
+      {
+        "url": "https://www.thoughtco.com/bill-gates-biography-and-history-1991861",
+        "host": "www.thoughtco.com",
+        "title": "Biography of Bill Gates, Co-Founder of Microsoft - ThoughtCoThe Fall of American Apparel: Why a Founder's Genius Is Not ...The rise and fall of Theranos: A timeline | CNN BusinessThe unfolding Jensen Huang scandal: a timeline - TechCrunch",
+        "snippet": "Jan 31, 2020 · Bill Gates (born Oct. 28, 1955) is the principal co-founder of Microsoft Corp., the world’s largest personal-computer software company and one of the largest and most influential technology companies in the world. Jan 26, 2017 · Canadian entrepreneur Dov Charney started importing American clothes to his hometown of Montreal when he was in high school. By his freshman year in college, he was using the trade name... Jul 7, 2022 · Four years after the top two Theranos executives, Elizabeth Holmes and Ramesh “Sunny” Balwani, were first indicted together on a dozen federal fraud charges stemming from their time heading up the... Dec 16, 2026 · As the controversy unfolds, we are org",
+        "query": "American founder biography company downfall original interviews filings timeline",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://businessbankruptcytracker.com/",
+        "host": "businessbankruptcytracker.com",
+        "title": "U.S. business bankruptcy filings",
+        "snippet": "Daily public index Newly public U.S. business bankruptcies, with the source attached. Built for bankruptcy and restructuring attorneys, lenders, creditors, and investors. Each row names the debtor, chapter, court, date, and case number when the free source published them, and links back to that source. Records are never filled in from memory. Dataset refreshed Dec 27, 2026, 8:24 PM.",
+        "query": "United States company collapse investigation court filings SEC annual report timeline",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://www.federallawyers.com/sec-investigation-timeline-from-inquiry-to-resolution/",
+        "host": "www.federallawyers.com",
+        "title": "SEC Investigation Timeline: From Inquiry to Resolution",
+        "snippet": "Estimates often land at two to four years, but no statute limits the investigation. Length depends on the allegations, the complexity, the timing of any enforcement action and the SEC's workload. The SEC investigation timeline, from inquiry to resolution, explained by Spodek Law Group.",
+        "query": "United States company collapse investigation court filings SEC annual report timeline",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/WorldCom_scandal",
+        "host": "en.wikipedia.org",
+        "title": "WorldCom scandal - Wikipedia",
+        "snippet": "Subsequent investigations revealed that WorldCom had overstated its assets by over $11 billion, making it the largest accounting fraud in American history at that time. WorldCom filed for bankruptcy in July 2002 and CEO Ebbers was sentenced to 25 years in prison in 2005.",
+        "query": "American technology company failure bankruptcy filings founder decisions history",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Bill_Gates",
+        "host": "en.wikipedia.org",
+        "title": "Bill Gates - Wikipedia",
+        "snippet": "William Henry Gates III (born October 28, 1955) is an American businessman and philanthropist. A pioneer of the microcomputer revolution of the 1970s and 1980s, he co-founded the software company Microsoft in 1975 with his childhood friend Paul Allen.",
+        "query": "American founder biography company downfall original interviews filings timeline",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://govinfo.library.unt.edu/katrina/investigation.pdf",
+        "host": "govinfo.library.unt.edu",
+        "title": "H. Rpt. 109-377 - A Failure of Initiative: Final Report",
+        "snippet": "From the marshes of Louisiana’s Plaquemines Parish to the urban center of New Orleans to the coastal communities of Mississippi and Alabama, Katrina cut an enormous swath of physical destruction, environmental devastation, and human suffering.",
+        "query": "American public institution failure investigation congressional hearing government report",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://tms-outsource.com/blog/posts/what-happened-to-american-apparel/",
+        "host": "tms-outsource.com",
+        "title": "What Happened to American Apparel: The Rise and Fall Story",
+        "snippet": "Nov 27, 2023 · This article covers the full timeline: the vertical manufacturing model that made the brand, the financial collapse that broke it, and what the American Apparel name actually means today under Gildan Activewear’s ownership.",
+        "query": "American founder biography company downfall original interviews filings timeline",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/List_of_corporate_collapses_and_scandals",
+        "host": "en.wikipedia.org",
+        "title": "List of corporate collapses and scandals - Wikipedia",
+        "snippet": "The following list of corporations involved major collapses, through the risk of job losses or size of the business, and meant entering into insolvency or bankruptcy, or being nationalised or requiring a non-market loan by a government.",
+        "query": "American technology company failure bankruptcy filings founder decisions history",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://www.library.hbs.edu/special-collections-and-archives/collections/collection-areas/business-manuscripts",
+        "host": "www.library.hbs.edu",
+        "title": "American Business History Records | Baker Library",
+        "snippet": "Special Collections & Archives holds nearly 1,600 collections of original records that document the growth of American business and the development of business practice from the 17th century to the mid-20th century.",
+        "query": "American business empire rise and fall biography primary sources archives",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://www.cnn.com/2022/01/04/tech/elizabeth-holmes-rise-and-fall",
+        "host": "www.cnn.com",
+        "title": "The rise and fall of Elizabeth Holmes: A timeline - CNN",
+        "snippet": "Jan 4, 2022 · More than three years after Elizabeth Holmes was first indicted and nearly four months after her trial kicked off, the founder and former CEO of failed blood testing startup Theranos was found...",
+        "query": "American founder biography company downfall original interviews filings timeline",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://www.entrepreneur.com/leadership/the-fall-of-american-apparel-why-a-founders-genius-is-not/288080",
+        "host": "www.entrepreneur.com",
+        "title": "The Fall of American Apparel: Why a Founder's Genius Is Not ...",
+        "snippet": "Jan 26, 2017 · Canadian entrepreneur Dov Charney started importing American clothes to his hometown of Montreal when he was in high school. By his freshman year in college, he was using the trade name...",
+        "query": "American founder biography company downfall original interviews filings timeline",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://libguides.brown.edu/Law/PublicRecords",
+        "host": "libguides.brown.edu",
+        "title": "Public Records - Court Records, Law, and Legal History ...",
+        "snippet": "Apr 22, 2026 · This collection includes public records from the U.S. Census; military, court, land, and probate records; vital records; and more for genealogical and historical research.",
+        "query": "US historical mystery public records court documents archive investigation",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://www.bankruptcydata.com/feeds/blog/biggest-companies-went-bankrupt",
+        "host": "www.bankruptcydata.com",
+        "title": "Famous Companies That Went Bankrupt - bankruptcydata.com",
+        "snippet": "Oct 23, 2026 · Discover famous companies that went bankrupt, from historic collapses to recent Chapter 11 filings. Learn what caused each failure and the lessons they teach.",
+        "query": "American technology company failure bankruptcy filings founder decisions history",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://www.investopedia.com/terms/w/worldcom.asp",
+        "host": "www.investopedia.com",
+        "title": "WorldCom Scandal: Unraveling Fraud and Bankruptcy - Investopedia",
+        "snippet": "Apr 23, 2026 · Explore WorldCom's rise as a telecom giant, its massive accounting fraud that led to bankruptcy, and its enduring lessons on corporate accountability.",
+        "query": "American technology company failure bankruptcy filings founder decisions history",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://www.investopedia.com/articles/investing/072115/companies-went-bankrupt-innovation-lag.asp",
+        "host": "www.investopedia.com",
+        "title": "Companies That Failed to Innovate and Declared Bankruptcy",
+        "snippet": "Feb 22, 2026 · Learn why companies like Kodak and Blockbuster failed to innovate, leading to bankruptcy. Understand the impact of market trends on business survival.",
+        "query": "American technology company failure bankruptcy filings founder decisions history",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      },
+      {
+        "url": "https://www.gale.com/primary-sources",
+        "host": "www.gale.com",
+        "title": "Primary Sources: Firsthand Accounts & Historical Archives - Gale",
+        "snippet": "Access millions of pages of historical archives and firsthand accounts. Empower scholarly research with digital historical records and unique collections.",
+        "query": "American business empire rise and fall biography primary sources archives",
+        "backend": "bing",
+        "source_type_hint": "secondary_or_unknown"
+      }
+    ],
+    "search_result_count": 30,
+    "error_count": 0,
+    "errors": [],
+    "outcomes": [
+      {
+        "query": "United States company collapse investigation court filings SEC annual report timeline",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 5,
+        "backend": "bing"
+      },
+      {
+        "query": "American business empire rise and fall biography primary sources archives",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 5,
+        "backend": "bing"
+      },
+      {
+        "query": "historic US corporate scandal court records regulatory findings settlement investigation",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 0,
+        "backend": "bing"
+      },
+      {
+        "query": "United States industrial disaster investigation NTSB report official records history",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 0,
+        "backend": "bing"
+      },
+      {
+        "query": "American technology company failure bankruptcy filings founder decisions history",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 5,
+        "backend": "bing"
+      },
+      {
+        "query": "US financial fraud case court sentencing SEC enforcement official documents historical",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 0,
+        "backend": "bing"
+      },
+      {
+        "query": "American public institution failure investigation congressional hearing government report",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 5,
+        "backend": "bing"
+      },
+      {
+        "query": "US historical mystery public records court documents archive investigation",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 5,
+        "backend": "bing"
+      },
+      {
+        "query": "American founder biography company downfall original interviews filings timeline",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 5,
+        "backend": "bing"
+      },
+      {
+        "query": "United States corporate turnaround collapse historical investigation primary documents",
+        "status": "ok",
+        "result_count": 5,
+        "normalized_count": 0,
+        "backend": "bing"
+      }
+    ]
+  },
+  "project_manifest": null
+}
