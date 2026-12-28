@@ -142,6 +142,25 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(result["invalid_model_source_ids"], ["fake"])
         self.assertEqual(len(result["claim_reviews"][0]["evidence"]), 1)
 
+    def test_claim_verifier_rejects_invented_exact_quote_from_valid_source(self):
+        brain = FakeBrain({"claim_reviews": [{
+            "claim_id": "c1", "verdict": "supported", "confidence": 0.95,
+            "evidence": [{
+                "source_id": "src1", "stance": "supports",
+                "exact_excerpt": "The company secretly transferred billions on Friday.",
+                "locator": "page 2", "rationale": "Allegedly supports the claim."
+            }]
+        }]})
+        result = verify_claims_with_brain(
+            [{"claim_id": "c1", "text": "The company transferred funds."}],
+            [{"source_id": "src1", "text": "The annual report was published on Friday."}],
+            brain
+        )
+        self.assertEqual(result["status"], "needs_revision")
+        self.assertEqual(result["claim_reviews"][0]["verdict"], "insufficient")
+        self.assertEqual(result["invalid_model_excerpts"][0]["reason"],
+                         "excerpt_not_found_in_retrieved_source")
+
     def test_brain_unavailable_never_marks_claims_supported(self):
         result = verify_claims_with_brain(
             [{"claim_id": "c1", "text": "A statement."}],
