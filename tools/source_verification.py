@@ -382,7 +382,7 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
             if source_id not in seen:
                 chosen.append(source)
                 seen.add(source_id)
-            if len(chosen) >= 6:
+            if len(chosen) >= 2:
                 break
         if not chosen:
             chosen = sources[:4]
