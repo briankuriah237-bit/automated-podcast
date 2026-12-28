@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tools.continuous_improvement_engine import (
     ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _search_with_fallback, _video_completeness_score, add_snapshot_deltas,
-    audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive,
+    audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive, research_health,
     score_resource,
 )
 
@@ -186,6 +186,26 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
         logger.error("sign in to confirm you are not a bot")
         self.assertEqual(logger.warnings, ["rate limited"])
         self.assertEqual(logger.errors, ["sign in to confirm you are not a bot"])
+
+    def test_research_is_degraded_when_area_coverage_is_too_low(self):
+        health = research_health(["01_research", "02_story_development"], 4, 0)
+        self.assertEqual(health["status"], "degraded")
+        self.assertEqual(health["coverage_area_count"], 2)
+        self.assertEqual(health["required_area_count"], 6)
+
+    def test_research_is_degraded_when_provider_failures_remain(self):
+        health = research_health(list(PIPELINE), 50, 1)
+        self.assertEqual(health["status"], "degraded")
+        self.assertEqual(health["coverage_percent"], 100.0)
+
+    def test_research_is_healthy_only_with_minimum_coverage_and_no_provider_errors(self):
+        health = research_health(list(PIPELINE)[:6], 12, 0)
+        self.assertEqual(health["status"], "ok")
+        self.assertEqual(health["coverage_percent"], 50.0)
+
+    def test_research_with_zero_resources_is_failed(self):
+        health = research_health([], 0, 0)
+        self.assertEqual(health["status"], "failed")
 
     def test_search_fallback_tries_next_backend_after_empty_result(self):
         calls = []
