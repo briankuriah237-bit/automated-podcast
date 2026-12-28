@@ -24,6 +24,8 @@ ALLOWED_FILES = {
     "tools/source_verification.py",
     "tools/documentary_output_qc.py",
     "tools/autonomous_documentary_orchestrator.py",
+    "tools/autonomous_topic_scout.py",
+    "tools/production_handoff.py",
     "tests/test_continuous_improvement_engine.py",
     "tests/test_source_verification.py",
     "tests/test_documentary_output_qc.py",
@@ -126,6 +128,8 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
         "tools/source_verification.py",
         "tools/documentary_output_qc.py",
         "tools/autonomous_documentary_orchestrator.py",
+        "tools/autonomous_topic_scout.py",
+        "tools/production_handoff.py",
     ):
         path = root / relative
         if path.is_file():
@@ -141,7 +145,7 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
     for relative in relevant_tests:
         path = root / relative
         if path.is_file():
-            test_context[relative] = path.read_text(encoding="utf-8")[-1100:]
+            test_context[relative] = path.read_text(encoding="utf-8")[-750:]
     return {"findings": findings, "code_context": code_context, "test_context": test_context}
 
 def run_all_tests() -> dict:
