@@ -18,11 +18,12 @@ Repository: https://github.com/briankuriah237-bit/automated-podcast
 
 ## Latest automated validation
 
-The latest completed fast engine regression run [52281008194](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52281008194) on commit `c002b4018599a230c33fce85165938d49a828f4e` succeeded:
+The latest completed fast engine regression run [52281639793](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52281639793) on commit `6ac0945209dd478f786dbd25fafe38e19bb87523` succeeded:
 
 - Python compilation: passed.
-- Full repository root Python test suite: **96 passed, 1 warning**.
+- Full repository root Python test suite: **99 passed, 1 warning**.
 - `git diff --check`: passed.
+- Includes the daily three-model learning-cycle tests and independent DeepSeek/Qwen claim-verification consensus tests (agreement, disagreement downgrade, and missing second opinion).
 
 The suite covers source-verification provenance and quote matching, high-risk corroboration thresholds, subtitle/audio/video QC, missing-plan generation, checksummed production handoff, topic selection and duplication checks, and patch-policy restrictions.
 
@@ -31,6 +32,7 @@ The full v9.8.0 studio ZIP had previously passed its separate package validation
 ## Not yet proven / not yet connected
 
 - The first complete three-model CPU smoke test passed at run [52277601277](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52277601277). Qwen 7B measured 2.282 tokens/sec; Qwen 14B 1.028 tokens/sec; DeepSeek 7B 7.146 tokens/sec. All three returned valid JSON and inference cost was $0.
+- Qwen 7B and DeepSeek GGUF weights have since been pinned to verified immutable revisions. The revised DeepSeek JSON smoke prompt needs more completion-token headroom after the first updated-pin re-test used too short an allowance. The current pinned-model re-test [52281639896](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52281639896) is pending; the earlier speed figures are historical and do not yet validate the updated pin/prompt combination.
 - The first weekly topic-scout execution [52278703303](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52278703303) is running its live search and model-selection stage. A selected topic and downstream full project run have not yet been confirmed.
 - A complete project run that researches a real topic, drafts the full script, verifies all claims with live model inference, and creates a successful production handoff has not yet been completed.
 - Full final video rendering on a funded Runpod GPU with measured quality output.
