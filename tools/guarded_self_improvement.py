@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from tools.free_model_brain import FreeModelBrain
+from tools.continuous_improvement_engine import scan_python_source
 
 ALLOWED_FILES = {
     "tools/continuous_improvement_engine.py",
@@ -32,7 +33,8 @@ ALLOWED_FILES = {
 }
 PROTECTED_TERMS = re.compile(
     r"AI_BRAIN_.*BUDGET|RUNPOD_API_KEY|publishable|rights_status|license|licence|"
-    r"legal_basis|critical_gate|allowlist|budget cap|secret|permission_scope",
+    r"legal_basis|critical_gate|allowlist|budget cap|secret|permission_scope|"
+    r"RUNPOD_API_KEY|GITHUB_TOKEN|os\\.environ|os\\.getenv|api[_-]?key|credential|authorization|bearer",
     re.IGNORECASE,
 )
 
@@ -215,6 +217,20 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
             report.update({"status": "rejected_test_count_decreased", "before": before_count, "after": after_count})
             git(["reset", "--hard", baseline])
             return report
+        # Re-scan every changed Python file after tests. A passing test suite
+        # is not permission to introduce dangerous execution or secret-handling code.
+        changed_paths = [line.strip() for line in git(["diff", "--cached", "--name-only"]).stdout.splitlines()]
+        static_findings = []
+        for relative in changed_paths:
+            if relative.endswith(".py") and (root / relative).is_file():
+                source = (root / relative).read_text(encoding="utf-8", errors="replace")
+                static_findings.extend(scan_python_source(relative, source))
+        report["static_security_findings"] = static_findings
+        if any(item.get("severity") in {"high", "critical"} for item in static_findings):
+            report["status"] = "rejected_static_security_scan"
+            git(["reset", "--hard", baseline])
+            return report
+
         test_results = run_all_tests()
         report["test_results"] = test_results
         report["test_count_before"] = before_count
