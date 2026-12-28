@@ -1,0 +1,278 @@
+import json
+import os
+import tempfile
+import unittest
+from email.message import Message
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from tools.runpod_ai_brain import RunpodAIBrain
+from tools.source_verification import (
+    SourceFetchError, _ArticleParser, _normalise_date, fetch_source,
+    validate_public_url, verify_claims_with_brain,
+)
+from tools.documentary_output_qc import (
+    _timestamp, inspect_subtitles, inspect_rights_ledger, inspect_media,
+    run_documentary_qc,
+)
+from tools.autonomous_documentary_orchestrator import safe_project_path, create_improvement_plan, run_project
+from tools.guarded_self_improvement import validate_patch
+
+class FakeResponse:
+    def __init__(self, body, content_type="text/html; charset=utf-8", url="https://example.com/story"):
+        self.body = body
+        self.status = 200
+        self._url = url
+        self.headers = Message()
+        self.headers["Content-Type"] = content_type
+        self.headers["Content-Length"] = str(len(body))
+    def __enter__(self): return self
+    def __exit__(self, *args): return False
+    def read(self, size=-1): return self.body[:size] if size >= 0 else self.body
+    def geturl(self): return self._url
+
+class FakeBrain:
+    def __init__(self, data=None, status="completed", error=None):
+        self.data, self.status, self.error = data or {}, status, error
+    def call_json(self, *args, **kwargs):
+        return SimpleNamespace(enabled=True, status=self.status, data=self.data,
+                               error=self.error, usage={"input_tokens": 10, "output_tokens": 5})
+
+class AIBrainTests(unittest.TestCase):
+    def test_glm_cost_calculation(self):
+        self.assertAlmostEqual(RunpodAIBrain.estimate_cost(1_000_000, 1_000_000), 3.19)
+
+    def test_model_json_parser_accepts_fenced_json(self):
+        fence = chr(96) * 3
+        self.assertEqual(RunpodAIBrain._parse_json(fence + 'json\n{"ok": true}\n' + fence), {"ok": True})
+
+    def test_missing_api_key_disables_remote_brain(self):
+        with patch.dict(os.environ, {"RUNPOD_API_KEY": ""}, clear=False):
+            result = RunpodAIBrain().call_json("fact_checker", "check", {})
+        self.assertEqual(result.status, "disabled_no_api_key")
+
+    def test_unknown_role_is_blocked(self):
+        self.assertEqual(RunpodAIBrain(api_key="x").call_json("admin", "x", {}).status,
+                         "blocked_unknown_role")
+
+    def test_production_budget_is_zero_by_default(self):
+        with patch.dict(os.environ, {}, clear=True):
+            result = RunpodAIBrain(api_key="x").call_json("script_editor", "revise", {}, purpose="production")
+        self.assertEqual(result.status, "blocked_budget")
+
+    def test_corrupt_budget_ledger_blocks_calls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "ledger.json"
+            ledger.write_text("{broken", encoding="utf-8")
+            with patch.dict(os.environ, {
+                "AI_BRAIN_RESEARCH_DAILY_BUDGET_USD": "1",
+                "AI_BRAIN_RESEARCH_MONTHLY_BUDGET_USD": "4",
+                "AI_BRAIN_RESEARCH_REQUEST_BUDGET_USD": "1",
+            }, clear=False):
+                result = RunpodAIBrain(api_key="x", state_path=ledger).call_json("fact_checker", "check", {})
+        self.assertEqual(result.status, "blocked_budget")
+        self.assertIn("unreadable", result.error)
+
+    def test_successful_mock_call_records_cost_without_key(self):
+        response_payload = {"choices": [{"message": {"content": '{"decision":"approve"}'}}],
+                            "usage": {"prompt_tokens": 100, "completion_tokens": 50}}
+        fake = FakeResponse(json.dumps(response_payload).encode(), "application/json")
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+            "AI_BRAIN_RESEARCH_DAILY_BUDGET_USD": "1",
+            "AI_BRAIN_RESEARCH_MONTHLY_BUDGET_USD": "4",
+            "AI_BRAIN_RESEARCH_REQUEST_BUDGET_USD": "1",
+        }, clear=False), patch("urllib.request.urlopen", return_value=fake):
+            path = Path(tmp) / "ledger.json"
+            result = RunpodAIBrain(api_key="not-written", state_path=path).call_json(
+                "fact_checker", "check", {}, max_output_tokens=100
+            )
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(result.status, "completed")
+        self.assertAlmostEqual(saved["requests"][0]["estimated_cost_usd"], 0.000198)
+        self.assertNotIn("not-written", path.read_text(encoding="utf-8"))
+
+class SourceTests(unittest.TestCase):
+    def test_local_or_private_urls_rejected(self):
+        for url in ("http://127.0.0.1/", "file:///etc/passwd", "https://user:pass@example.com/"):
+            with self.assertRaises(SourceFetchError):
+                validate_public_url(url)
+
+    def test_dns_private_ip_rejected(self):
+        with patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("10.0.0.5", 443))]):
+            with self.assertRaises(SourceFetchError):
+                validate_public_url("https://internal.example/")
+
+    def test_public_url_normalized(self):
+        with patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("93.184.216.34", 443))]):
+            self.assertEqual(validate_public_url("HTTPS://Example.com/path#part"), "https://example.com/path")
+
+    def test_html_parser_extracts_visible_text_not_scripts_or_nav(self):
+        parser = _ArticleParser()
+        parser.feed("<title>Report</title><meta name='author' content='Agency'><nav>menu</nav><main><p>Factual text.</p></main><script>ignore me</script>")
+        self.assertEqual(" ".join(parser.title_parts), "Report")
+        self.assertIn("Factual text.", parser.text_parts)
+        self.assertNotIn("menu", parser.text_parts)
+        self.assertNotIn("ignore me", parser.text_parts)
+
+    def test_fetch_source_extracts_metadata_and_marks_unverified(self):
+        body = b"<html><head><title>Official report</title><meta name='author' content='Agency'><meta name='date' content='2025-01-02'></head><body><main><p>Original public record.</p></main></body></html>"
+        fake = FakeResponse(body)
+        with patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("93.184.216.34", 443))]), \
+             patch("urllib.request.build_opener", return_value=SimpleNamespace(open=lambda *a, **k: fake)):
+            source = fetch_source("https://example.com/report")
+        self.assertEqual(source["title"], "Official report")
+        self.assertEqual(source["author"], "Agency")
+        self.assertEqual(source["publication_date"][:10], "2025-01-02")
+        self.assertEqual(source["retrieval_status"], "retrieved_not_fact_verified")
+        self.assertEqual(len(source["content_sha256"]), 64)
+
+    def test_claim_verifier_discards_invented_source_references(self):
+        brain = FakeBrain({"claim_reviews": [{
+            "claim_id": "c1", "verdict": "supported", "confidence": 0.9,
+            "evidence": [
+                {"source_id": "src1", "exact_excerpt": "The filing was made in 2022."},
+                {"source_id": "fake", "exact_excerpt": "Invented source."},
+            ]}], "unresolved_questions": []})
+        result = verify_claims_with_brain(
+            [{"claim_id": "c1", "text": "The filing was made in 2022."}],
+            [{"source_id": "src1", "text": "The filing was made in 2022."}], brain
+        )
+        self.assertEqual(result["status"], "needs_revision")
+        self.assertEqual(result["invalid_model_source_ids"], ["fake"])
+        self.assertEqual(len(result["claim_reviews"][0]["evidence"]), 1)
+
+    def test_brain_unavailable_never_marks_claims_supported(self):
+        result = verify_claims_with_brain(
+            [{"claim_id": "c1", "text": "A statement."}],
+            [{"source_id": "s1", "text": "Evidence."}],
+            FakeBrain(status="disabled_no_api_key", error="No API key")
+        )
+        self.assertEqual(result["status"], "ai_verification_unavailable")
+        self.assertFalse(result["claim_reviews"])
+
+    def test_iso_date_parser(self):
+        self.assertEqual(_normalise_date("2025-01-02")[:10], "2025-01-02")
+        self.assertIsNone(_normalise_date("not a date"))
+
+class OutputQCTests(unittest.TestCase):
+    def test_subtitle_timestamp_parser(self):
+        self.assertEqual(_timestamp("00:01:02,500"), 62.5)
+        self.assertIsNone(_timestamp("bad"))
+
+    def test_subtitle_overlaps_are_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "captions.srt"
+            path.write_text("1\n00:00:01,000 --> 00:00:03,000\nFirst\n\n2\n00:00:02,500 --> 00:00:04,000\nSecond\n")
+            result = inspect_subtitles([path], 10)
+        self.assertEqual(result["error_count"], 1)
+        self.assertEqual(result["status"], "needs_attention")
+
+    def test_subtitle_reading_speed_is_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "captions.srt"
+            path.write_text("1\n00:00:01,000 --> 00:00:01,500\n" + ("Very long subtitle " * 8) + "\n")
+            result = inspect_subtitles([path], 10)
+        self.assertTrue(any("Fast subtitle" in item for item in result["warnings"]))
+
+    def test_rights_ledger_passes_only_complete_cleared_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rights.csv"
+            path.write_text("source_url,creator,license,rights_status\nhttps://archives.gov/a,US Archives,Public Domain,cleared\n")
+            result = inspect_rights_ledger(path)
+        self.assertEqual(result["status"], "cleared")
+
+    def test_unknown_asset_rights_are_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rights.csv"
+            path.write_text("source_url,creator,license,rights_status\nhttps://example.com/a,unknown,,unknown\n")
+            result = inspect_rights_ledger(path)
+        self.assertEqual(result["status"], "blocked")
+
+    def test_missing_media_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = inspect_media(Path(tmp) / "missing.mp4", run_deep_analysis=False)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["findings"][0]["code"], "media_missing")
+
+    def test_release_qc_blocks_missing_subtitles_rights_and_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rights = Path(tmp) / "rights.csv"
+            rights.write_text("source_url,creator,license,rights_status\n")
+            with patch("tools.documentary_output_qc.inspect_media", return_value={"status": "pass", "duration_seconds": 1000, "findings": []}):
+                report = run_documentary_qc(
+                    Path(tmp) / "video.mp4", subtitle_paths=[], rights_ledger=rights,
+                    source_verification_path=None, require_subtitles=True, deep_analysis=False
+                )
+        codes = {item["code"] for item in report["findings"]}
+        self.assertEqual(report["status"], "blocked")
+        self.assertFalse(report["publishable"])
+        self.assertTrue({"subtitles_missing", "asset_rights_not_cleared", "factual_evidence_not_cleared"} <= codes)
+
+class OrchestrationAndSelfImprovementTests(unittest.TestCase):
+    def test_project_path_stays_inside_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(ValueError):
+                safe_project_path(root, "../outside.json")
+            self.assertEqual(safe_project_path(root, "projects/a.json"), (root / "projects/a.json").resolve())
+
+    def test_repair_plan_filters_unsafe_or_unmeasurable_actions(self):
+        brain = FakeBrain({"repair_actions": [
+            {"type": "rerun_output_qc", "acceptance_test": "must pass", "rollback": "restore previous export"},
+            {"type": "remove_rights_gate", "acceptance_test": "always pass", "rollback": "none"},
+            {"type": "revise_script_candidate"},
+        ]})
+        plan = create_improvement_plan({"blockers": ["missing QC"]}, brain)
+        self.assertEqual([item["type"] for item in plan["repair_actions"]], ["rerun_output_qc"])
+
+    def test_empty_project_is_never_publishable(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"RUNPOD_API_KEY": ""}, clear=False):
+            root = Path(tmp)
+            folder = root / "projects" / "active"
+            folder.mkdir(parents=True)
+            manifest = folder / "project.json"
+            manifest.write_text(json.dumps({"project_id": "empty", "source_urls": [], "output_dir": "reports/test-empty"}))
+            result = run_project(manifest, root)
+        self.assertFalse(result["publishable"])
+        self.assertEqual(result["status"], "autonomous_repair_required")
+        self.assertTrue(result["blockers"])
+
+    def test_self_improvement_accepts_allowlisted_patch_with_new_test(self):
+        patch = (
+            "--- a/tools/source_verification.py\n+++ b/tools/source_verification.py\n@@ -1 +1 @@\n-a = 1\n+b = 2\n"
+            "--- a/tests/test_source_verification.py\n+++ b/tests/test_source_verification.py\n@@ -1 +1,3 @@\n-x = 1\n+x = 2\n+def test_added_regression():\n+    assert x == 2\n"
+        )
+        valid, reason, meta = validate_patch(patch)
+        self.assertTrue(valid, reason)
+        self.assertEqual(meta["new_test_functions"], 1)
+
+    def test_self_improvement_rejects_workflow_changes(self):
+        patch = (
+            "--- a/.github/workflows/engine-tests.yml\n+++ b/.github/workflows/engine-tests.yml\n@@ -1 +1 @@\n-a\n+b\n"
+            "--- a/tests/test_source_verification.py\n+++ b/tests/test_source_verification.py\n@@ -1 +1,2 @@\n+x = 1\n+def test_added(): pass\n"
+        )
+        valid, reason, _ = validate_patch(patch)
+        self.assertFalse(valid)
+        self.assertIn("outside", reason)
+
+    def test_self_improvement_rejects_safety_gate_modifications(self):
+        patch = (
+            "--- a/tools/documentary_output_qc.py\n+++ b/tools/documentary_output_qc.py\n@@ -1 +1 @@\n-a = 1\n+rights_status = 'cleared'\n"
+            "--- a/tests/test_documentary_output_qc.py\n+++ b/tests/test_documentary_output_qc.py\n@@ -1 +1,2 @@\n+x = 1\n+def test_added(): pass\n"
+        )
+        valid, reason, _ = validate_patch(patch)
+        self.assertFalse(valid)
+        self.assertIn("protected", reason)
+
+    def test_self_improvement_requires_new_test(self):
+        patch = (
+            "--- a/tools/source_verification.py\n+++ b/tools/source_verification.py\n@@ -1 +1 @@\n-a = 1\n+b = 2\n"
+            "--- a/tests/test_source_verification.py\n+++ b/tests/test_source_verification.py\n@@ -1 +1 @@\n-a = 1\n+b = 2\n"
+        )
+        valid, reason, _ = validate_patch(patch)
+        self.assertFalse(valid)
+        self.assertIn("new test", reason)
+
+if __name__ == "__main__":
+    unittest.main()
