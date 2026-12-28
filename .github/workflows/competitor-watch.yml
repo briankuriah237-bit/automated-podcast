@@ -30,6 +30,14 @@ jobs:
         with:
           persist-credentials: true
 
+      - name: Install Deno runtime for yt-dlp JavaScript challenges
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Confirm Deno runtime
+        run: deno --version
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -55,13 +63,13 @@ jobs:
               --out-dir reports/continuous-improvement \
               --max-per-query 4 \
               --max-videos-per-query 5 \
-              --detail-limit 1
+              --detail-limit 0
           else
             python tools/continuous_improvement_engine.py run \
               --out-dir reports/continuous-improvement \
               --max-per-query 4 \
               --max-videos-per-query 5 \
-              --detail-limit 1
+              --detail-limit 0
           fi
 
       - name: Publish reports and improvement backlog
