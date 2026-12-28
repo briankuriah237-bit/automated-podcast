@@ -74,6 +74,7 @@ ROLE_MODEL = {
     "fact_checker": "deepseek7",
     "story_editor": "qwen14",
     "script_editor": "qwen14",
+    "script_writer": "qwen14",
     "visual_director": "qwen14",
     "sound_editor": "qwen14",
     "technical_director": "deepseek7",
