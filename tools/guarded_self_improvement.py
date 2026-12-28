@@ -273,7 +273,7 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
                  *, commit: bool = True) -> dict:
     root = root.resolve()
     baseline = git(["rev-parse", "HEAD"]).stdout.strip()
-    status = git(["status", "--porcelain"]).stdout.strip()
+    status = git(["status", "--porcelain", "--untracked-files=no"]).stdout.strip()
     if status:
         return {"status": "blocked_dirty_worktree", "message": "Self-improvement requires a clean worktree."}
     before_count = pytest_count()
