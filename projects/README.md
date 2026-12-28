@@ -10,7 +10,7 @@ Then commit the manifest to \`main\`. The **Autonomous Documentary Project — F
 
 ## Fully automatic weekly topic discovery
 
-The [Autonomous Weekly Documentary Topic Scout](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-topic-scout.yml) runs every Monday at 07:50 Kenya time. It searches US investigative-story topics, asks Qwen 7B to score the candidate and selects only when at least four public URLs across multiple hosts and an official/primary-record lead are present. It also checks that the candidate is not a repeat.
+The [Autonomous Weekly Documentary Topic Scout](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-topic-scout.yml) runs every Monday at 07:50 Kenya time. It searches US investigative-story topics, asks Qwen 7B to score the candidate and selects only when at least four public URLs across at least three different hosts and an official/primary-record lead are present. It also checks that the candidate is not a repeat.
 
 When a candidate passes, the workflow creates a manifest under `projects/auto_.../manifest.json` and starts the project pipeline as the next job. No user has to prepare a manifest or press another button. Candidate scores are provisional model assessments, not measured YouTube audience data. If the evidence/search threshold is not met, the system records a report and does not invent a project.
 
