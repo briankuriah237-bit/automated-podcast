@@ -565,6 +565,16 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
         self.assertTrue(valid, reason)
         self.assertEqual(meta["new_test_functions"], 1)
 
+    def test_self_improvement_allowlist_includes_topic_scout_and_production_handoff(self):
+        patch = (
+            "--- a/tools/autonomous_topic_scout.py\n+++ b/tools/autonomous_topic_scout.py\n@@ -1 +1 @@\n-a = 1\n+b = 2\n"
+            "--- a/tests/test_autonomous_brain_stack.py\n+++ b/tests/test_autonomous_brain_stack.py\n@@ -1 +1,2 @@\n+x = 1\n+def test_topic_scout_regression(): pass\n"
+        )
+        valid, reason, metadata = validate_patch(patch)
+        self.assertTrue(valid, reason)
+        self.assertIn("tools/autonomous_topic_scout.py", metadata["paths"])
+        self.assertEqual(metadata["new_test_functions"], 1)
+
     def test_self_improvement_rejects_workflow_changes(self):
         patch = (
             "--- a/.github/workflows/engine-tests.yml\n+++ b/.github/workflows/engine-tests.yml\n@@ -1 +1 @@\n-a\n+b\n"
