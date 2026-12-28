@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-28T09:00:42+00:00",
+  "source": "yt-dlp public YouTube search metadata",
+  "query_count": 6,
+  "video_count": 0,
+  "videos": [],
+  "median_duration_minutes": null,
+  "median_estimated_views_per_day": null,
+  "errors": [],
+  "limits": [
+    "Public counts may be hidden, incomplete, delayed or unavailable.",
+    "Private impressions, CTR, retention and audience demographics are not accessible.",
+    "The search sample is not a complete market census.",
+    "Competitor media and creative assets are not downloaded or copied.",
+    "Views per day is a rough estimate, not audience retention or satisfaction."
+  ],
+  "snapshot_deltas": []
+}
