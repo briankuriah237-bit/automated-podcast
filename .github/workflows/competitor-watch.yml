@@ -44,7 +44,7 @@ jobs:
       - name: Validate engine and tests
         run: |
           python -m compileall -q tools tests
-          python -m pytest -q tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py
+          python -m pytest -q tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py tests/test_free_model_brain.py tests/test_autonomous_brain_stack.py tests/test_ai_brain_learning_cycle.py
           git diff --check
 
       - name: Discover techniques, audit the studio and inspect competitors
