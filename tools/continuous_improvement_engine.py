@@ -10,6 +10,7 @@ production logic autonomously, publishes videos, or launches paid infrastructure
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import statistics
@@ -604,6 +605,93 @@ def add_snapshot_deltas(current: dict, previous: dict | None) -> dict:
     current["snapshot_deltas"] = sorted(deltas, key=lambda x: x["views_per_hour_observed"] or 0, reverse=True)
     return current
 
+SECRET_PATTERNS = [
+    ("github_pat_like", re.compile(r"\\bgh[pousr]_[A-Za-z0-9_]{30,}\\b")),
+    ("aws_access_key_like", re.compile(r"\\bAKIA[0-9A-Z]{16}\\b")),
+    ("openai_key_like", re.compile(r"\\bsk-[A-Za-z0-9]{32,}\\b")),
+    ("private_key_block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
+]
+
+
+def scan_python_source(filename: str, source: str) -> list[dict]:
+    """Conservative AST/secret-pattern scan; findings require review, never auto-edit."""
+    findings = []
+    try:
+        tree = ast.parse(source, filename=filename)
+    except SyntaxError as exc:
+        return [{
+            "severity": "high", "code": "python_syntax_error", "file": filename,
+            "line": exc.lineno, "message": f"Python syntax error at line {exc.lineno}: {exc.msg}",
+        }]
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        fn = node.func
+        name = fn.id if isinstance(fn, ast.Name) else (
+            f"{fn.value.id}.{fn.attr}" if isinstance(fn, ast.Attribute) and isinstance(fn.value, ast.Name) else ""
+        )
+        if name in {"eval", "exec"}:
+            findings.append({
+                "severity": "medium", "code": "dynamic_code_execution",
+                "file": filename, "line": getattr(node, "lineno", None),
+                "message": f"Dynamic code execution primitive '{name}' requires review.",
+            })
+        elif name == "os.system":
+            findings.append({
+                "severity": "high", "code": "os_system_shell",
+                "file": filename, "line": getattr(node, "lineno", None),
+                "message": "os.system shell execution requires review.",
+            })
+        elif name.startswith("subprocess.") and any(
+            kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True
+            for kw in node.keywords
+        ):
+            findings.append({
+                "severity": "high", "code": "subprocess_shell_true",
+                "file": filename, "line": getattr(node, "lineno", None),
+                "message": "subprocess call enables shell=True; inspect quoting and untrusted-input flow.",
+            })
+        elif name.startswith("requests.") and any(
+            kw.arg == "verify" and isinstance(kw.value, ast.Constant) and kw.value.value is False
+            for kw in node.keywords
+        ):
+            findings.append({
+                "severity": "high", "code": "tls_verification_disabled",
+                "file": filename, "line": getattr(node, "lineno", None),
+                "message": "HTTP request disables TLS certificate verification.",
+            })
+        elif name in {"pickle.load", "pickle.loads"}:
+            findings.append({
+                "severity": "medium", "code": "pickle_deserialization",
+                "file": filename, "line": getattr(node, "lineno", None),
+                "message": "Pickle deserialization can execute code; verify input trust boundary.",
+            })
+        elif name in {"yaml.load", "yaml.unsafe_load"}:
+            safe_loader = any(
+                kw.arg == "Loader" and isinstance(kw.value, ast.Attribute) and kw.value.attr == "SafeLoader"
+                for kw in node.keywords
+            )
+            if not safe_loader:
+                findings.append({
+                    "severity": "high", "code": "unsafe_yaml_loader",
+                    "file": filename, "line": getattr(node, "lineno", None),
+                    "message": "YAML load without an explicit safe loader requires review.",
+                })
+        elif name == "tempfile.mktemp":
+            findings.append({
+                "severity": "medium", "code": "insecure_tempfile",
+                "file": filename, "line": getattr(node, "lineno", None),
+                "message": "tempfile.mktemp can introduce a race; use a securely-created temporary file.",
+            })
+    for pattern_name, pattern in SECRET_PATTERNS:
+        if pattern.search(source):
+            findings.append({
+                "severity": "critical", "code": "possible_hardcoded_secret",
+                "file": filename, "message": f"Possible {pattern_name} found; secret value intentionally omitted.",
+            })
+    return findings
+
+
 def audit_archive(path: Path) -> dict:
     findings = []
     result = {
@@ -653,15 +741,43 @@ def audit_archive(path: Path) -> dict:
             names = list(normalized_to_original)
             result["python_file_count"] = sum(n.endswith(".py") for n in names)
             result["test_file_count"] = sum("/tests/" in "/" + n or n.startswith("tests/") for n in names if n.endswith(".py"))
-            capability_results = {}
-            all_capabilities = 0
-            found_capabilities = 0
             original_info_by_name = {info.filename: info for info in infos}
             info_by_name = {
                 normalized: original_info_by_name[original]
                 for normalized, original in normalized_to_original.items()
                 if original in original_info_by_name
             }
+            syntax_checked = 0
+            static_findings = []
+            for name in [n for n in names if n.endswith(".py")]:
+                info = info_by_name.get(name)
+                if not info or info.file_size > 10_000_000:
+                    continue
+                try:
+                    source = archive.read(info.filename).decode("utf-8", errors="replace")
+                    syntax_checked += 1
+                    for finding in scan_python_source(name, source):
+                        # Secrets and dangerous primitives in tests/fixtures are lower risk
+                        # than the same pattern in executable production modules.
+                        if name.startswith("tests/") and finding["severity"] in {"high", "critical"}:
+                            finding["severity"] = "medium"
+                            finding["test_fixture_context"] = True
+                        static_findings.append(finding)
+                except (KeyError, RuntimeError, OSError) as exc:
+                    static_findings.append({
+                        "severity": "medium", "code": "python_source_unreadable",
+                        "file": name, "message": f"Could not read source for static audit: {type(exc).__name__}.",
+                    })
+            findings.extend(static_findings)
+            result["python_static_scan"] = {
+                "files_checked": syntax_checked,
+                "finding_count": len(static_findings),
+                "findings_by_code": dict(Counter(x["code"] for x in static_findings)),
+                "assessment": "static_ast_and_pattern_scan_not_a_dynamic_security_test",
+            }
+            capability_results = {}
+            all_capabilities = 0
+            found_capabilities = 0
             for stage in sorted(STAGE_DIRS):
                 members = [n for n in names if n == stage or n.startswith(stage + "/")]
                 files = [n for n in members if not n.endswith("/")]
