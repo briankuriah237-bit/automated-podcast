@@ -1,92 +1,50 @@
-name: Self-Improvement — Funding Watcher
+name: GPU Research — Read-only Balance Check
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'US_Investigative_Documentary_Studio_v*.zip'
-
-concurrency:
-  group: self-improvement-funding-watcher
-  cancel-in-progress: false
+    inputs:
+      reserved_budget:
+        description: 'The research budget being checked (fixed at $4.00)'
+        required: true
+        type: choice
+        options:
+          - '4.00'
 
 permissions:
   contents: read
 
 jobs:
-  watch-and-launch:
+  balance-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 280
+    timeout-minutes: 3
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Restore persistent funding ledger
-        uses: actions/cache/restore@v4
-        with:
-          path: .self-improvement-state
-          key: docstudio-runpod-ledger-${{ github.run_id }}
-          restore-keys: |
-            docstudio-runpod-ledger-
-      - name: Find latest studio source archive
-        id: source
-        shell: bash
+      - name: Check Runpod prepaid balance without creating resources
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
         run: |
-          ARCHIVE=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
-          if [ -z "$ARCHIVE" ]; then
-            echo 'available=false' >> "$GITHUB_OUTPUT"
-            echo 'No source ZIP is present yet. Upload the current studio ZIP to the repository root.'
-          else
-            echo 'available=true' >> "$GITHUB_OUTPUT"
-            echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
+          if [ -z "$RUNPOD_API_KEY" ]; then
+            echo 'RUNPOD_API_KEY is not configured. No request was made and no resources were created.'
+            exit 0
           fi
-      - name: Set up Python
-        if: steps.source.outputs.available == 'true'
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install watcher dependencies
-        if: steps.source.outputs.available == 'true'
-        run: python -m pip install --disable-pip-version-check requests
-      - name: Extract studio automation tools
-        if: steps.source.outputs.available == 'true'
-        run: |
-          mkdir -p .studio
-          unzip -q '${{ steps.source.outputs.archive }}' -d .studio
-          STUDIO=$(find .studio -mindepth 1 -maxdepth 1 -type d | head -n 1)
-          echo "STUDIO_ROOT=$STUDIO" >> "$GITHUB_ENV"
-      - name: Poll Runpod balance and reconcile active research Pod
-        if: steps.source.outputs.available == 'true'
-        env:
-          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-        run: |
-          mkdir -p .self-improvement-state
-          if [ -z "$RUNPOD_API_KEY" ]; then echo 'RUNPOD_API_KEY missing; watcher is paused.'; exit 0; fi
-          python "$STUDIO_ROOT/scripts/autonomous_improvement_daemon.py" poll --state .self-improvement-state/runpod_credit_state.json
-      - name: Launch a queued research-only session
-        if: steps.source.outputs.available == 'true'
-        env:
-          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-          SELF_IMPROVEMENT_GH_TOKEN: ${{ secrets.SELF_IMPROVEMENT_GH_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          STUDIO_SOURCE_ARCHIVE: ${{ steps.source.outputs.archive }}
-        run: |
-          if [ -z "$RUNPOD_API_KEY" ]; then echo 'No Runpod key; not launching.'; exit 0; fi
-          if [ -z "$SELF_IMPROVEMENT_GH_TOKEN" ]; then echo 'Publisher token missing; no paid Pod will be created.'; exit 0; fi
-          python "$STUDIO_ROOT/scripts/autonomous_improvement_daemon.py" launch             --state .self-improvement-state/runpod_credit_state.json             --repo "$GITHUB_REPOSITORY"             --source-archive "$STUDIO_SOURCE_ARCHIVE"
-      - name: Save funding ledger
-        if: always() && steps.source.outputs.available == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .self-improvement-state
-          key: docstudio-runpod-ledger-${{ github.run_id }}
-      - name: Explain missing credentials
-        if: steps.source.outputs.available == 'true'
-        env:
-          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-          SELF_IMPROVEMENT_GH_TOKEN: ${{ secrets.SELF_IMPROVEMENT_GH_TOKEN }}
-        run: |
-          [ -n "$RUNPOD_API_KEY" ] || echo 'Missing RUNPOD_API_KEY.'
-          [ -n "$SELF_IMPROVEMENT_GH_TOKEN" ] || echo 'Missing SELF_IMPROVEMENT_GH_TOKEN (fine-grained, repository-only GitHub token).'
+          curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $RUNPOD_API_KEY" \
+            -H 'Accept: application/json' \
+            https://api.runpod.io/v2/billing/balance > /tmp/runpod-balance.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('/tmp/runpod-balance.json').read_text())
+          amount = data.get('balanceAmount')
+          mode = str(data.get('billingMode') or '').upper()
+          if not isinstance(amount, (int, float)):
+              raise SystemExit('Runpod did not return a readable balance.')
+          print('Runpod billing mode: %s' % mode)
+          print('Available prepaid balance: $%.2f' % amount)
+          if mode != 'PREPAID':
+              raise SystemExit('GPU experiments are blocked unless billing is PREPAID.')
+          if amount < 4.00:
+              print('The reserved $4.00 research threshold is not available yet.')
+          else:
+              print('The $4.00 threshold is available for a separately approved research experiment.')
+          print('READ-ONLY CHECK: no Pod, endpoint, volume or other billable resource was created.')
+          PY
