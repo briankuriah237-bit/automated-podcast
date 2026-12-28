@@ -420,7 +420,7 @@ def _split_text(text: str, max_chars: int, overlap: int = 180) -> list[str]:
     while start < len(value):
         end = min(len(value), start + max_chars)
         if end < len(value):
-            boundary = max(value.rfind("\\n", start + int(max_chars * 0.6), end),
+            boundary = max(value.rfind("\n", start + int(max_chars * 0.6), end),
                            value.rfind(". ", start + int(max_chars * 0.6), end),
                            value.rfind(" ", start + int(max_chars * 0.6), end))
             if boundary > start:
@@ -460,7 +460,7 @@ def extract_claims_from_script(script: str, brain: FreeModelBrain) -> dict:
             if not isinstance(item, dict) or not str(item.get("text", "")).strip():
                 continue
             claim_text = str(item["text"])[:1200]
-            normalized = re.sub(r"\\W+", " ", claim_text.casefold()).strip()
+            normalized = re.sub(r"\W+", " ", claim_text.casefold()).strip()
             if normalized in seen_claims:
                 continue
             seen_claims.add(normalized)
@@ -717,7 +717,7 @@ def generate_missing_production_plans(
                 "title": manifest.get("title"),
                 "target_runtime_minutes": manifest.get("target_runtime_minutes", 25),
                 "tone": manifest.get("tone", "serious investigative journalism"),
-                "script_word_count": len(re.findall(r"\\b[\\w’'-]+\\b", script_text)),
+                "script_word_count": len(re.findall(r"\b[\w’'-]+\b", script_text)),
                 "script_opening": script_text[:2500],
                 "script_ending": script_text[-1800:],
             },
