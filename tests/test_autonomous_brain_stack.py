@@ -16,7 +16,10 @@ from tools.documentary_output_qc import (
     _timestamp, inspect_subtitles, inspect_rights_ledger, inspect_media,
     run_documentary_qc,
 )
-from tools.autonomous_documentary_orchestrator import safe_project_path, create_improvement_plan, run_project
+from tools.autonomous_documentary_orchestrator import (
+    safe_project_path, create_improvement_plan, run_project,
+    create_project_research_plan, draft_project_artifacts, _split_text, _merge_stage_reviews,
+)
 from tools.guarded_self_improvement import validate_patch
 
 class FakeResponse:
@@ -229,6 +232,82 @@ class OutputQCTests(unittest.TestCase):
         self.assertTrue({"subtitles_missing", "asset_rights_not_cleared", "factual_evidence_not_cleared"} <= codes)
 
 class OrchestrationAndSelfImprovementTests(unittest.TestCase):
+    def test_research_director_returns_targeted_queries(self):
+        brain = FakeBrain({
+            "central_question": "What caused the company's collapse?",
+            "research_queries": ["company court filings", "company SEC annual reports"],
+            "counter_evidence_queries": ["company response independent analysis"],
+            "primary_record_targets": ["SEC filings", "court docket"],
+        })
+        result = create_project_research_plan({"title": "Company collapse"}, brain)
+        self.assertEqual(result["status"], "completed")
+        self.assertGreaterEqual(len(result["research_queries"]), 2)
+        self.assertIn("central_question", result)
+
+    def test_script_sections_are_split_with_overlap(self):
+        value = "A" * 9000
+        sections = _split_text(value, max_chars=4000, overlap=200)
+        self.assertGreaterEqual(len(sections), 3)
+        self.assertTrue(all(len(part) <= 4000 for part in sections))
+        self.assertTrue(sections[0][-200:] == sections[1][:200])
+
+    def test_generated_outline_script_visual_and_audio_plans_complete_from_sources(self):
+        class ProjectBrain:
+            def call_json(self, role, task, context, **kwargs):
+                if role == "story_editor":
+                    data = {
+                        "working_title": "The Company Collapse",
+                        "central_question": "Why did the company fail?",
+                        "defensible_angle": "Trace the documented decisions and consequences.",
+                        "chronology": [],
+                        "sections": [
+                            {"section_id": f"s{i}", "title": f"Section {i}", "purpose": "Explain the record.",
+                             "narrative_turn": "A new documented development.", "target_words": 250,
+                             "source_ids": ["src1"], "questions_to_resolve": []}
+                            for i in range(1, 6)
+                        ],
+                    }
+                elif role == "script_writer":
+                    data = {
+                        "section_title": "Section",
+                        "narration": " ".join(["Documented evidence"] * 260),
+                        "source_refs": ["src1"],
+                        "visual_cues": ["Use a verified document scan."],
+                        "unresolved_claims": [],
+                        "caveats": [],
+                    }
+                elif role == "visual_director":
+                    data = {
+                        "scenes": [{"scene_id": "scene_1", "asset_search_queries": ["company archive"]}],
+                        "visual_style": "restrained investigative graphics",
+                    }
+                elif role == "sound_editor":
+                    data = {"narration_direction": "measured and clear", "loudness_target": "-16 LUFS"}
+                else:
+                    data = {}
+                return SimpleNamespace(enabled=True, status="completed", data=data, error=None,
+                                       usage={"prompt_tokens": 100, "completion_tokens": 200})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = {
+                "source_id": "src1", "title": "Official company report", "author": "Company",
+                "publisher_host": "sec.gov", "publication_date": "2025-01-01",
+                "source_type_hint": "primary_or_official_candidate",
+                "canonical_url": "https://sec.gov/record", "text": "The company reported losses.",
+            }
+            result = draft_project_artifacts(
+                {"title": "Company Collapse", "target_runtime_minutes": 10},
+                [source], root, ProjectBrain()
+            )
+            self.assertEqual(result["status"], "completed")
+            self.assertEqual(result["sections_completed"], 5)
+            self.assertTrue(Path(result["script_path"]).is_file())
+            self.assertTrue(Path(result["outline_path"]).is_file())
+            visual = json.loads(Path(result["visual_plan_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(visual["rights_status"], "not_verified_requires_asset_level_clearance")
+            self.assertTrue(Path(result["audio_plan_path"]).is_file())
+
     def test_project_path_stays_inside_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
