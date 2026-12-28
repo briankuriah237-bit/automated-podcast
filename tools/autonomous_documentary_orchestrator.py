@@ -612,6 +612,142 @@ def create_improvement_plan(results: dict, brain: FreeModelBrain) -> dict:
     result.data["usage"] = result.usage
     return result.data
 
+def generate_missing_production_plans(
+    script_text: str,
+    manifest: dict,
+    sources: list[dict],
+    output_root: Path,
+    brain: FreeModelBrain,
+    *,
+    need_outline: bool,
+    need_visual_plan: bool,
+    need_audio_plan: bool,
+) -> dict:
+    """Generate missing editorial/visual/audio plans from an existing script, in context-safe sections."""
+    if not script_text.strip():
+        return {"status": "blocked_missing_script", "generated": []}
+    chunks = _split_text(script_text, max_chars=3400, overlap=120)
+    source_context = _source_context(sources, 5)
+    known_source_ids = {str(source.get("source_id")) for source in sources if source.get("source_id")}
+    usage = []
+    outline_sections = []
+    visual_scenes = []
+    section_failures = []
+    for index, chunk in enumerate(chunks, start=1):
+        if need_outline:
+            outline_result = brain.call_json(
+                "story_editor",
+                "Extract the documentary structure from this supplied script section. Return JSON keys: "
+                "sections (array of section_id, title, purpose, narrative_turn, source_ids), "
+                "chronology_points, unresolved_questions, narrative_weaknesses. Do not invent facts or new scenes.",
+                {"script_section": chunk, "section_number": index, "section_count": len(chunks),
+                 "title": manifest.get("title"), "source_register": source_context},
+                max_output_tokens=850, temperature=0.1,
+            )
+            if outline_result.usage:
+                usage.append(outline_result.usage)
+            if outline_result.status == "completed" and outline_result.data:
+                for row in outline_result.data.get("sections", [])[:8]:
+                    if isinstance(row, dict) and row.get("title"):
+                        outline_sections.append({
+                            **row,
+                            "source_ids": [str(x) for x in row.get("source_ids", []) if str(x) in known_source_ids],
+                        })
+            else:
+                section_failures.append({"section": index, "stage": "outline", "status": outline_result.status,
+                                         "error": outline_result.error})
+        if need_visual_plan:
+            visual_result = brain.call_json(
+                "visual_director",
+                "Create an evidence-led visual shot plan for this script section. Return JSON keys: "
+                "scenes (array of narration_section, purpose, visual_type, shot_description, on_screen_text, "
+                "source_ids, asset_search_queries, graphics_notes), continuity_rules. "
+                "Every new footage/image suggestion must be labelled rights_status='not_verified'. "
+                "Do not invent assets, licences, archive IDs, or claim a visual exists.",
+                {"script_section": chunk, "section_number": index, "section_count": len(chunks),
+                 "title": manifest.get("title"), "source_register": source_context},
+                max_output_tokens=900, temperature=0.15,
+            )
+            if visual_result.usage:
+                usage.append(visual_result.usage)
+            if visual_result.status == "completed" and visual_result.data:
+                for scene in visual_result.data.get("scenes", [])[:20]:
+                    if isinstance(scene, dict):
+                        scene["source_ids"] = [str(x) for x in scene.get("source_ids", []) if str(x) in known_source_ids]
+                        scene["rights_status"] = "not_verified_requires_asset_level_clearance"
+                        visual_scenes.append(scene)
+            else:
+                section_failures.append({"section": index, "stage": "visual_plan", "status": visual_result.status,
+                                         "error": visual_result.error})
+
+    generated = []
+    if need_outline:
+        if outline_sections:
+            outline_data = {
+                "title": manifest.get("title"),
+                "sections": outline_sections,
+                "status": "candidate_requires_editorial_review",
+                "source_ids_available": sorted(known_source_ids),
+            }
+            _save_json(output_root / "story_outline_candidate.json", outline_data)
+            generated.append("story_outline")
+        else:
+            section_failures.append({"stage": "outline", "status": "empty_output"})
+    if need_visual_plan:
+        if visual_scenes:
+            visual_data = {
+                "title": manifest.get("title"),
+                "scenes": visual_scenes,
+                "rights_status": "not_verified_requires_asset_level_clearance",
+                "status": "candidate_requires_visual_and_rights_review",
+            }
+            _save_json(output_root / "visual_plan_candidate.json", visual_data)
+            generated.append("visual_plan")
+        else:
+            section_failures.append({"stage": "visual_plan", "status": "empty_output"})
+
+    if need_audio_plan:
+        audio_result = brain.call_json(
+            "sound_editor",
+            "Create a professional documentary narration and sound plan for the supplied script. Return JSON keys: "
+            "narration_direction, pronunciation_watchlist, ambience_strategy, music_strategy, transition_design, "
+            "mix_targets, loudness_target, true_peak_limit, dialogue_priority, quality_checks. "
+            "Do not claim any music or sound asset is licensed.",
+            {
+                "title": manifest.get("title"),
+                "target_runtime_minutes": manifest.get("target_runtime_minutes", 25),
+                "tone": manifest.get("tone", "serious investigative journalism"),
+                "script_word_count": len(re.findall(r"\\b[\\w’'-]+\\b", script_text)),
+                "script_opening": script_text[:2500],
+                "script_ending": script_text[-1800:],
+            },
+            max_output_tokens=1000, temperature=0.1,
+        )
+        if audio_result.usage:
+            usage.append(audio_result.usage)
+        if audio_result.status == "completed" and audio_result.data:
+            _save_json(output_root / "audio_plan_candidate.json", audio_result.data)
+            generated.append("audio_plan")
+        else:
+            section_failures.append({"stage": "audio_plan", "status": audio_result.status,
+                                     "error": audio_result.error})
+
+    required = sum([need_outline, need_visual_plan, need_audio_plan])
+    status = "completed" if len(generated) == required and not section_failures else "partial"
+    return {
+        "status": status,
+        "generated": generated,
+        "outline_path": str(output_root / "story_outline_candidate.json") if "story_outline" in generated else None,
+        "visual_plan_path": str(output_root / "visual_plan_candidate.json") if "visual_plan" in generated else None,
+        "audio_plan_path": str(output_root / "audio_plan_candidate.json") if "audio_plan" in generated else None,
+        "section_count": len(chunks),
+        "visual_scene_count": len(visual_scenes),
+        "outline_section_count": len(outline_sections),
+        "failures": section_failures,
+        "usage": usage,
+    }
+
+
 def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     workspace = (workspace or Path.cwd()).resolve()
     manifest_path = manifest_path.resolve()
