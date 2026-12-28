@@ -57,6 +57,13 @@ jobs:
       - name: Install CPU validation dependencies
         if: steps.source.outputs.available == 'true'
         run: python -m pip install --disable-pip-version-check pillow 'numpy<2' pydantic boto3 requests pytest ddgs 'yt-dlp[default]' google-api-python-client google-auth-oauthlib google-auth-httplib2 opencv-python-headless soundfile
+      - name: Install FFmpeg runtime for media integration tests
+        if: steps.source.outputs.available == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
       - name: Compile and run the complete regression suite
         if: steps.source.outputs.available == 'true'
         working-directory: ${{ steps.extract.outputs.studio_root }}
