@@ -8,7 +8,7 @@ This repository is the permanent code home and automation control plane for the 
 
 The **Continuous Documentary Research, Audit and Learning** workflow runs daily at 04:23 UTC (07:23 East Africa Time), and can be started manually from GitHub Actions.
 
-The engine is version 2.0.0 at `tools/continuous_improvement_engine.py`. Its remit is intentionally broad across the entire documentary production chain:
+The engine is version 2.0.0 at `tools/continuous_improvement_engine.py`. See the [v2 implementation status and remaining gaps](docs/ENGINE_V2_IMPLEMENTATION_STATUS.md) for the current evidence and validation state. Its remit is intentionally broad across the entire documentary production chain:
 
 - Investigative research, primary records, court filings, public archives, source verification and evidence provenance.
 - Story originality, audience demand, competitive positioning and narrative structure.
