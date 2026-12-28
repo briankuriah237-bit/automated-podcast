@@ -7,7 +7,7 @@ from pathlib import Path
 from tools.continuous_improvement_engine import (
     ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _search_with_fallback, _video_completeness_score, add_snapshot_deltas,
     audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive, research_health,
-    score_resource,
+    score_resource, write_reports,
 )
 
 class ContinuousImprovementEngineTests(unittest.TestCase):
@@ -206,6 +206,51 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
     def test_research_with_zero_resources_is_failed(self):
         health = research_health([], 0, 0)
         self.assertEqual(health["status"], "failed")
+
+    def test_reports_keep_append_only_history_across_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "reports"
+            for views, timestamp in [
+                (1000, "2026-12-27T00:00:00+00:00"),
+                (1300, "2026-12-28T00:00:00+00:00"),
+            ]:
+                resources = {
+                    "generated_at": timestamp, "status": "ok", "resource_count": 1,
+                    "coverage_area_count": 6, "coverage_percent": 50.0,
+                    "areas_with_results": ["01_research", "02_story_development"],
+                    "error_count": 0, "empty_query_count": 0,
+                    "resources": [{
+                        "url": "https://example.com/source", "title": "Open source editing method",
+                        "area": "07_editing", "score": 80, "source_type": "secondary_or_unknown",
+                        "search_backend": "bing", "published": None,
+                        "observed_at": timestamp, "verification_status": "unverified_lead",
+                        "rights_status": "unknown_requires_review",
+                    }],
+                }
+                videos = {
+                    "generated_at": timestamp, "status": "ok", "video_count": 1,
+                    "errors": [], "videos": [{
+                        "video_id": "abc", "url": "https://youtube.com/watch?v=abc",
+                        "title": "Example documentary", "channel": "Example channel",
+                        "views": views, "likes": 20, "comments": 2,
+                        "duration_seconds": 900, "observed_at": timestamp,
+                    }],
+                }
+                audit = {
+                    "status": "healthy", "health_score": 100,
+                    "stage_capability_coverage_percent": 80.0, "findings": [],
+                }
+                write_reports(out_dir, resources, videos, audit)
+
+            history = out_dir / "history"
+            research_lines = (history / "research_leads.jsonl").read_text(encoding="utf-8").splitlines()
+            competitor_lines = (history / "competitor_snapshots.jsonl").read_text(encoding="utf-8").splitlines()
+            run_lines = (history / "run_history.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(research_lines), 2)
+            self.assertEqual(len(competitor_lines), 2)
+            self.assertEqual(len(run_lines), 2)
+            competitor_rows = [json.loads(line) for line in competitor_lines]
+            self.assertEqual([row["views"] for row in competitor_rows], [1000, 1300])
 
     def test_search_fallback_tries_next_backend_after_empty_result(self):
         calls = []
