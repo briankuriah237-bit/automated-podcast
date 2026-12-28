@@ -59,7 +59,7 @@ AI-created scripts, visuals, storyboards and sound plans are candidates—not fa
 - Autonomous project and weekly self-improvement workflows: committed.
 - Weekly topic scout: committed. It searches for a candidate, scores it against source diversity, primary-source availability, originality and evidence feasibility, and creates a project manifest only when the thresholds pass. The topic-scout workflow then runs the project pipeline as its second job.
 - Regression tests: see the latest [engine test run](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/engine-tests.yml).
-- **Live GGUF model load/smoke test:** passed on run [52277601277](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52277601277). All three models downloaded, loaded sequentially and returned valid JSON. Measured CPU generation: Qwen 7B **2.282 tokens/sec**, Qwen 14B **1.028 tokens/sec**, DeepSeek 7B **7.146 tokens/sec**. The full sequential test took **239.36 seconds** and reported **$0 inference cost**.
+- **Live GGUF model load/smoke test:** passed on run [52277601277](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52277601277). All three models downloaded, loaded sequentially and returned valid JSON. Measured CPU generation: Qwen 7B **0.637 tokens/sec**, Qwen 14B **0.337 tokens/sec**, DeepSeek 7B **4.341 tokens/sec**. The latest sequential pinned-model test took **204.74 seconds** and reported **$0 inference cost**.
 - **Daily three-model reasoning cycle:** now wired into the scheduled research workflow; first live daily result is pending. It records all three model statuses and does not report `completed` unless all three return structured JSON.
 - **Final Runpod GPU rendering and YouTube publishing:** not connected end-to-end yet. The project workflow can create and QC a documentary candidate dossier, but does not launch paid GPUs or upload/publish on YouTube. Those adapters need to be connected and tested separately; this project has not created any billable resource.
 
@@ -68,11 +68,11 @@ AI-created scripts, visuals, storyboards and sound plans are candidates—not fa
 
 | Specialist model | Measured generation speed | Result |
 |---|---:|---|
-| Qwen2.5-7B-Instruct Q4_K_M | 2.282 tokens/sec | Valid JSON |
-| Qwen2.5-14B-Instruct Q4_K_M | 1.028 tokens/sec | Valid JSON |
-| DeepSeek-R1-Distill-Qwen-7B Q4_K_M | 7.146 tokens/sec | Valid JSON |
+| Qwen2.5-7B-Instruct Q4_K_M | 0.637 tokens/sec | Valid JSON |
+| Qwen2.5-14B-Instruct Q4_K_M | 0.337 tokens/sec | Valid JSON |
+| DeepSeek-R1-Distill-Qwen-7B Q4_K_M | 4.341 tokens/sec | Valid JSON |
 
-The benchmark ran all three models sequentially in 239.36 seconds. This is the observed performance on one GitHub runner, not a general speed guarantee. DeepSeek's reasoning makes the model slower for very short structured tasks; the result confirms it loads and responds. The [benchmark workflow](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml) can be rerun after model changes.
+The benchmark ran all three models sequentially in 204.74 seconds. This is the observed performance on one GitHub runner, not a general speed guarantee. DeepSeek's reasoning makes the model slower for very short structured tasks; the result confirms it loads and responds. The latest pinned revisions passed at run [52281639896](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52281639896). The [benchmark workflow](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/free-model-brain-smoke.yml) can be rerun after model changes.
 
 
 ## Autonomous implementation boundary
