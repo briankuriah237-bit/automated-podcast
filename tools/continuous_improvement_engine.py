@@ -606,9 +606,9 @@ def add_snapshot_deltas(current: dict, previous: dict | None) -> dict:
     return current
 
 SECRET_PATTERNS = [
-    ("github_pat_like", re.compile(r"\\bgh[pousr]_[A-Za-z0-9_]{30,}\\b")),
-    ("aws_access_key_like", re.compile(r"\\bAKIA[0-9A-Z]{16}\\b")),
-    ("openai_key_like", re.compile(r"\\bsk-[A-Za-z0-9]{32,}\\b")),
+    ("github_pat_like", re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{30,}\\b")),
+    ("aws_access_key_like", re.compile(r"\bAKIA[0-9A-Z]{16}\\b")),
+    ("openai_key_like", re.compile(r"\bsk-[A-Za-z0-9]{32,}\\b")),
     ("private_key_block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
 ]
 
