@@ -322,6 +322,34 @@ class FreeModelBrain:
         except Exception as exc:
             return BrainResult(False, "local_model_unavailable", error=f"{type(exc).__name__}: {str(exc)[:1500]}")
 
+    def smoke_test(self) -> dict[str, Any]:
+        checks = [
+            ("qwen7", "research_director", "Return JSON with exactly these fields: model, ok. Set ok to true.", {"test": "structured JSON smoke check"}),
+            ("qwen14", "story_editor", "Return JSON with exactly these fields: model, ok. Set ok to true.", {"test": "creative reviewer smoke check"}),
+            ("deepseek7", "fact_checker", "Return JSON with exactly these fields: model, ok. Set ok to true.", {"test": "reasoning reviewer smoke check"}),
+        ]
+        results = []
+        started = time.monotonic()
+        for model_key, role, task, context in checks:
+            result = self.call_json(role, task, context, max_output_tokens=96, temperature=0.0)
+            results.append({
+                "model_key": model_key,
+                "role": role,
+                "status": result.status,
+                "ok": bool(result.data and result.data.get("ok") is True),
+                "error": result.error,
+                "usage": result.usage,
+            })
+        return {
+            "status": "passed" if all(item["ok"] for item in results) else "failed",
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "elapsed_seconds": round(time.monotonic() - started, 2),
+            "models_tested": len(results),
+            "inference_cost_usd": 0.0,
+            "model_results": results,
+            "cleanup": "server and temporary weights are removed when close() is called",
+        }
+
     def health(self) -> dict[str, Any]:
         return {
             "provider": "local open-source GGUF models via llama.cpp",
@@ -363,15 +391,25 @@ def main() -> int:
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--health", action="store_true")
+    parser.add_argument("--smoke-test", action="store_true")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     brain = FreeModelBrain()
-    if args.health:
-        print(json.dumps(brain.health(), indent=2))
+    try:
+        if args.health:
+            result = brain.health()
+        elif args.smoke_test:
+            result = brain.smoke_test()
+        else:
+            parser.print_help()
+            return 0
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
+        print(json.dumps(result, indent=2))
+        return 0 if result.get("status") != "failed" else 2
+    finally:
         brain.close()
-        return 0
-    parser.print_help()
-    brain.close()
-    return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())
