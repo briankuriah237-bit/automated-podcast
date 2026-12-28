@@ -589,7 +589,8 @@ def audit_archive(path: Path) -> dict:
     result = {
         "generated_at": now_utc(), "archive": path.name,
         "valid_zip": False, "file_count": 0, "python_file_count": 0,
-        "test_file_count": 0, "stage_coverage": {}, "findings": findings,
+        "test_file_count": 0, "stage_coverage": {},
+        "stage_file_samples": {}, "findings": findings,
     }
     if not path.exists():
         findings.append({"severity": "critical", "code": "archive_missing", "message": "Studio archive not found."})
@@ -645,6 +646,7 @@ def audit_archive(path: Path) -> dict:
                 members = [n for n in names if n == stage or n.startswith(stage + "/")]
                 files = [n for n in members if not n.endswith("/")]
                 result["stage_coverage"][stage] = len(files)
+                result["stage_file_samples"][stage] = files[:30]
                 if not files:
                     findings.append({"severity": "high", "code": "stage_directory_missing", "stage": stage, "message": f"Expected production stage {stage} is absent or empty."})
                 chunks = list(files)
