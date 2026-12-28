@@ -304,6 +304,37 @@ def fetch_source(url: str, *, timeout_seconds: int = 20, max_bytes: int = MAX_SO
         "rights_status": "unknown_requires_review",
     }
 
+def _claim_tokens(text: str) -> set[str]:
+    return {token for token in re.findall(r"[a-z0-9]{3,}", (text or "").casefold())
+            if token not in {"the", "and", "for", "with", "from", "that", "this", "was", "were", "have", "has"}}
+
+
+def _relevant_source_excerpt(source_text: str, claim_text: str, max_chars: int = 1400) -> str:
+    text = re.sub(r"\\s+", " ", source_text or "").strip()
+    if len(text) <= max_chars:
+        return text
+    tokens = _claim_tokens(claim_text)
+    sentences = re.split(r"(?<=[.!?])\\s+", text)
+    scored = []
+    for index, sentence in enumerate(sentences):
+        overlap = len(tokens & _claim_tokens(sentence))
+        if overlap:
+            scored.append((overlap, index, sentence))
+    if not scored:
+        return text[:max_chars]
+    chosen = []
+    size = 0
+    for _, _, sentence in sorted(scored, key=lambda item: (item[0], -item[1]), reverse=True):
+        if size + len(sentence) + 1 > max_chars:
+            continue
+        chosen.append(sentence)
+        size += len(sentence) + 1
+    if not chosen:
+        return text[:max_chars]
+    order = {sentence: index for index, sentence in enumerate(sentences)}
+    return " ".join(sorted(chosen, key=lambda sentence: order.get(sentence, 0)))
+
+
 def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, purpose="research") -> dict:
     clean_claims = []
     for index, claim in enumerate(claims):
@@ -317,111 +348,175 @@ def verify_claims_with_brain(claims: list[dict], sources: list[dict], brain, *, 
             "source_ids": [str(x) for x in claim.get("source_ids", [])],
             "risk_level": claim.get("risk_level", "normal"),
         })
-    source_text_by_id = {
-        str(source.get("source_id")): re.sub(r"\\s+", " ", str(source.get("text") or "")).casefold()
-        for source in sources if source.get("source_id")
-    }
-    source_ids = set(source_text_by_id)
-    source_context = []
-    for source in sources[:20]:
-        source_context.append({
-            "source_id": source.get("source_id"),
-            "title": source.get("title"),
-            "author": source.get("author"),
-            "publisher_host": source.get("publisher_host"),
-            "publication_date": source.get("publication_date"),
-            "source_type_hint": source.get("source_type_hint"),
-            "url": source.get("canonical_url"),
-            "text_excerpt": str(source.get("text") or "")[:3500],
-        })
     if not clean_claims:
         return {"status": "blocked_no_claims", "claim_reviews": [], "summary": "No usable claims supplied."}
-    if not source_context:
+    if not sources:
         return {"status": "blocked_no_sources", "claim_reviews": [], "summary": "No source documents were retrieved."}
-    result = brain.call_json(
-        "fact_checker",
-        "For every claim, compare it with each relevant source. Distinguish direct support, contradiction, mixed evidence and insufficiency. Check event date versus publication date. Keep each direct excerpt to at most 25 words. Return JSON keys: claim_reviews (array), unresolved_questions (array), overall_assessment (string). Each claim review must contain claim_id, verdict, confidence (0-1), evidence (array with source_id, stance, exact_excerpt, locator, rationale), chronology_notes (array), and missing_evidence (array).",
-        {"claims": clean_claims, "sources": source_context},
-        purpose=purpose,
-        max_output_tokens=min(12000, max(2500, len(clean_claims) * 250)),
-        temperature=0.05,
-    )
-    if not result.enabled or result.status != "completed" or not result.data:
-        return {
-            "status": "ai_verification_unavailable",
-            "claim_reviews": [],
-            "summary": result.error or result.status,
-            "usage": result.usage,
-        }
-    allowed_claim_ids = {claim["claim_id"] for claim in clean_claims}
+
+    source_by_id = {str(source.get("source_id")): source for source in sources if source.get("source_id")}
+    source_text_by_id = {
+        source_id: re.sub(r"\\s+", " ", str(source.get("text") or "")).casefold()
+        for source_id, source in source_by_id.items()
+    }
+    source_context_by_id = {}
+    claim_source_map = {}
+    for claim in clean_claims:
+        tokens = _claim_tokens(claim["text"])
+        requested = [source_by_id[source_id] for source_id in claim["source_ids"] if source_id in source_by_id]
+        scored = []
+        for source in sources:
+            source_id = str(source.get("source_id") or "")
+            if not source_id:
+                continue
+            source_tokens = _claim_tokens(
+                str(source.get("title") or "") + " " + str(source.get("text") or "")[:12000]
+            )
+            overlap = len(tokens & source_tokens)
+            primary_bonus = 2 if source.get("source_type_hint") == "primary_or_official_candidate" else 0
+            scored.append((overlap + primary_bonus, source))
+        ranked = [source for score, source in sorted(scored, key=lambda item: item[0], reverse=True) if score > 0]
+        chosen = []
+        seen = set()
+        for source in requested + ranked:
+            source_id = str(source.get("source_id"))
+            if source_id not in seen:
+                chosen.append(source)
+                seen.add(source_id)
+            if len(chosen) >= 6:
+                break
+        if not chosen:
+            chosen = sources[:4]
+        claim_source_map[claim["claim_id"]] = [str(source.get("source_id")) for source in chosen]
+        for source in chosen:
+            source_id = str(source.get("source_id"))
+            if source_id in source_context_by_id:
+                continue
+            source_context_by_id[source_id] = {
+                "source_id": source_id,
+                "title": source.get("title"),
+                "author": source.get("author"),
+                "publisher_host": source.get("publisher_host"),
+                "publication_date": source.get("publication_date"),
+                "source_type_hint": source.get("source_type_hint"),
+                "url": source.get("canonical_url"),
+                "text_excerpt": _relevant_source_excerpt(str(source.get("text") or ""), claim["text"]),
+            }
+
     reviews = []
     invalid_refs = []
     invalid_excerpts = []
+    failures = []
+    usage_records = []
     valid_verdicts = {"supported", "contradicted", "mixed", "insufficient"}
-    for review in result.data.get("claim_reviews", []):
-        if not isinstance(review, dict) or review.get("claim_id") not in allowed_claim_ids:
+    # Small batches keep the 8K-context reasoning model inside its prompt window.
+    for offset in range(0, len(clean_claims), 4):
+        batch = clean_claims[offset:offset + 4]
+        batch_source_ids = []
+        for claim in batch:
+            for source_id in claim_source_map[claim["claim_id"]]:
+                if source_id not in batch_source_ids:
+                    batch_source_ids.append(source_id)
+        batch_sources = [source_context_by_id[source_id] for source_id in batch_source_ids[:8]]
+        result = brain.call_json(
+            "fact_checker",
+            "For every claim, compare it with the supplied relevant sources. Distinguish direct support, contradiction, mixed evidence and insufficiency. Check asserted event date against source publication date. An excerpt must be copied exactly from the supplied source text, no longer than 25 words. Do not paraphrase excerpts or invent page numbers. Return JSON keys: claim_reviews (array), unresolved_questions (array), overall_assessment (string). Each claim review must contain claim_id, verdict, confidence (0-1), evidence (array with source_id, stance, exact_excerpt, locator, rationale), chronology_notes (array), and missing_evidence (array).",
+            {"claims": batch, "claim_source_map": {claim["claim_id"]: claim_source_map[claim["claim_id"]] for claim in batch},
+             "sources": batch_sources},
+            purpose=purpose,
+            max_output_tokens=min(1800, max(900, len(batch) * 300)),
+            temperature=0.05,
+        )
+        if result.usage:
+            usage_records.append(result.usage)
+        if not result.enabled or result.status != "completed" or not result.data:
+            failures.append({"claim_ids": [claim["claim_id"] for claim in batch],
+                             "status": result.status, "error": result.error})
+            for claim in batch:
+                reviews.append({
+                    "claim_id": claim["claim_id"], "verdict": "insufficient", "confidence": 0.0,
+                    "evidence": [], "chronology_notes": [],
+                    "missing_evidence": ["AI fact-checking was unavailable for this claim batch."],
+                })
             continue
-        verdict = str(review.get("verdict", "insufficient")).lower()
-        if verdict not in valid_verdicts:
-            verdict = "insufficient"
-        evidence = []
-        for item in review.get("evidence", []):
-            if not isinstance(item, dict):
+        allowed_claim_ids = {claim["claim_id"] for claim in batch}
+        for review in result.data.get("claim_reviews", []):
+            if not isinstance(review, dict) or review.get("claim_id") not in allowed_claim_ids:
                 continue
-            source_id = str(item.get("source_id", ""))
-            if source_id not in source_ids:
-                invalid_refs.append(source_id)
-                continue
-            excerpt = str(item.get("exact_excerpt") or "").strip()
-            if not excerpt or len(excerpt.split()) > 25:
-                invalid_excerpts.append({"claim_id": review["claim_id"], "source_id": source_id, "reason": "missing_or_overlong_excerpt"})
-                continue
-            normalized_excerpt = re.sub(r"\\s+", " ", excerpt).casefold()
-            if normalized_excerpt not in source_text_by_id.get(source_id, ""):
-                invalid_excerpts.append({"claim_id": review["claim_id"], "source_id": source_id, "reason": "excerpt_not_found_in_retrieved_source"})
-                continue
-            evidence.append({
-                "source_id": source_id,
-                "stance": item.get("stance", "unclear"),
-                "exact_excerpt": excerpt,
-                "locator": str(item.get("locator") or "")[:200],
-                "rationale": str(item.get("rationale") or "")[:500],
+            claim_id = review["claim_id"]
+            verdict = str(review.get("verdict", "insufficient")).lower()
+            if verdict not in valid_verdicts:
+                verdict = "insufficient"
+            evidence = []
+            for item in review.get("evidence", []):
+                if not isinstance(item, dict):
+                    continue
+                source_id = str(item.get("source_id", ""))
+                if source_id not in source_by_id or source_id not in claim_source_map[claim_id]:
+                    invalid_refs.append(source_id)
+                    continue
+                excerpt = str(item.get("exact_excerpt") or "").strip()
+                if not excerpt or len(excerpt.split()) > 25:
+                    invalid_excerpts.append({"claim_id": claim_id, "source_id": source_id,
+                                             "reason": "missing_or_overlong_excerpt"})
+                    continue
+                normalized_excerpt = re.sub(r"\\s+", " ", excerpt).casefold()
+                if normalized_excerpt not in source_text_by_id.get(source_id, ""):
+                    invalid_excerpts.append({"claim_id": claim_id, "source_id": source_id,
+                                             "reason": "excerpt_not_found_in_retrieved_source"})
+                    continue
+                evidence.append({
+                    "source_id": source_id,
+                    "stance": item.get("stance", "unclear"),
+                    "exact_excerpt": excerpt,
+                    "locator": str(item.get("locator") or "")[:200],
+                    "rationale": str(item.get("rationale") or "")[:500],
+                })
+            confidence = review.get("confidence", 0)
+            try:
+                confidence = max(0.0, min(1.0, float(confidence)))
+            except (TypeError, ValueError):
+                confidence = 0.0
+            if verdict == "supported" and not evidence:
+                verdict = "insufficient"
+            reviews.append({
+                "claim_id": claim_id,
+                "verdict": verdict,
+                "confidence": confidence,
+                "evidence": evidence,
+                "chronology_notes": review.get("chronology_notes", [])[:10],
+                "missing_evidence": review.get("missing_evidence", [])[:10],
             })
-        confidence = review.get("confidence", 0)
-        try:
-            confidence = max(0.0, min(1.0, float(confidence)))
-        except (TypeError, ValueError):
-            confidence = 0.0
-        if verdict == "supported" and not evidence:
-            verdict = "insufficient"
-        reviews.append({
-            "claim_id": review["claim_id"],
-            "verdict": verdict,
-            "confidence": confidence,
-            "evidence": evidence,
-            "chronology_notes": review.get("chronology_notes", [])[:10],
-            "missing_evidence": review.get("missing_evidence", [])[:10],
-        })
-    reviewed_ids = {x["claim_id"] for x in reviews}
+        returned_ids = {review.get("claim_id") for review in result.data.get("claim_reviews", []) if isinstance(review, dict)}
+        for claim in batch:
+            if claim["claim_id"] not in returned_ids:
+                reviews.append({
+                    "claim_id": claim["claim_id"], "verdict": "insufficient", "confidence": 0.0,
+                    "evidence": [], "chronology_notes": [],
+                    "missing_evidence": ["No valid model review returned for this claim."],
+                })
+
+    reviewed_ids = {review["claim_id"] for review in reviews}
     for claim in clean_claims:
         if claim["claim_id"] not in reviewed_ids:
             reviews.append({
                 "claim_id": claim["claim_id"], "verdict": "insufficient", "confidence": 0.0,
-                "evidence": [], "chronology_notes": [], "missing_evidence": ["No valid model review returned."],
+                "evidence": [], "chronology_notes": [],
+                "missing_evidence": ["No valid model review returned."],
             })
-    blockers = [x for x in reviews if x["verdict"] in {"contradicted", "insufficient", "mixed"}]
+    blockers = [review for review in reviews if review["verdict"] in {"contradicted", "insufficient", "mixed"}]
     return {
-        "status": "needs_revision" if blockers or invalid_refs or invalid_excerpts else "reviewed_with_support",
+        "status": "needs_revision" if blockers or invalid_refs or invalid_excerpts or failures else "reviewed_with_support",
         "claim_count": len(clean_claims),
-        "supported_claim_count": sum(x["verdict"] == "supported" for x in reviews),
+        "supported_claim_count": sum(review["verdict"] == "supported" for review in reviews),
         "blocked_claim_count": len(blockers),
         "invalid_model_source_ids": sorted(set(invalid_refs)),
         "invalid_model_excerpts": invalid_excerpts,
+        "verification_batch_failures": failures,
         "claim_reviews": reviews,
-        "unresolved_questions": result.data.get("unresolved_questions", [])[:30],
-        "overall_assessment": result.data.get("overall_assessment", ""),
-        "usage": result.usage,
-        "note": "AI-assisted assessment, not a guarantee of truth or legal clearance. A failed or incomplete review never passes a claim.",
+        "unresolved_questions": [],
+        "overall_assessment": "Batch evidence review completed; inspect each claim record and unresolved issues.",
+        "usage": usage_records,
+        "note": "AI-assisted assessment, not a guarantee of truth or legal clearance. Quotes must match retrieved source text exactly; incomplete review never passes a claim.",
     }
 
 def run_dossier(claims_path: Path, urls: list[str], output_path: Path, brain) -> dict:
