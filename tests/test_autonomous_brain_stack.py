@@ -19,7 +19,7 @@ from tools.documentary_output_qc import (
 from tools.autonomous_documentary_orchestrator import (
     safe_project_path, create_improvement_plan, run_project,
     create_project_research_plan, draft_project_artifacts, generate_missing_production_plans,
-    _split_text, _merge_stage_reviews,
+    _split_text, _merge_stage_reviews, _copy_handoff_artifact,
 )
 from tools.guarded_self_improvement import validate_patch
 from tools.production_handoff import build_handoff
@@ -426,6 +426,38 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
             visual = json.loads(Path(result["visual_plan_path"]).read_text(encoding="utf-8"))
             self.assertEqual(visual["rights_status"], "not_verified_requires_asset_level_clearance")
             self.assertTrue(Path(result["audio_plan_path"]).is_file())
+
+    def test_existing_script_is_copied_to_standard_handoff_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "inputs" / "narration.md"
+            source.parent.mkdir()
+            source.write_text("Existing user-supplied narration.", encoding="utf-8")
+            destination = root / "reports" / "script_draft_candidate.md"
+            result = _copy_handoff_artifact(source, destination)
+            self.assertEqual(result, destination.resolve())
+            self.assertEqual(destination.read_text(encoding="utf-8"), "Existing user-supplied narration.")
+
+    def test_existing_outline_is_normalized_as_json_for_handoff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "outline.md"
+            source.write_text("# Existing outline\\nAct One\\nAct Two", encoding="utf-8")
+            destination = root / "handoff" / "story_outline_candidate.json"
+            _copy_handoff_artifact(source, destination, structured_json=True)
+            parsed = json.loads(destination.read_text(encoding="utf-8"))
+            self.assertEqual(parsed["status"], "candidate_unparsed")
+            self.assertIn("Act One", parsed["raw_artifact_text"])
+
+    def test_existing_structured_visual_plan_is_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "visuals.json"
+            source.write_text(json.dumps({"scenes": [{"scene_id": "scene1"}]}), encoding="utf-8")
+            destination = root / "handoff" / "visual_plan_candidate.json"
+            _copy_handoff_artifact(source, destination, structured_json=True)
+            parsed = json.loads(destination.read_text(encoding="utf-8"))
+            self.assertEqual(parsed["scenes"][0]["scene_id"], "scene1")
 
     def test_project_path_stays_inside_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
