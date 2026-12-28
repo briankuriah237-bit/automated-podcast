@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+import zipfile
 from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,6 +22,7 @@ from tools.autonomous_documentary_orchestrator import (
     _split_text, _merge_stage_reviews,
 )
 from tools.guarded_self_improvement import validate_patch
+from tools.production_handoff import build_handoff
 
 class FakeResponse:
     def __init__(self, body, content_type="text/html; charset=utf-8", url="https://example.com/story"):
@@ -377,6 +379,75 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
         self.assertFalse(result["publishable"])
         self.assertEqual(result["status"], "autonomous_repair_required")
         self.assertTrue(result["blockers"])
+
+    def test_production_handoff_packages_source_evidence_and_rights_gates_without_creating_resources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project_dir = root / "project"
+            project_dir.mkdir()
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({
+                "project_id": "case-study", "title": "Test Documentary",
+                "target_runtime_minutes": 25,
+            }), encoding="utf-8")
+            (project_dir / "source_register.json").write_text(
+                json.dumps({"sources": [{"source_id": "src1", "title": "Official record"}]}),
+                encoding="utf-8",
+            )
+            (project_dir / "source_verification.json").write_text(
+                json.dumps({"verification": {
+                    "status": "reviewed_with_support", "claim_count": 4,
+                    "supported_claim_count": 4, "blocked_claim_count": 0,
+                    "claim_reviews": [{"claim_id": "c1", "verdict": "supported"}],
+                }}), encoding="utf-8",
+            )
+            (project_dir / "story_outline_candidate.json").write_text(
+                json.dumps({"sections": [{"title": "Opening"}]}), encoding="utf-8",
+            )
+            (project_dir / "script_draft_candidate.md").write_text(
+                "A sourced documentary script.", encoding="utf-8",
+            )
+            (project_dir / "visual_plan_candidate.json").write_text(
+                json.dumps({"scenes": [{
+                    "scene_id": "scene1",
+                    "asset_search_queries": ["US archival photograph of the court building"],
+                }]}), encoding="utf-8",
+            )
+            (project_dir / "audio_plan_candidate.json").write_text(
+                json.dumps({"loudness_target": "-16 LUFS"}), encoding="utf-8",
+            )
+            (project_dir / "source_extracts.json").write_text(
+                json.dumps({"sources": [{"source_id": "src1", "text": "Public source extract"}]}),
+                encoding="utf-8",
+            )
+            (project_dir / "asset_rights_register_template.csv").write_text(
+                "asset_id,scene_id,source_url,creator,license,rights_status,permission_scope,attribution,acquired_at\n",
+                encoding="utf-8",
+            )
+            output = root / "production_handoff.zip"
+            result = build_handoff(project_dir, manifest, output)
+            self.assertEqual(result["status"], "handoff_created_with_gates_pending")
+            self.assertTrue(output.is_file())
+            self.assertEqual(result["required_asset_count"], 1)
+            self.assertFalse(result["resource_created"])
+            with zipfile.ZipFile(output) as archive:
+                self.assertIsNone(archive.testzip())
+                job = json.loads(archive.read("production_job.json"))
+                self.assertEqual(job["asset_rights_gate"]["status"], "blocked_unacquired_assets")
+                self.assertFalse(job["production_gates"]["publishable"])
+                self.assertIn("source_extracts.json", archive.namelist())
+                self.assertIn("SHA256SUMS.json", archive.namelist())
+
+    def test_production_handoff_fails_closed_when_required_artifacts_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "project"
+            project.mkdir()
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"project_id": "empty"}), encoding="utf-8")
+            result = build_handoff(project, manifest, root / "handoff.zip")
+        self.assertEqual(result["status"], "blocked_missing_required_artifacts")
+        self.assertFalse(result["handoff_path"])
 
     def test_self_improvement_accepts_allowlisted_patch_with_new_test(self):
         patch = (
