@@ -31,6 +31,7 @@ OPTIONAL = {
     "verified_evidence_register.json",
     "asset_rights_register_template.csv",
     "autonomous_repair_and_learning_plan.json",
+    "thumbnail_concept_candidate.json",
 }
 
 def _read_json(path: Path) -> dict:
