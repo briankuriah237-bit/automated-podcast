@@ -3,6 +3,8 @@ name: Research Inbox — OpenAI Analysis and Safe Improvements
 on:
   issues:
     types: [opened, reopened]
+  issue_comment:
+    types: [created]
   workflow_dispatch:
     inputs:
       issue_number:
@@ -22,7 +24,8 @@ jobs:
   analyse:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
-      (github.event_name == 'issues' && github.event.issue.user.login == github.repository_owner)
+      (github.event_name == 'issues' && github.event.issue.user.login == github.repository_owner) ||
+      (github.event_name == 'issue_comment' && github.event.comment.user.login == github.repository_owner && contains(github.event.issue.body, '<!-- research-inbox -->'))
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -38,23 +41,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE_INPUT: ${{ inputs.issue_number }}
           EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             ISSUE_NUMBER="$ISSUE_INPUT"
-            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > /tmp/research-issue.json
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > /tmp/research-issue-object.json
           else
-            ISSUE_NUMBER="${{ github.event.issue.number }}"
-            cp "$GITHUB_EVENT_PATH" /tmp/research-issue.json
+            ISSUE_NUMBER="$(python -c 'import json,os; print(json.load(open(os.environ["GITHUB_EVENT_PATH"]))["issue"]["number"])')"
           fi
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments?per_page=100" > /tmp/research-issue-comments.json
           python - <<'PY'
-          import json
-          p=json.load(open("/tmp/research-issue.json",encoding="utf-8"))
-          issue=p.get("issue",p)
+          import json, os
+          if os.environ["EVENT_NAME"] == "workflow_dispatch":
+              issue=json.load(open("/tmp/research-issue-object.json",encoding="utf-8"))
+              event={"issue":issue}
+          else:
+              event=json.load(open(os.environ["GITHUB_EVENT_PATH"],encoding="utf-8"))
+          issue=event.get("issue") or {}
           body=issue.get("body") or ""
           if "<!-- research-inbox -->" not in body:
               raise SystemExit("Issue is not a Research Inbox submission.")
           if int(issue.get("number") or 0) <= 0:
               raise SystemExit("Invalid issue number.")
+          comments=json.load(open("/tmp/research-issue-comments.json",encoding="utf-8"))
+          event["comments"]=comments if isinstance(comments,list) else []
+          event["repository_owner"]=os.environ["REPOSITORY_OWNER"]
+          json.dump(event,open("/tmp/research-issue.json","w",encoding="utf-8"),ensure_ascii=False)
           PY
           echo "number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
 
