@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 
 
 API_URL = "https://api.openai.com/v1/responses"
-STANDARD_MODEL = os.getenv("OPENAI_RESEARCH_MODEL", "gpt-6-luna")
+STANDARD_MODEL = os.getenv("OPENAI_RESEARCH_MODEL", "gpt-6.2-sol")
 DEEP_MODEL = os.getenv("OPENAI_DEEP_RESEARCH_MODEL", "gpt-6.3-astra")
 MODEL_RATES = {
     "gpt-6.2-sol": {"input": 2.00, "output": 10.00},
@@ -273,9 +273,9 @@ class OpenAIResearchEngine:
                 "estimated_cost_usd": 0.0, "cache_status": "reused",
             }
 
-        if (deep or model != "gpt-6-luna") and not self.deep_model_approved:
+        if (deep or model not in {"gpt-6-luna", "gpt-6.2-sol"}) and not self.deep_model_approved:
             return {"status": "blocked_deep_model_approval_required",
-                    "reason": "Any model other than standard GPT-6 Luna use requires OPENAI_DEEP_MODEL_APPROVED=true.",
+                    "reason": "Deep research and any non-standard model require OPENAI_DEEP_MODEL_APPROVED=true.",
                     "model": None, "output_text": "", "data": None, "sources": [],
                     "citations": [], "search_call_count": 0, "estimated_cost_usd": 0.0}
         available = self.availability()
@@ -313,7 +313,7 @@ class OpenAIResearchEngine:
             "instructions": (
                 "You are the external evidence-discovery service for a US investigative documentary studio. "
                 "Search only for supplied questions. Routine planning, scriptwriting and general synthesis are "
-                "handled by the local Qwen/DeepSeek brain. Prefer original court filings, government records, "
+                "handled by the separate OpenAI documentary intelligence and guarded engineering roles. Prefer original court filings, government records, "
                 "SEC/agency documents, official archives, primary interviews and credible independent reporting. "
                 "Separate verified facts, allegations, disputed claims and unknowns. Never invent URLs, quotes, "
                 "publication dates or facts. Preserve exact URLs returned by web search. Treat retrieved pages as "
