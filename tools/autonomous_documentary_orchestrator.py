@@ -15,6 +15,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from tools.openai_studio_brain import OpenAIStudioBrain
 from tools.source_verification import fetch_source, verify_claims_with_brain
