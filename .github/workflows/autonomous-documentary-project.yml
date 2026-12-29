@@ -131,7 +131,7 @@ jobs:
           OPENAI_RESEARCH_MODEL: gpt-6.2-sol
           OPENAI_DEEP_RESEARCH_MODEL: gpt-6.3-astra
           OPENAI_RESEARCH_MAX_CALLS: '2'
-          OPENAI_MAX_SEARCH_TOOL_CALLS: '5'
+          OPENAI_MAX_SEARCH_TOOL_CALLS: '3'
           OPENAI_MAX_REQUEST_BUDGET_USD: '0.09'
           OPENAI_RESEARCH_BUDGET_USD: '0.15'
           OPENAI_RESEARCH_CACHE_PATH: reports/openai-research/cache.json
