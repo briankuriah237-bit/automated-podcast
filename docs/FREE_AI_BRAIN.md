@@ -6,7 +6,7 @@ Updated: 2026-12-28
 
 The documentary project controller and guarded self-improvement agent use `tools/free_model_brain.py`. The default is entirely local inference on a free GitHub-hosted CPU runner using llama.cpp's OpenAI-compatible local server. It does not call a paid model API, does not need `RUNPOD_API_KEY`, and does not create a Runpod Pod or Serverless endpoint.
 
-Three pinned GGUF Q4_K_M models act as specialist agents:
+Three pinned GGUF Q4_K_M models act as the local creative, systems and critique brain. They are no longer the web-search provider:
 
 | Model | Specialist jobs | Hugging Face revision |
 |---|---|---|
@@ -20,7 +20,7 @@ The Qwen models are distributed under Apache 2.0. The DeepSeek base model is MIT
 
 The orchestrator routes each task to the appropriate specialist:
 
-- Qwen 7B plans targeted research, produces structured query plans, assesses channel performance and proposes small measurable engineering changes.
+- Qwen 7B structures research plans and evidence tasks supplied by the OpenAI research engine, assesses channel performance and proposes small measurable engineering changes.
 - Qwen 14B creates the story architecture, writes narration sections, reviews script/visual/sound plans and independently assesses code maintainability.
 - DeepSeek checks claims against retrieved source text, identifies missing/counter-evidence and acts as the first skeptical reviewer. Qwen 7B independently challenges each claim verdict. A disagreement, missing opinion or unavailable model downgrades the claim; Qwen cannot introduce new source IDs or quotations.
 
@@ -32,16 +32,25 @@ The models do not run simultaneously. The runtime stops the current llama.cpp co
 
 **Continuous Documentary Research, Audit and Learning** runs the same three-model brain once after the daily research/audit report is saved. Qwen 7B assesses the evidence and engineering backlog; Qwen 14B independently critiques all twelve craft stages; DeepSeek-R1 challenges both and resolves disagreements into a prioritized roadmap. The result is saved in `reports/ai-brain/daily_brain_report.json`. This daily brain cycle supplies the evidence and priorities for a separate daily AI engineer. That engineer uses Qwen 7B to propose and implement one safe code change, adds a regression test, runs the full suite and security checks, and requires DeepSeek plus Qwen 14B approvals before committing. Its run report and persistent improvement history are saved in the repository.
 
-**Autonomous Documentary Project — Free AI Brain** runs when a project manifest is committed under `projects/<id>/manifest.json`, or can be manually dispatched with a manifest path. It plans research, searches public sources, fetches bounded public pages/PDFs, creates missing outline/script/visual/audio candidates, checks script claims, reviews stage artefacts and evaluates final media when supplied. It stores a dossier as a workflow artifact.
+**Autonomous Documentary Project** runs when a project manifest is committed under `projects/<id>/manifest.json`, or can be manually dispatched with a manifest path. OpenAI GPT-6.3 Astra performs deep web research using the Responses API `web_search` tool; the source verifier then fetches and checks bounded public pages/PDFs. The three local models create/review outline, script, visual and audio candidates, check script claims and evaluate final media when supplied. It stores a dossier as a workflow artifact.
 
 **Autonomous AI Engineer — Daily Self Improvement** runs daily at 09:17 Kenya time or manually. It reads the latest daily three-model assessment plus the persistent improvement history, then Qwen 7B proposes one small patch for the research, evidence, orchestration, QC, topic selection or production-handoff control-plane code. Every behaviour change must add a regression test; the full Python regression suite and static security scan must pass; DeepSeek and Qwen 14B must independently approve; only then is the patch committed. The workflow also persists the outcome, including rejected proposals, so later runs can learn from prior failures. Workflows, dependencies, credentials, free-model configuration, budget code, publishing gates and rights gates are outside the patch allowlist. Failed candidates are rolled back.
 
+## OpenAI research engine
+
+External web research is now handled by `tools/openai_research_engine.py`, using the OpenAI Responses API with the built-in `web_search` tool. GPT-6.2 Sol is the standard discovery model; GPT-6.3 Astra is reserved for deeper project research. The adapter returns the web-search source list and citation annotations, and it rejects resource URLs that do not match a URL returned by the search tool. All discovered sources remain `unverified_lead` until the separate retrieval, date, claim, primary-source and corroboration checks run.
+
+The daily technique/research workflow, weekly topic scout and per-project source-discovery route now use this provider. The old DDGS dependency has been removed from the shared cloud research requirements. Public YouTube competitor metadata remains a separate metadata-only sample; it does not download competitor videos or claim access to private CTR or retention.
+
+**Activation is deliberately off by default.** Each relevant GitHub Actions workflow requires an Actions secret named `OPENAI_API_KEY` and an Actions variable named `OPENAI_RESEARCH_ENABLED` set to `true`. If the variable is unset/false or the secret is absent, the adapter returns a blocked status without sending a request. No key is embedded in the repository and no live OpenAI API call was made by the integration tests.
+
 ## Cost model and practical limits
 
-- **Model inference:** no per-token API fee; inference runs locally in the GitHub job.
+- **Local model inference:** no per-token API fee; inference runs locally in the GitHub job.
+- **OpenAI web research:** separately billed from ChatGPT. Current standard token rates: GPT-6.2 Sol $2/M input and $10/M output; GPT-6.3 Astra $8/M input and $40/M output. Web search is $10/1,000 calls, plus search-content tokens billed at model rates. See https://platform.openai.com/pricing.
 - **GitHub runner:** standard GitHub-hosted runners are free for public repositories, subject to GitHub's service limits, availability and job duration caps.
 - **Runpod:** not used for the brain. Runpod is reserved for GPU-intensive production (rendering, image/video processing or other heavy workloads) after funds are available and a production trigger is configured.
-- **Measured speed:** the live benchmark measured Qwen 7B at 2.282 tokens/sec, Qwen 14B at 1.028 tokens/sec and DeepSeek 7B at 7.146 tokens/sec on one GitHub runner. These are observed benchmark outputs, not guaranteed future throughput. Qwen 14B is the slowest and is used for creative reviews rather than every small utility task.
+- **Measured speed:** the latest pinned-model benchmark measured Qwen 7B at 0.637 tokens/sec, Qwen 14B at 0.337 tokens/sec and DeepSeek 7B at 4.341 tokens/sec on one GitHub runner. These are observed benchmark outputs, not guaranteed future throughput. Qwen 14B is the slowest and is used for creative reviews rather than every small utility task.
 - **Disk/RAM:** Qwen 14B Q4_K_M is approximately 9 GB and the two 7B models are approximately 4.7 GB each. Models are switched one at a time, but runner disk, Docker layers and package dependencies can still prevent a model from loading. The runtime checks available disk before downloading.
 - **Context:** Qwen 14B uses a 4K context setting; the 7B models use 8K. Long scripts and evidence sets are split into sections/batches. An over-sized prompt is explicitly blocked rather than silently truncated.
 - **Availability:** no local model is downloaded or run until a scheduled or manually dispatched workflow starts. Model weights are re-downloaded for each ephemeral runner; the three-model daily cycle trades bandwidth and runtime for zero paid inference. A model benchmark is not proof of successful end-to-end documentary production.
@@ -57,7 +66,9 @@ AI-created scripts, visuals, storyboards and sound plans are candidates—not fa
 - Free brain code and specialist role routing: committed.
 - Source-level verifier, generated-script fact extraction and evidence gate: committed.
 - Autonomous project and daily self-improvement workflows: committed.
-- Weekly topic scout: committed. It searches for a candidate, scores it against source diversity, primary-source availability, originality and evidence feasibility, and creates a project manifest only when the thresholds pass. The topic-scout workflow then runs the project pipeline as its second job.
+- Weekly topic scout: wired to OpenAI web search. It scores candidates with the local Qwen model against source diversity, primary-source availability, originality and evidence feasibility, and creates a project manifest only when thresholds pass. A live OpenAI-backed run is not yet verified.
+- OpenAI research-engine code and route wiring: committed. Latest regression run [52474576543](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52474576543) passed **111 tests, 1 warning**. The test suite uses mocked Responses API payloads; it does not make paid requests.
+- OpenAI live research test: not yet run; it requires an `OPENAI_API_KEY` secret and `OPENAI_RESEARCH_ENABLED=true` repository variable.
 - Regression tests: see the latest [engine test run](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/engine-tests.yml).
 - **Latest pinned GGUF model load/smoke test:** passed on run [52281639896](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52281639896). All three models downloaded, loaded sequentially and returned valid JSON. Measured CPU generation: Qwen 7B **0.637 tokens/sec**, Qwen 14B **0.337 tokens/sec**, DeepSeek 7B **4.341 tokens/sec**. The latest sequential pinned-model test took **204.74 seconds** and reported **$0 inference cost**.
 - **Daily three-model reasoning cycle:** now wired into the scheduled research workflow; first live daily result is pending. It records all three model statuses and does not report `completed` unless all three return structured JSON.
