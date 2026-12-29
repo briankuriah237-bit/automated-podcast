@@ -182,7 +182,7 @@ class OpenAIStudioBrain:
         if not rates:
             return None
         # Budget 512 input tokens per low-detail reference image as a conservative preflight allowance.
-        estimated_input_tokens = math.ceil((prompt_chars + 1200) / 3.5) + max(0, image_count) * 512
+        estimated_input_tokens = math.ceil((prompt_chars + len(self.studio_instructions) + 1200) / 3.5) + max(0, image_count) * 512
         return round(
             estimated_input_tokens * rates["input"] / 1_000_000
             + output_limit * rates["output"] / 1_000_000,
