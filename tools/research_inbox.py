@@ -281,9 +281,9 @@ def process_issue(event_path,out_dir):
         p.write_text(json.dumps({**profile,"assessed_at":now_utc(),"source_urls":urls,
                                  "notice":"Derived high-level analysis only; no transcripts or copied assets."},indent=2),encoding="utf-8")
         with (base/"assessment.md").open("a",encoding="utf-8") as stream:
-            stream.write("\\n\\n## Saved competitor profile\\n")
-            stream.write(p.as_posix()+"\\n")
-            stream.write("\\nUse this repository-relative path as competitor_profile_path in the documentary project manifest.\\n")
+            stream.write("\n\n## Saved competitor profile\n")
+            stream.write(p.as_posix()+"\n")
+            stream.write("\nUse this repository-relative path as competitor_profile_path in the documentary project manifest.\n")
     if playbook:
         p=Path("research/library/technique_playbook.jsonl"); p.parent.mkdir(parents=True,exist_ok=True)
         with p.open("a",encoding="utf-8") as f:
