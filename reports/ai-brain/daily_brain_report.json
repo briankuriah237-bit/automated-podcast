@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-29T12:51:48+00:00",
+  "engine": "OpenAI multi-role documentary intelligence",
+  "status": "partial_or_degraded",
+  "publishable_code_changes": false,
+  "all_models_completed": false,
+  "models": {
+    "openai_strategist": {
+      "role": "brain_cycle_analyst",
+      "status": "api_error",
+      "enabled": true,
+      "data": null,
+      "error": "HTTP 429: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.",
+      "usage": null
+    },
+    "openai_creative_director": {
+      "role": "brain_cycle_creative",
+      "status": "api_error",
+      "enabled": true,
+      "data": null,
+      "error": "HTTP 429: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.",
+      "usage": null
+    },
+    "openai_critic": {
+      "role": "brain_cycle_critic",
+      "status": "api_error",
+      "enabled": true,
+      "data": null,
+      "error": "HTTP 429: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.",
+      "usage": null
+    }
+  },
+  "normalised_strategy": {
+    "stage_assessments": [],
+    "candidate_evaluations": [],
+    "priority_findings": [],
+    "experiment_hypotheses": [],
+    "roadmap": [],
+    "unresolved_questions": []
+  },
+  "normalised_creative_review": {
+    "stage_assessments": [],
+    "candidate_evaluations": [],
+    "priority_findings": [],
+    "experiment_hypotheses": [],
+    "roadmap": [],
+    "unresolved_questions": []
+  },
+  "final_independent_review": null,
+  "candidate_url_allowlist_size": 0,
+  "candidate_urls_outside_allowlist_discarded": 0,
+  "runtime": {
+    "elapsed_seconds": 0.94,
+    "api_cost_estimate_usd": 0.0,
+    "provider": "OpenAI Responses API",
+    "mode": "OpenAI reasoning models; no local GGUF or Docker inference",
+    "research_resource_count": 0
+  },
+  "limitations": [
+    "The OpenAI models analyze the supplied discovery/audit report; sources still require the separate claim-level verification workflow.",
+    "Model-generated candidate rankings and improvement plans are proposals, not verified findings.",
+    "No discovered dependency, model, dataset, footage, music or asset is installed or adopted automatically.",
+    "No code patch is applied by this learning cycle. Guarded code self-improvement is a separate workflow with tests and rollback.",
+    "OpenAI API inference is billed separately from ChatGPT; model usage is limited by per-request and per-run budgets and cached successful responses.",
+    "Competitor-video learning currently uses public metadata (titles, channel, publish date, duration, views and observed changes), not full video/audio/transcripts or private YouTube Analytics such as impressions, CTR and audience retention."
+  ]
+}
