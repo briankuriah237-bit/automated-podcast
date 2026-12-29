@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       approve_paid_search:
-        description: 'Approve paid OpenAI web-search calls for this run'
+        description: 'Allow automatic OpenAI web research (turn off to disable it for this manual run)'
         required: true
         type: boolean
-        default: false
+        default: true
       approve_deep_model:
         description: 'Approve the more expensive deep-research model for this run'
         required: true
@@ -81,11 +81,11 @@ jobs:
           OPENAI_RESEARCH_MODEL: gpt-6.2-sol
           OPENAI_DEEP_RESEARCH_MODEL: gpt-6.3-astra
           OPENAI_RESEARCH_MAX_CALLS: '2'
-          OPENAI_MAX_SEARCH_TOOL_CALLS: '2'
-          OPENAI_MAX_REQUEST_BUDGET_USD: '0.05'
-          OPENAI_RESEARCH_BUDGET_USD: '0.10'
+          OPENAI_MAX_SEARCH_TOOL_CALLS: '5'
+          OPENAI_MAX_REQUEST_BUDGET_USD: '0.09'
+          OPENAI_RESEARCH_BUDGET_USD: '0.15'
           OPENAI_RESEARCH_CACHE_PATH: reports/openai-research/cache.json
-          OPENAI_PAID_SEARCH_APPROVED: ${{ inputs.approve_paid_search || 'false' }}
+          OPENAI_PAID_SEARCH_APPROVED: ${{ github.event_name == 'workflow_dispatch' && inputs.approve_paid_search == false && 'false' || 'true' }}
           OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
         run: |
           STUDIO_ZIP=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
