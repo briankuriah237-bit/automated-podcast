@@ -102,7 +102,7 @@ jobs:
         env:
           MANIFEST_PATH: ${{ steps.manifest.outputs.path }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_RESEARCH_ENABLED: 'true'
+          OPENAI_RESEARCH_ENABLED: ${{ vars.OPENAI_RESEARCH_ENABLED }}
           OPENAI_RESEARCH_MODEL: gpt-6.2-sol
           OPENAI_DEEP_RESEARCH_MODEL: gpt-6.3-astra
           OPENAI_RESEARCH_MAX_CALLS: '4'
