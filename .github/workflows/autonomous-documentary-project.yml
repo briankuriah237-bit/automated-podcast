@@ -121,14 +121,21 @@ jobs:
         env:
           MANIFEST_PATH: ${{ steps.manifest.outputs.path }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_RESEARCH_ENABLED: ${{ vars.OPENAI_RESEARCH_ENABLED }}
-          OPENAI_RESEARCH_MODEL: gpt-6-luna
+          OPENAI_RESEARCH_ENABLED: 'true'
+          OPENAI_RESEARCH_MODEL: gpt-6.2-sol
           OPENAI_DEEP_RESEARCH_MODEL: gpt-6.3-astra
           OPENAI_RESEARCH_MAX_CALLS: '2'
           OPENAI_MAX_SEARCH_TOOL_CALLS: '2'
-          OPENAI_MAX_REQUEST_BUDGET_USD: '0.03'
-          OPENAI_RESEARCH_BUDGET_USD: '0.05'
+          OPENAI_MAX_REQUEST_BUDGET_USD: '0.05'
+          OPENAI_RESEARCH_BUDGET_USD: '0.10'
           OPENAI_RESEARCH_CACHE_PATH: reports/openai-research/cache.json
+          OPENAI_STUDIO_BRAIN_ENABLED: 'true'
+          OPENAI_STUDIO_BRAIN_MODEL: gpt-6.2-sol
+          OPENAI_STUDIO_EXPERT_MODEL: gpt-6.3-astra
+          OPENAI_STUDIO_BRAIN_MAX_CALLS: '40'
+          OPENAI_STUDIO_BRAIN_REQUEST_BUDGET_USD: '0.05'
+          OPENAI_STUDIO_BRAIN_BUDGET_USD: '0.50'
+          OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
           OPENAI_PAID_SEARCH_APPROVED: ${{ inputs.approve_paid_search || 'false' }}
           OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
         run: |
