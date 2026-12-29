@@ -269,7 +269,7 @@ def _urls(fields):
     values=[fields.get("public source url(s)",""),fields.get("competitor channel url",""),fields.get("extra video or material urls","")]
     out=[]
     for value in values:
-        for raw in re.findall(r"https://[^\s<>]+", body):
+        for raw in re.findall(r"https?://[^\s<>\]\)]+", value):
             u=canonical_url(raw.rstrip(".,;:"))
             if u and u not in out: out.append(u)
             if len(out)>=MAX_URLS: return out
@@ -459,7 +459,7 @@ def process_issue(event_path,out_dir):
                "- Public views/likes are not private impressions, CTR, retention or watch time.",
                "- No raw transcript or full article text is saved in this public repository.",
                "- Study high-level principles only; never clone creative expression."]
-        (base/"assessment.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+    (base/"assessment.md").write_text("\n".join(report)+"\n",encoding="utf-8")
     profile=(assessment or {}).get("competitor_profile")
     if isinstance(profile,dict) and profile:
         slug=re.sub(r"[^a-z0-9]+","-",str(profile.get("channel_name") or "competitor").lower()).strip("-")[:60] or "competitor"
