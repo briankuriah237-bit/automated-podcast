@@ -88,9 +88,10 @@ def create_project_research_plan(manifest: dict, brain: FreeModelBrain) -> dict:
     }
 
 
-def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: int = 40) -> dict:
-    """Search for project evidence with OpenAI; accept URLs only from API search sources."""
-    from tools.openai_research_engine import OpenAIResearchEngine
+def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: int = 40,
+                             cached_discovery: list[dict] | None = None) -> dict:
+    """Reuse topic-scout leads first; invoke paid discovery only for material gaps."""
+    from tools.source_verification import validate_public_url
 
     queries = [str(item).strip() for item in research_plan.get("research_queries", [])[:10] if str(item).strip()]
     if not queries:
@@ -98,15 +99,6 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
             f"{research_plan.get('topic', 'documentary topic')} official court filings government records",
             f"{research_plan.get('topic', 'documentary topic')} independent reporting counter evidence",
         ]
-    engine = OpenAIResearchEngine(max_calls=2)
-    result = engine.research_sources(
-        {"project_primary_and_independent_sources": queries},
-        max_results=max(8, min(int(limit), 60)),
-        depth="deep",
-        search_context_size="high",
-    )
-
-    from tools.source_verification import validate_public_url
     seeds = []
     for raw_url in seed_urls:
         try:
@@ -118,6 +110,59 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
 
     rows = []
     seen = set()
+    for item in cached_discovery or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            url = validate_public_url(str(item.get("url") or ""))
+        except Exception:
+            continue
+        if url in seen:
+            continue
+        seen.add(url)
+        host = (urlsplit(url).hostname or "").lower()
+        host = host[4:] if host.startswith("www.") else host
+        rows.append({
+            "url": url,
+            "title": str(item.get("title") or "")[:400],
+            "snippet": str(item.get("snippet") or item.get("summary") or "")[:1400],
+            "query": str(item.get("query") or "topic_scout_cache")[:300],
+            "backend": "cached_topic_scout",
+            "source_type_hint": item.get("source_type_hint") or (
+                "primary_or_official_candidate" if host.endswith(".gov") or host.endswith(".edu")
+                or host in {"sec.gov", "archives.gov", "loc.gov", "congress.gov"}
+                else "independent_reporting_candidate"
+            ),
+            "verification_status": "unverified_lead",
+            "published": item.get("published"),
+        })
+
+    cached_hosts = {
+        (urlsplit(item["url"]).hostname or "").removeprefix("www.")
+        for item in rows
+    }
+    cached_is_adequate = len(rows) >= 4 and len(cached_hosts) >= 3
+    if cached_is_adequate:
+        result = {
+            "status": "completed",
+            "model": "cached_topic_scout",
+            "resources": [{
+                "url": item["url"], "title": item["title"], "summary": item["snippet"],
+                "query": item["query"], "published": item.get("published"),
+            } for item in rows],
+            "search_call_count": 0, "estimated_cost_usd": 0.0, "usage": {},
+            "coverage_gaps": [], "cache_hit": True,
+        }
+    else:
+        from tools.openai_research_engine import OpenAIResearchEngine
+        engine = OpenAIResearchEngine(max_calls=1)
+        result = engine.research_sources(
+            {"project_primary_and_independent_sources": queries},
+            max_results=max(8, min(int(limit), 40)),
+            depth="standard",
+            search_context_size="low",
+        )
+
     for item in result.get("resources", []):
         if not isinstance(item, dict):
             continue
@@ -809,6 +854,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         research_plan,
         manifest.get("source_urls", []) if isinstance(manifest.get("source_urls", []), list) else [],
         limit=40,
+        cached_discovery=manifest.get("discovery_evidence", []) if isinstance(manifest.get("discovery_evidence", []), list) else [],
     )
     _save_json(output_root / "research_plan.json", research_plan)
     _save_json(output_root / "source_discovery.json", discovery)
