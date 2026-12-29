@@ -57,7 +57,7 @@ For the first run, keep paid web search off unless you have deliberately approve
 
 ## 5. Thumbnail image and final video
 
-The project pipeline now creates the thumbnail concepts as part of the normal OpenAI project run. To render one actual thumbnail image, manually run the workflow and set **Generate one final 16:9 OpenAI thumbnail image** to true. That opt-in makes one low-quality 1536×864 image-generation request using GPT Image 2.6 Flare, with a configured ceiling of USD 0.05. If the option is false, no image-generation request is made; the design specification is still generated.
+The project pipeline now creates the thumbnail concepts as part of the normal OpenAI project run. To render one actual thumbnail image, manually run the workflow and set **Generate one final 16:9 OpenAI thumbnail image** to true. That opt-in makes one low-quality 1536×864 image-generation request using GPT Image 2.6 Flare, with a configured budget target of USD 0.05. The target is not a hard billing cap; actual Image API charges depend on returned token usage. If the option is false, no image-generation request is made; the design specification is still generated.
 
 The image generation API is a separate billed API capability from text generation. OpenAI's image-generation guide documents the Image API endpoint, supported GPT Image models and output-size/quality controls: https://platform.openai.com/docs/guides/image-generation
 
