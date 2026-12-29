@@ -252,7 +252,12 @@ class OpenAIResearchEngine:
         )
         usage = payload.get("usage") or {}
         data = _parse_json_object(output_text)
-        status = "completed" if output_text and search_calls > 0 else "blocked_no_web_search" if not search_calls else "incomplete_response"
+        response_status = str(payload.get("status") or "completed")
+        status = (
+            "completed" if output_text and search_calls > 0 and response_status == "completed"
+            else "blocked_no_web_search" if not search_calls
+            else "incomplete_response"
+        )
         return {
             "status": status,
             "model": model,
@@ -300,9 +305,17 @@ class OpenAIResearchEngine:
         )
         if response.get("status") != "completed":
             return {**response, "resources": [], "coverage_gaps": list(normalized_queries)}
-        allowed = {url_key(item.get("url", "")): item for item in response.get("sources", [])}
         data = response.get("data")
-        raw_rows = data.get("resources", []) if isinstance(data, dict) else []
+        if not isinstance(data, dict):
+            return {
+                **response,
+                "status": "blocked_invalid_json",
+                "error": "OpenAI research response did not contain the required JSON object.",
+                "resources": [],
+                "coverage_gaps": list(normalized_queries),
+            }
+        allowed = {url_key(item.get("url", "")): item for item in response.get("sources", [])}
+        raw_rows = data.get("resources", [])
         resources: dict[str, dict] = {}
         for raw in raw_rows if isinstance(raw_rows, list) else []:
             if not isinstance(raw, dict):
