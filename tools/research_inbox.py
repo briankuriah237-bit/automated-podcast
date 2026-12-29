@@ -163,10 +163,7 @@ def sniff_attachment_kind(data, content_type="", filename=""):
         return "image"
     if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image"
-    mime = str(content_type or "").lower()
-    suffix = Path(str(filename or "")).suffix.lower()
-    if mime == "application/pdf" or suffix == ".pdf":
-        return "pdf"
+    return ""
     if mime in SUPPORTED_IMAGE_TYPES or suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
         return "image"
     return ""
