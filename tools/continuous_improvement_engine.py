@@ -327,7 +327,7 @@ def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
         queries_by_area,
         max_results=min(60, max(12, len(PIPELINE) * 3)),
         depth="standard",
-        search_context_size="high",
+        search_context_size="low",
     )
     if result.get("status") != "completed":
         return {
