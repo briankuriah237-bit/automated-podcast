@@ -6,7 +6,7 @@ You do not need to find or submit research materials for the studio to work. Eve
 
 Use the Research Inbox only when you happen to find a public competitor, video, article, X thread or tutorial that may be useful. The studio will assess its relevance and use it only where it adds value; it will not replace independent research.
 
-The repository is public, so the Research Inbox accepts public URLs and public notes only. Do not attach private documents, private transcripts, unreleased footage, personal data or confidential material.
+The repository is public, so the Research Inbox accepts public URLs, public notes and public PDF/image attachments only. Do not attach private documents, private transcripts, unreleased footage, personal data or confidential material.
 
 1. Open the repository's Issues page.
 2. Choose **New issue → Research Inbox — competitor channel or material**.
