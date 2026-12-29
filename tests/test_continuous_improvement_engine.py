@@ -15,7 +15,7 @@ class ContinuousImprovementEngineTests(unittest.TestCase):
         self.assertEqual(len(PIPELINE), 12)
         self.assertIn("07_editing", PIPELINE)
         self.assertIn("12_reliability_security", PIPELINE)
-        self.assertEqual(ENGINE_VERSION, "2.0.0")
+        self.assertEqual(ENGINE_VERSION, "3.0.0")
 
     def test_canonical_url_removes_trackers_but_keeps_meaningful_query(self):
         self.assertEqual(
