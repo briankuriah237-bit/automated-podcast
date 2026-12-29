@@ -1,3 +1,7 @@
+> **Current status update — 2026-12-29:** This file is a historical record of the earlier v2/local-discovery implementation. The active continuous research/audit/learning path now uses the OpenAI Responses API, GPT-6.2 Sol by default, and GPT-6.3 Astra only with explicit approval. The daily local Qwen/DeepSeek learning cycle has been replaced. The autonomous OpenAI engineer now inspects the full repository and may propose writes to supported source, tests, docs and web text files, subject to test, static-security, dual-review and rollback gates. See [OpenAI Studio Intelligence](OPENAI_STUDIO_INTELLIGENCE.md) for the current architecture and limitations. The competitor-video collector remains metadata-only and does not yet analyse full videos or private YouTube Analytics.
+
+---
+
 # Continuous Improvement Engine v2 — Implementation Status
 
 Updated: 2026-12-28  
