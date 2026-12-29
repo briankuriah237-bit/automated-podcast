@@ -54,7 +54,7 @@ class OpenAIStudioBrainTests(unittest.TestCase):
             "status": "completed",
             "output": [{
                 "type": "message", "role": "assistant",
-                "content": [{"type": "output_text", "text": json.dumps({"decision": "completed"}), "annotations": []}],
+                "content": [{"type": "output_text", "text": json.dumps({"decision": "ok"}), "annotations": []}],
             }],
             "usage": {"input_tokens": 100, "output_tokens": 20},
         }
@@ -90,7 +90,7 @@ class OpenAIStudioBrainTests(unittest.TestCase):
             "status": "completed",
             "output": [{
                 "type": "message", "role": "assistant",
-                "content": [{"type": "output_text", "text": "{\\"decision\\":\\"completed\\"}", "annotations": []}],
+                "content": [{"type": "output_text", "text": json.dumps({"decision": "completed"}), "annotations": []}],
             }],
             "usage": {"input_tokens": 500, "output_tokens": 30},
         }
