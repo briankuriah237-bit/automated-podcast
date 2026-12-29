@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Guarded AI self-improvement: propose, isolate, test, review, and commit patches.
+"""OpenAI autonomous engineer with repository-wide read and guarded write access.
 
-The model cannot modify budgets, credentials, workflow permissions, rights gates,
-publishing gates, dependency manifests, or its own brain adapter. A patch must
-modify tests, add at least one new test, pass all tests and receive a separate
-technical review before it is committed. Any failure restores the clean baseline.
+The agent can inspect the complete checked-out repository and propose changes to
+supported project source, tests, docs and web text files. GitHub workflows, secrets,
+dependencies, model adapters and the agent guard remain protected. Every patch must
+add a regression test, pass compilation/full tests/static scans and receive two
+independent model reviews. Any failure restores the clean baseline.
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tools.openai_studio_brain import OpenAIStudioBrain as FreeModelBrain
+from tools.openai_studio_brain import OpenAIStudioBrain
 from tools.continuous_improvement_engine import scan_python_source
 
 # The agent can read the whole checked-out repository and write most tracked text files.
@@ -32,7 +33,7 @@ PROTECTED_PATHS = {
     "poetry.lock",
     "uv.lock",
 }
-PROTECTED_PREFIXES = (".github/workflows/", ".github/actions/", ".git/", "secrets/")
+PROTECTED_PREFIXES = (".github/", ".git/", "secrets/")
 TEXT_EXTENSIONS = {".py", ".md", ".json", ".yaml", ".yml", ".toml", ".txt", ".sh", ".cfg", ".ini", ".html", ".js", ".ts", ".tsx", ".css"}
 SECRET_PATH = re.compile(r"(^|/)(\.env[^/]*|.*secret.*|.*credential.*|.*token.*|.*private.?key.*)$", re.IGNORECASE)
 
@@ -358,7 +359,7 @@ def run_all_tests() -> dict:
         "passed": compile_result.returncode == 0 and test_result.returncode == 0,
     }
 
-def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None = None,
+def self_improve(root: Path, brain: OpenAIStudioBrain, findings_path: Path | None = None,
                  *, commit: bool = True) -> dict:
     root = root.resolve()
     baseline = git(["rev-parse", "HEAD"]).stdout.strip()
@@ -498,7 +499,7 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     findings = args.findings if args.findings.is_absolute() else root / args.findings
-    result = self_improve(root, FreeModelBrain(), findings, commit=not args.no_commit)
+    result = self_improve(root, OpenAIStudioBrain(), findings, commit=not args.no_commit)
     output = args.report if args.report.is_absolute() else root / args.report
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
