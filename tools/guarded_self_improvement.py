@@ -71,8 +71,8 @@ def pytest_count() -> int:
         [sys.executable, "-m", "pytest", "--collect-only", "-q", "tests"],
         text=True, capture_output=True, check=False,
     )
-    combined = result.stdout + "\\n" + result.stderr
-    match = re.search(r"(\\d+)\\s+tests?\\s+collected", combined)
+    combined = result.stdout + "\n" + result.stderr
+    match = re.search(r"(\d+)\s+tests?\s+collected", combined)
     if match:
         return int(match.group(1))
     # Pytest quiet collection may emit node IDs even when collection has errors.
