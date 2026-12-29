@@ -1,24 +1,5 @@
 {
-  "generated_at": "2026-12-28T11:23:45+00:00",
-  "baseline_commit": "04220cb7604f5b1353cf37f615202d29e2aa862c",
-  "hypothesis": "Add a targeted test to prove the 'operator_runbook' capability in the '00_START_HERE' stage.",
-  "expected_benefit": "Ensure that the '00_START_HERE' stage has a documented and accessible operator runbook, which is a critical safety and operational control.",
-  "patch_validation": "Patch must add or update regression tests.",
-  "patch_metadata": {},
-  "model_usage": {
-    "model_key": "qwen7",
-    "model": "Qwen2.5-7B-Instruct",
-    "repo_id": "Qwen/Qwen2.5-7B-Instruct-GGUF",
-    "revision": "bb5d59e06d9551d752d08b292a50eb208b07ab1f",
-    "role": "self_improvement_engineer",
-    "prompt_tokens": 4079,
-    "completion_tokens": 571,
-    "elapsed_seconds": 181.863,
-    "tokens_per_second": 3.14,
-    "inference_cost_usd": 0.0,
-    "runtime": "llama.cpp CPU",
-    "timestamp": "2026-12-28T11:23:45+00:00"
-  },
-  "status": "proposal_rejected",
-  "rejection_reason": "Patch must add or update regression tests."
+  "status": "disabled_no_api_key",
+  "error": "OPENAI_API_KEY is not configured.",
+  "baseline_commit": "8bbabd3687f3799d12b9699638909d898f93deff"
 }
