@@ -123,7 +123,7 @@ class IndependentDocumentaryDiscoveryTests(unittest.TestCase):
             result = discover_visual_asset_sources(
                 "A US historical investigation",
                 {"scenes": []},
-                [],
+                ["https://user.example/useful-reference"],
                 engine,
             )
 
@@ -133,6 +133,10 @@ class IndependentDocumentaryDiscoveryTests(unittest.TestCase):
         self.assertEqual(candidate["rights_status"], "not_verified_requires_item_level_review")
         self.assertEqual(candidate["commercial_youtube_use"], "not_established")
         self.assertIn("https://www.loc.gov/resource/example-photo/", candidate["source_page_url"])
+        self.assertEqual(
+            result["relevant_user_supplied_visual_references"][0]["source_page_url"],
+            "https://user.example/useful-reference",
+        )
         self.assertIn("visual_asset_discovery.json", OPTIONAL)
 
     def test_research_engine_assesses_optional_references_and_includes_standing_instructions(self):
