@@ -201,7 +201,15 @@ def process_issue(event_path,out_dir):
             except Exception as exc: materials.append({"url":url,"kind":"article_or_x","status":"unavailable","error":str(exc)[:180]})
     excerpt=_field(fields,"public excerpt or thread text (optional; do not paste private information)",4500)
     if excerpt: context.append({"kind":"owner_supplied_public_excerpt","text":excerpt,"verification":"Not independently verified."})
-    while len(json.dumps(context,ensure_ascii=False,default=str))>MAX_CONTEXT and context: context.pop()
+    # Trim long caption payloads first so one channel submission retains evidence.
+    for material in context:
+        channel = material.get("channel") if isinstance(material,dict) else None
+        if isinstance(channel,dict):
+            for video in channel.get("videos",[]):
+                if isinstance(video,dict):
+                    video["transcript_text"] = str(video.get("transcript_text") or "")[:1800]
+    while len(json.dumps(context,ensure_ascii=False,default=str))>MAX_CONTEXT and context:
+        context.pop()
     from tools.openai_studio_brain import OpenAIStudioBrain
     brain=OpenAIStudioBrain()
     result=brain.call_json(
@@ -254,6 +262,9 @@ def process_issue(event_path,out_dir):
         report += ["","## Decisions"]
         for x in assessment.get("adoption_decisions",[])[:10]:
             if isinstance(x,dict): report.append("- "+str(x.get("decision"))+" / "+str(x.get("area"))+": "+str(x.get("insight"))+" Proposed: "+str(x.get("recommended_change")))
+    if not assessment:
+        report += ["","## Next step",str(result.error or result.status),
+                   "Add OPENAI_API_KEY under repository Settings > Secrets and variables > Actions, then rerun the Research Inbox workflow manually with this issue number."]
     report += ["","## Limits","- Bounded public sample; not every channel upload.",
                "- Captions and public metadata only; no video/audio stream downloaded.",
                "- Thumbnail images are sampled from public YouTube thumbnails and sent to OpenAI vision at low detail.",
