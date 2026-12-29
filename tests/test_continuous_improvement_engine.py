@@ -5,7 +5,7 @@ import zipfile
 from pathlib import Path
 
 from tools.continuous_improvement_engine import (
-    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _search_with_fallback, _video_completeness_score, add_snapshot_deltas,
+    ENGINE_VERSION, PIPELINE, STAGE_CAPABILITIES, STAGE_DIRS, _YtDlpCollectorLogger, _video_completeness_score, discover_resources, add_snapshot_deltas,
     audit_archive, build_technique_candidates, canonical_url, normalize_resource, repair_archive, research_health, scan_python_source,
     score_resource, write_reports, _normalise_jsonl_history, _append_jsonl,
 )
@@ -300,33 +300,49 @@ requests.get("https://example.com", verify=False)
             competitor_rows = [json.loads(line) for line in competitor_lines]
             self.assertEqual([row["views"] for row in competitor_rows], [1000, 1300])
 
-    def test_search_fallback_tries_next_backend_after_empty_result(self):
-        calls = []
-        def fake_search(query, max_results, region, backend):
-            calls.append(backend)
-            if backend == "bing":
-                raise RuntimeError("No results found.")
-            return [{"href": "https://example.com/result", "title": "Evidence"}]
-        rows, failures, selected = _search_with_fallback(
-            fake_search, "test query", 5, ["bing", "brave"]
-        )
-        self.assertEqual(calls, ["bing", "brave"])
-        self.assertEqual(selected, "brave")
-        self.assertFalse(failures)
-        self.assertEqual(len(rows), 1)
+    def test_research_engine_blocks_without_openai_and_never_falls_back(self):
+        from unittest.mock import patch
+        blocked = {
+            "status": "blocked_missing_api_key",
+            "reason": "OPENAI_API_KEY is not configured",
+            "resources": [],
+            "sources": [],
+            "search_call_count": 0,
+            "estimated_cost_usd": 0.0,
+        }
+        with patch("tools.openai_research_engine.OpenAIResearchEngine.research_sources", return_value=blocked):
+            result = discover_resources()
+        self.assertEqual(result["status"], "blocked_missing_api_key")
+        self.assertEqual(result["resource_count"], 0)
+        self.assertEqual(result["mode"], "openai_responses_web_search")
+        self.assertEqual(result["estimated_cost_usd"], 0.0)
 
-    def test_search_fallback_records_provider_errors_but_keeps_successful_results(self):
-        def fake_search(query, max_results, region, backend):
-            if backend == "bing":
-                raise RuntimeError("HTTP 503")
-            return [{"href": "https://example.com/result", "title": "Evidence"}]
-        rows, failures, selected = _search_with_fallback(
-            fake_search, "test query", 5, ["bing", "brave"]
-        )
-        self.assertEqual(selected, "brave")
-        self.assertEqual(len(failures), 1)
-        self.assertIn("HTTP 503", failures[0]["error"])
-        self.assertEqual(len(rows), 1)
+    def test_research_engine_accepts_only_openai_source_results(self):
+        from unittest.mock import patch
+        researched = {
+            "status": "completed",
+            "model": "gpt-6.2-sol",
+            "resources": [{
+                "area": "01_research",
+                "query": "court filings",
+                "title": "Official filing",
+                "url": "https://www.sec.gov/Archives/edgar/data/123/filing.htm",
+                "summary": "An original SEC document.",
+                "published": "2025-01-01",
+            }],
+            "coverage_gaps": [],
+            "important_disagreements": [],
+            "search_call_count": 1,
+            "usage": {"input_tokens": 100, "output_tokens": 50},
+            "estimated_cost_usd": 0.0001,
+        }
+        with patch("tools.openai_research_engine.OpenAIResearchEngine.research_sources", return_value=researched):
+            result = discover_resources()
+        self.assertEqual(result["provider"], "openai")
+        self.assertEqual(result["model"], "gpt-6.2-sol")
+        self.assertEqual(result["resource_count"], 1)
+        self.assertEqual(result["resources"][0]["search_backend"], "openai:gpt-6.2-sol")
+        self.assertEqual(result["resources"][0]["verification_status"], "unverified_lead")
 
     def test_enriched_competitor_record_scores_higher_than_flat_result(self):
         flat = {"title": "Video", "channel": "Channel", "metadata_completeness": "search_result_only"}
