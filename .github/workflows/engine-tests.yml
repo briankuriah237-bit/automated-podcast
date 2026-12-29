@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'STUDIO_OPERATING_INSTRUCTIONS.md'
       - 'tools/openai_research_engine.py'
       - 'tools/openai_studio_brain.py'
       - 'tools/continuous_improvement_engine.py'
@@ -33,6 +34,7 @@ on:
       - '.github/workflows/engine-tests.yml'
   pull_request:
     paths:
+      - 'STUDIO_OPERATING_INSTRUCTIONS.md'
       - 'tools/continuous_improvement_engine.py'
       - 'tools/free_model_brain.py'
       - 'tools/source_verification.py'
