@@ -21,7 +21,7 @@ from tools.autonomous_documentary_orchestrator import (
     create_project_research_plan, draft_project_artifacts, generate_missing_production_plans,
     _split_text, _merge_stage_reviews, _copy_handoff_artifact,
 )
-from tools.guarded_self_improvement import validate_patch, load_context, _read_recent_history, _compact_text_items, _compact_stage_assessments, ALLOWED_FILES
+from tools.guarded_self_improvement import validate_patch, load_context, _read_recent_history, _compact_text_items, _compact_stage_assessments, patch_path_allowed
 from tools.production_handoff import build_handoff
 from tools.autonomous_topic_scout import score_candidate, _normalise_topic
 
@@ -719,7 +719,7 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
         )
         valid, reason, _ = validate_patch(patch)
         self.assertFalse(valid)
-        self.assertIn("outside", reason)
+        self.assertIn("protected", reason)
 
     def test_self_improvement_rejects_safety_gate_modifications(self):
         patch = (
@@ -766,11 +766,11 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
             findings.write_text(json.dumps({"status": "ok", "findings": ["one issue"]}), encoding="utf-8")
             context = load_context(root, findings)
             recent = _read_recent_history(history_path, limit=10)
-        self.assertTrue(context["daily_three_model_brain"]["all_models_completed"])
-        self.assertEqual(context["daily_three_model_brain"]["priority_findings"],
+        self.assertTrue(context["daily_openai_brain"]["all_models_completed"])
+        self.assertEqual(context["daily_openai_brain"]["priority_findings"],
                          ["Add source contradiction testing."])
-        self.assertEqual(context["daily_three_model_brain"]["creative_stage_assessments"][0]["stage"], "07_editing")
-        self.assertEqual(context["daily_three_model_brain"]["reasons_to_hold"], ["Do not weaken the rights gate."])
+        self.assertEqual(context["daily_openai_brain"]["creative_stage_assessments"][0]["stage"], "07_editing")
+        self.assertEqual(context["daily_openai_brain"]["reasons_to_hold"], ["Do not weaken the rights gate."])
         self.assertEqual(len(recent), 2)
         self.assertEqual(context["recent_self_improvement_history"][0]["rejection_reason"], "regression test failed")
         self.assertTrue(context["recent_self_improvement_history"][1]["test_passed"])
@@ -791,8 +791,8 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
         self.assertLessEqual(len(compact_stages[0]["measurable_target"]), 220)
         self.assertNotIn("unneeded_large_field", compact_stages[0])
 
-    def test_self_improvement_allowlist_covers_all_control_plane_stages_but_not_brain_or_workflows(self):
-        self.assertTrue({
+    def test_self_improvement_write_scope_covers_repository_text_but_protects_guards(self):
+        for path in (
             "tools/continuous_improvement_engine.py",
             "tools/free_research_watch.py",
             "tools/source_verification.py",
@@ -803,9 +803,18 @@ class OrchestrationAndSelfImprovementTests(unittest.TestCase):
             "tools/production_handoff.py",
             "tests/test_ai_brain_learning_cycle.py",
             "tests/test_free_research_watch.py",
-        }.issubset(ALLOWED_FILES))
-        self.assertNotIn("tools/free_model_brain.py", ALLOWED_FILES)
-        self.assertFalse(any(path.startswith(".github/") for path in ALLOWED_FILES))
+            "docs/OPENAI_STUDIO_INTELLIGENCE.md",
+            "web/dashboard.js",
+        ):
+            self.assertTrue(patch_path_allowed(path), path)
+        for path in (
+            "tools/openai_studio_brain.py",
+            "tools/openai_research_engine.py",
+            "tools/guarded_self_improvement.py",
+            "tools/free_model_brain.py",
+            ".github/workflows/ai-self-improvement.yml",
+        ):
+            self.assertFalse(patch_path_allowed(path), path)
 
     def test_self_improvement_requires_new_test(self):
         patch = (
