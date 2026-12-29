@@ -372,7 +372,8 @@ def self_improve(root: Path, brain: OpenAIStudioBrain, findings_path: Path | Non
         "self_improvement_engineer",
         "Find the single highest-value, reproducible defect or missing capability in the supplied full documentary control plane. "
         "Return JSON keys: hypothesis, expected_benefit, unified_diff, tests_to_prove, risks, rollback. "
-        "Produce a focused unified diff for any relevant tracked text file in the repository. The complete repository inventory and source context are supplied. 
+        "Produce a focused unified diff for any relevant tracked text file in the repository. "
+        "The complete repository inventory and source context are supplied. "
         "You MUST modify a test file and add a new test function. Do not modify budgets, credentials, security/rights/legal/publishing gates, "
         "workflows, dependencies, or this AI brain adapter. Do not weaken existing tests or controls. Return an empty diff if no safe, worthwhile change exists.",
         context,
