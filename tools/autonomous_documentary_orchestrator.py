@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -1208,6 +1209,28 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     )
     _copy_handoff_artifact(thumbnail_concept_path, output_root / "thumbnail_concept_candidate.json", structured_json=True)
     _copy_handoff_artifact(rights_path, output_root / "asset_rights_register_template.csv")
+
+    # Image generation is an explicit opt-in, separate from text analysis and script generation.
+    thumbnail_spec = output_root / "thumbnail_concept_candidate.json"
+    if (
+        os.getenv("OPENAI_THUMBNAIL_GENERATION_APPROVED", "").strip().lower() in {"1", "true", "yes", "on"}
+        and thumbnail_spec.is_file()
+    ):
+        try:
+            from tools.openai_thumbnail_generator import generate_thumbnail
+            report["stages"]["thumbnail_image_generation"] = generate_thumbnail(
+                thumbnail_spec, output_root / "thumbnail.jpg"
+            )
+        except Exception as exc:
+            report["stages"]["thumbnail_image_generation"] = {
+                "status": "generation_failed",
+                "error": f"{type(exc).__name__}: {str(exc)[:500]}",
+            }
+    else:
+        report["stages"]["thumbnail_image_generation"] = {
+            "status": "not_requested",
+            "reason": "Enable generate_thumbnail on manual dispatch to create one OpenAI image.",
+        }
 
     # Build a portable, checksummed production handoff for a separately funded GPU worker.
     try:
