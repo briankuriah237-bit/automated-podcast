@@ -10,8 +10,14 @@ The repository is public, so the Research Inbox accepts public URLs and public n
 
 1. Open the repository's Issues page.
 2. Choose **New issue → Research Inbox — competitor channel or material**.
-3. Add the public links you found and a short note about why they caught your attention.
-4. Submit only when you have something useful to share. This step is optional.
+3. Add public links and a short note. You can also choose **PDF or image attachment (upload after submitting)** and leave the URL field blank when you only have a file to share.
+4. Submit the issue.
+5. To upload a file, open the issue you just created and scroll to the comment box at the bottom. Drag a PDF or image into the comment box, or paste an image from your clipboard, then post the comment. This is the upload step; GitHub does not provide a file picker inside the initial Issue Form.
+6. The Research Inbox automatically runs again when you add an owner-authored comment, reads the attachments and updates its assessment on the issue.
+
+Supported attachments are PDF, JPG/JPEG, PNG, WEBP and GIF. A submission can include up to five files, each no larger than 8 MB. PDF text extraction is limited to the first 20 pages and 4,500 characters; scanned PDFs without selectable text may not be readable. The inbox verifies image file signatures and passes accepted images to OpenAI vision. Unsupported or inaccessible attachments are listed in the assessment.
+
+**Privacy warning:** this repository is public. Issues, comments and uploaded attachments can be viewed by anyone. Do not upload private documents, confidential material, personal data, unreleased footage or anything you do not have permission to share.
 
 The issue workflow only processes submissions created by the repository owner. It extracts a bounded sample of up to eight public YouTube videos, attempts to collect English captions for up to five, reads accessible public article/PDF text and sends up to six public YouTube thumbnail references to OpenAI vision. It does not download competitor video/audio streams. X/Twitter pages may block unauthenticated reading; when that happens, add a short public excerpt in the form.
 
