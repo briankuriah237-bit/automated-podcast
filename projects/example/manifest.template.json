@@ -20,5 +20,10 @@
   "rights_ledger_path": null,
   "output_dir": "reports/projects/replace-with-project-id",
   "require_subtitles": true,
-  "deep_media_analysis": true
+  "deep_media_analysis": true,
+  "creative_brief": "Describe the original story angle, audience promise, tone, storytelling approach and non-negotiable editorial instructions for this film.",
+  "competitor_reference_urls": [],
+  "competitor_profile_path": null,
+  "thumbnail_brief": "Describe the intended original thumbnail promise, emotion, focal subject and any wording constraints. Do not copy a competitor thumbnail.",
+  "visual_style_preferences": "Describe an original, consistent visual identity for the channel."
 }
