@@ -1,14 +1,17 @@
 # Research Inbox, competitor learning and starting a documentary
 
-## 1. Submit the competitor you found
+## 1. Optional reference material
+
+You do not need to find or submit research materials for the studio to work. Every documentary project independently searches the web for evidence and, after creating its visual plan, searches for relevant image and footage archive/catalogue records. A project can run with empty source_urls and visual_reference_urls.
+
+Use the Research Inbox only when you happen to find a public competitor, video, article, X thread or tutorial that may be useful. The studio will assess its relevance and use it only where it adds value; it will not replace independent research.
 
 The repository is public, so the Research Inbox accepts public URLs and public notes only. Do not attach private documents, private transcripts, unreleased footage, personal data or confidential material.
 
 1. Open the repository's Issues page.
 2. Choose **New issue → Research Inbox — competitor channel or material**.
-3. Paste the competitor's YouTube channel URL. You can add individual videos, articles and public X/Twitter links in the same submission.
-4. Select **Assess the whole channel and entire studio workflow**. Also select the specific topics you care about, such as niche, story structure, retention and thumbnail creation.
-5. Explain what caught your attention and submit.
+3. Add the public links you found and a short note about why they caught your attention.
+4. Submit only when you have something useful to share. This step is optional.
 
 The issue workflow only processes submissions created by the repository owner. It extracts a bounded sample of up to eight public YouTube videos, attempts to collect English captions for up to five, reads accessible public article/PDF text and sends up to six public YouTube thumbnail references to OpenAI vision. It does not download competitor video/audio streams. X/Twitter pages may block unauthenticated reading; when that happens, add a short public excerpt in the form.
 
@@ -24,15 +27,18 @@ Recommendations that ask for a real source-code or workflow change are passed to
 
 The reference channel is a learning source, not a cloning target. The studio may adapt high-level principles such as topic packaging, narrative escalation, contrast or mobile readability. It must not copy scripts, wording, exact thumbnail compositions, logos, footage, artwork, music or other distinctive creative expression. Public views and likes are not private CTR, impressions, retention or watch-time data.
 
-## 3. Where you enter your prompts
+## 3. Giving the studio instructions
 
-Prompts for a particular film go into that film's project manifest:
+You can give instructions in ordinary English. You do not need to learn prompt engineering, use special commands or write technical prompts. Examples:
 
-**projects/<project-id>/manifest.json**
+- "Make the research deeper and use more primary records."
+- "Improve the opening so viewers understand the stakes immediately."
+- "Make the workflow cheaper without reducing documentary quality."
+- "Improve visual variety and find more archival photographs."
 
-Start by copying **projects/example/manifest.template.json** into a new project folder, for example **projects/first-film/manifest.json**.
+You can send these instructions in this ChatGPT conversation. They become part of the automated GitHub workflow only after they are saved into **STUDIO_OPERATING_INSTRUCTIONS.md** or the relevant project configuration; GitHub Actions cannot automatically read an unsaved ChatGPT conversation. The assistant can make that update for you.
 
-Fill in these fields:
+Project-specific fields remain available when needed, but you do not need to write a prompt for every film.
 
 - **title** and **topic**: the subject of the documentary.
 - **angle_hint**: the particular investigative question or angle.
@@ -41,7 +47,8 @@ Fill in these fields:
 - **competitor_profile_path**: the profile created by the Research Inbox, for example **research/library/competitor_profiles/example-channel.json**.
 - **thumbnail_brief**: the thumbnail promise, focal subject, emotion and wording constraints.
 - **visual_style_preferences**: the original visual identity and graphic style to use consistently.
-- **source_urls**: factual sources for this film. Give preference to primary documents, court filings, official records and credible independent reporting. Keep competitor references separate from factual source URLs.
+- **visual_reference_urls**: optional image, photograph or footage links. OpenAI assesses relevance; each item still needs item-level rights clearance before use.
+- **source_urls**: optional factual-source leads. The system performs its own online research whether this list is empty or not. It checks supplied links for relevance before including them.
 - **target_runtime_minutes**: normally 20–30.
 
 The creative brief and saved competitor profile are supplied to the research director, story editor, script writer, visual director, sound editor and thumbnail director. The thumbnail director proposes three original concepts and recommends one.
@@ -59,7 +66,7 @@ For the first run, keep paid web search off unless you have deliberately approve
 
 The project pipeline now creates the thumbnail concepts as part of the normal OpenAI project run. To render one actual thumbnail image, manually run the workflow and set **Generate one final 16:9 OpenAI thumbnail image** to true. That opt-in makes one low-quality 1536×864 image-generation request using GPT Image 2.6 Flare, with a configured budget target of USD 0.05. The target is not a hard billing cap; actual Image API charges depend on returned token usage. If the option is false, no image-generation request is made; the design specification is still generated.
 
-The image generation API is a separate billed API capability from text generation. OpenAI's image-generation guide documents the Image API endpoint, supported GPT Image models and output-size/quality controls: https://platform.openai.com/docs/guides/image-generation
+The image generation API is a separate billed API capability from text generation. Independently discovered image and footage source pages are recorded in **visual_asset_discovery.json**. These are candidate source pages, not downloaded or rights-cleared media; the exact item and licence must be verified before inclusion. OpenAI's image-generation guide documents the Image API endpoint, supported GPT Image models and output-size/quality controls: https://platform.openai.com/docs/guides/image-generation
 
 **Important video boundary:** the current GitHub project workflow produces and verifies the documentary research/script/production package and creates a checksummed Runpod-ready handoff. It does not yet start a Runpod GPU job or render the final MP4 by itself. The Runpod workstation image can be built and published only through its separate manual workflow, but the project-to-Runpod render dispatch still needs to be connected and acceptance-tested on a funded Runpod account. No Pod is created and no Runpod balance is spent by the current project workflow.
 
