@@ -83,6 +83,28 @@ jobs:
           STUDIO_ROOT=$(find .studio -mindepth 1 -maxdepth 1 -type d | head -n 1)
           test -n "$STUDIO_ROOT"
           echo "studio_root=$STUDIO_ROOT" >> "$GITHUB_OUTPUT"
+      - name: Audit packaged research-provider references
+        if: steps.source.outputs.available == 'true'
+        working-directory: ${{ steps.extract.outputs.studio_root }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          matches = []
+          for path in Path('.').rglob('*'):
+              if not path.is_file() or path.suffix.lower() not in {'.py', '.txt', '.toml', '.yaml', '.yml', '.json'}:
+                  continue
+              try:
+                  content = path.read_text(encoding='utf-8', errors='ignore')
+              except OSError:
+                  continue
+              if re.search(r'\b(ddgs|DDGS|duckduckgo_search)\b', content, re.IGNORECASE):
+                  matches.append(str(path))
+          print('Legacy DDGS provider references in bundled workstation:')
+          for path in matches[:100]:
+              print(' - ' + path)
+          print('Total matched files:', len(matches))
+          PY
       - name: Install CPU validation dependencies
         if: steps.source.outputs.available == 'true'
         run: python -m pip install --disable-pip-version-check pillow 'numpy<2' pydantic boto3 requests pytest ddgs 'yt-dlp[default]' google-api-python-client google-auth-oauthlib google-auth-httplib2 opencv-python-headless soundfile
