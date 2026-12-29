@@ -255,9 +255,6 @@ def process_issue(event_path,out_dir):
     report=["# Research Inbox Assessment — issue #"+str(number),"",
             "Status: "+status,"","## Source sample"]
     for m in materials: report.append("- "+str(m.get("title") or m.get("channel") or m["url"])+" — "+m["status"])
-    if not assessment:
-        report += ["","## Next step",str(result.error or result.status),
-                   "Add OPENAI_API_KEY under repository Settings > Secrets and variables > Actions, then rerun this workflow manually with the issue number."]
     if assessment:
         for label,key in [("Niche","competitor_niche"),("Content pillars","content_pillars"),
                           ("Storytelling","storytelling_patterns"),("Thumbnail strategy","thumbnail_title_analysis"),
@@ -283,6 +280,10 @@ def process_issue(event_path,out_dir):
         p=Path("research/library/competitor_profiles")/(slug+".json"); p.parent.mkdir(parents=True,exist_ok=True)
         p.write_text(json.dumps({**profile,"assessed_at":now_utc(),"source_urls":urls,
                                  "notice":"Derived high-level analysis only; no transcripts or copied assets."},indent=2),encoding="utf-8")
+        with (base/"assessment.md").open("a",encoding="utf-8") as stream:
+            stream.write("\\n\\n## Saved competitor profile\\n")
+            stream.write(p.as_posix()+"\\n")
+            stream.write("\\nUse this repository-relative path as competitor_profile_path in the documentary project manifest.\\n")
     if playbook:
         p=Path("research/library/technique_playbook.jsonl"); p.parent.mkdir(parents=True,exist_ok=True)
         with p.open("a",encoding="utf-8") as f:
