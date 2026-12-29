@@ -105,6 +105,20 @@ jobs:
               print(' - ' + path)
           print('Total matched files:', len(matches))
           PY
+      - name: Inspect bundled legacy research engine before migration
+        if: steps.source.outputs.available == 'true'
+        working-directory: ${{ steps.extract.outputs.studio_root }}
+        run: |
+          for file in requirements.txt scripts/research_engine.py scripts/public_resource_research.py scripts/autonomous_improvement_daemon.py scripts/check_runpod_workstation.py scripts/smoke_test_research_providers.py tests/test_research_engine.py tests/test_pipeline.py .github/workflows/competitor-watch.yml .github/workflows/build-runpod-workstation.yml .github/workflows/self-improvement-verify.yml; do
+            if [ -f "$file" ]; then
+              echo "===== $file ====="
+              case "$file" in
+                *.py) sed -n '1,320p' "$file" ;;
+                *.yml) grep -n -C 3 -E 'ddgs|research_engine|public_resource_research|OPENAI|research' "$file" | head -n 220 ;;
+                *) cat "$file" ;;
+              esac
+            fi
+          done
       - name: Install CPU validation dependencies
         if: steps.source.outputs.available == 'true'
         run: python -m pip install --disable-pip-version-check pillow 'numpy<2' pydantic boto3 requests pytest ddgs 'yt-dlp[default]' google-api-python-client google-auth-oauthlib google-auth-httplib2 opencv-python-headless soundfile
