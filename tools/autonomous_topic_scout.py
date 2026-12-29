@@ -52,7 +52,7 @@ def _search_public_results(max_per_query: int = 5, pause: float = 0.15) -> dict:
             continue
         primary_candidate = (
             host.endswith(".gov") or host.endswith(".edu")
-            or host in {"sec.gov", "archives.gov", "loc.gov", "congress.gov", "courtlistener.com"}
+            or host in {"sec.gov", "archives.gov", "loc.gov", "congress.gov"}
         )
         rows.append({
             "url": url,
