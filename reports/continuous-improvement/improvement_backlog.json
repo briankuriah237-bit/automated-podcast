@@ -1,5 +1,12 @@
 [
   {
+    "priority": "P1",
+    "area": "research_coverage",
+    "problem": "Only 0 of 12 production areas returned research leads.",
+    "next_action": "Use per-query outcomes and provider diagnostics to expand coverage; do not mark the research run healthy until the minimum area coverage is reached.",
+    "auto_fix": false
+  },
+  {
     "priority": "P2",
     "area": "00_START_HERE",
     "problem": "Static scan did not detect 'operator_runbook' evidence in 00_START_HERE.",
@@ -46,13 +53,6 @@
     "area": "11_DISTRIBUTION",
     "problem": "Static scan did not detect 'delivery_validation' evidence in 11_DISTRIBUTION.",
     "next_action": "Inspect the stage implementation and prove the capability with a targeted test or artifact benchmark; static keyword detection alone is not sufficient.",
-    "auto_fix": false
-  },
-  {
-    "priority": "P2",
-    "area": "technique_evaluation",
-    "problem": "New public techniques and tools require practical evaluation before adoption.",
-    "next_action": "Select candidates by evidence quality, rights, security, compatibility and cost; benchmark against the current baseline in an isolated environment.",
     "auto_fix": false
   }
 ]
