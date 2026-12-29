@@ -131,7 +131,7 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
         host = (urlsplit(url).hostname or "").lower()
         host = host[4:] if host.startswith("www.") else host
         primary_candidate = host.endswith(".gov") or host.endswith(".edu") or host in {
-            "sec.gov", "archives.gov", "loc.gov", "congress.gov", "courtlistener.com"
+            "sec.gov", "archives.gov", "loc.gov", "congress.gov"
         }
         rows.append({
             "url": url,
