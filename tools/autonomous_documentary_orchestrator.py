@@ -94,27 +94,33 @@ def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain) -> di
 
 
 def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: int = 40,
-                             cached_discovery: list[dict] | None = None) -> dict:
-    """Reuse topic-scout leads first; invoke paid discovery only for material gaps."""
+                             cached_discovery: list[dict] | None = None,
+                             research_engine=None) -> dict:
+    """Always discover sources independently; supplied URLs are optional relevance-tested leads."""
     from tools.source_verification import validate_public_url
+    from tools.openai_research_engine import OpenAIResearchEngine
 
     queries = [str(item).strip() for item in research_plan.get("research_queries", [])[:10] if str(item).strip()]
     if not queries:
+        topic = str(research_plan.get("topic") or "documentary topic")
         queries = [
-            f"{research_plan.get('topic', 'documentary topic')} official court filings government records",
-            f"{research_plan.get('topic', 'documentary topic')} independent reporting counter evidence",
+            f"{topic} official court filings government records",
+            f"{topic} independent reporting counter evidence",
         ]
-    seeds = []
-    for raw_url in seed_urls:
+
+    supplied_urls = []
+    for raw_url in seed_urls or []:
         try:
             normalized = validate_public_url(str(raw_url))
         except Exception:
             continue
-        if normalized not in seeds:
-            seeds.append(normalized)
+        if normalized and normalized not in supplied_urls:
+            supplied_urls.append(normalized)
+        if len(supplied_urls) >= 20:
+            break
 
-    rows = []
-    seen = set()
+    cached_rows = []
+    cached_seen = set()
     for item in cached_discovery or []:
         if not isinstance(item, dict):
             continue
@@ -122,17 +128,16 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
             url = validate_public_url(str(item.get("url") or ""))
         except Exception:
             continue
-        if url in seen:
+        if not url or url in cached_seen:
             continue
-        seen.add(url)
-        host = (urlsplit(url).hostname or "").lower()
-        host = host[4:] if host.startswith("www.") else host
-        rows.append({
+        cached_seen.add(url)
+        host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
+        cached_rows.append({
             "url": url,
             "title": str(item.get("title") or "")[:400],
             "snippet": str(item.get("snippet") or item.get("summary") or "")[:1400],
-            "query": str(item.get("query") or "topic_scout_cache")[:300],
-            "backend": "cached_topic_scout",
+            "query": str(item.get("query") or "cached_topic_scout")[:300],
+            "backend": "cached_topic_scout_supplement",
             "source_type_hint": item.get("source_type_hint") or (
                 "primary_or_official_candidate" if host.endswith(".gov") or host.endswith(".edu")
                 or host in {"sec.gov", "archives.gov", "loc.gov", "congress.gov"}
@@ -140,34 +145,21 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
             ),
             "verification_status": "unverified_lead",
             "published": item.get("published"),
+            "source_origin": "cached_supplement",
         })
 
-    cached_hosts = {
-        (urlsplit(item["url"]).hostname or "").removeprefix("www.")
-        for item in rows
-    }
-    cached_is_adequate = len(rows) >= 4 and len(cached_hosts) >= 3
-    if cached_is_adequate:
-        result = {
-            "status": "completed",
-            "model": "cached_topic_scout",
-            "resources": [{
-                "url": item["url"], "title": item["title"], "summary": item["snippet"],
-                "query": item["query"], "published": item.get("published"),
-            } for item in rows],
-            "search_call_count": 0, "estimated_cost_usd": 0.0, "usage": {},
-            "coverage_gaps": [], "cache_hit": True,
-        }
-    else:
-        from tools.openai_research_engine import OpenAIResearchEngine
-        engine = OpenAIResearchEngine(max_calls=1)
-        result = engine.research_sources(
-            {"project_primary_and_independent_sources": queries},
-            max_results=max(8, min(int(limit), 40)),
-            depth="standard",
-            search_context_size="low",
-        )
+    # A cache or user-provided URL must never short-circuit independent topic research.
+    engine = research_engine or OpenAIResearchEngine(max_calls=1)
+    result = engine.research_sources(
+        {"project_primary_and_independent_sources": queries},
+        max_results=max(8, min(int(limit), 40)),
+        depth="standard",
+        search_context_size="low",
+        reference_urls=supplied_urls,
+    )
 
+    online_rows = []
+    seen = set()
     for item in result.get("resources", []):
         if not isinstance(item, dict):
             continue
@@ -175,15 +167,14 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
             url = validate_public_url(str(item.get("url") or ""))
         except Exception:
             continue
-        if url in seen:
+        if not url or url in seen:
             continue
         seen.add(url)
-        host = (urlsplit(url).hostname or "").lower()
-        host = host[4:] if host.startswith("www.") else host
+        host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
         primary_candidate = host.endswith(".gov") or host.endswith(".edu") or host in {
             "sec.gov", "archives.gov", "loc.gov", "congress.gov"
         }
-        rows.append({
+        online_rows.append({
             "url": url,
             "title": str(item.get("title") or "")[:400],
             "snippet": str(item.get("summary") or item.get("why_relevant") or "")[:1400],
@@ -191,39 +182,163 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
             "backend": "openai:" + str(result.get("model") or "unknown"),
             "source_type_hint": "primary_or_official_candidate" if primary_candidate else "independent_reporting_candidate",
             "verification_status": "unverified_lead",
+            "source_origin": "independent_online_discovery",
         })
 
-    urls = list(seeds)
+    relevant_reference_rows = []
+    for item in result.get("relevant_user_references", []):
+        if not isinstance(item, dict):
+            continue
+        try:
+            url = validate_public_url(str(item.get("url") or ""))
+        except Exception:
+            continue
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        relevant_reference_rows.append({
+            "url": url,
+            "title": "",
+            "snippet": str(item.get("reason") or "")[:800],
+            "query": "operator-supplied reference relevance assessment",
+            "backend": "openai_relevance_assessment",
+            "source_type_hint": "optional_user_reference",
+            "verification_status": "unverified_lead",
+            "source_origin": "operator_supplied_relevant_lead",
+            "relevance_score": item.get("relevance_score"),
+        })
+
+    rows = online_rows + cached_rows + relevant_reference_rows
+    urls = []
     for item in rows:
         if item["url"] not in urls:
             urls.append(item["url"])
         if len(urls) >= limit:
             break
-    status = result.get("status", "blocked_openai_research")
-    if status == "completed":
-        status = "ok" if rows else "degraded"
+
+    raw_status = result.get("status", "blocked_openai_research")
+    status = "ok" if raw_status == "completed" and online_rows else (
+        "degraded" if rows else raw_status
+    )
     return {
         "status": status,
         "provider": "openai",
         "model": result.get("model"),
+        "independent_research_performed": raw_status == "completed",
         "queries_run": len(queries),
-        "search_result_count": len(rows),
-        "seed_url_count": len(seeds),
-        "discovered_url_count": len([url for url in urls if url not in seeds]),
+        "search_result_count": len(online_rows),
+        "cached_supplement_count": len(cached_rows),
+        "user_supplied_candidate_count": len(supplied_urls),
+        "relevant_user_reference_count": len(relevant_reference_rows),
+        "source_urls_selected": len(urls),
         "urls": urls[:limit],
         "results": rows[:limit],
-        "errors": [] if status in {"ok", "degraded"} else [result.get("reason") or result.get("error") or status],
+        "errors": [] if raw_status == "completed" else [result.get("reason") or result.get("error") or raw_status],
         "query_outcomes": [{
             "query": query,
-            "status": "searched" if result.get("status") == "completed" else status,
+            "status": "searched" if raw_status == "completed" else raw_status,
             "provider": "openai_responses_web_search",
-            "result_count": len(rows),
+            "result_count": len(online_rows),
         } for query in queries],
         "search_call_count": result.get("search_call_count", 0),
         "estimated_cost_usd": result.get("estimated_cost_usd", 0.0),
         "usage": result.get("usage", {}),
         "coverage_gaps": result.get("coverage_gaps", []),
+        "important_disagreements": result.get("important_disagreements", []),
     }
+
+
+def discover_visual_asset_sources(title: str, visual_plan: dict, reference_urls: list[str],
+                                  research_engine) -> dict:
+    """Find image/footage archive and collection pages; never infer asset rights from search."""
+    queries = []
+    for raw in visual_plan.get("asset_search_queries", []) if isinstance(visual_plan, dict) else []:
+        query = str(raw.get("query") if isinstance(raw, dict) else raw or "").strip()
+        if query and query.casefold() not in {item.casefold() for item in queries}:
+            queries.append(query)
+
+    scenes = visual_plan.get("scenes", []) if isinstance(visual_plan, dict) else []
+    for scene in scenes if isinstance(scenes, list) else []:
+        if not isinstance(scene, dict):
+            continue
+        for raw in scene.get("asset_search_queries", [])[:4]:
+            query = str(raw.get("query") if isinstance(raw, dict) else raw or "").strip()
+            if query and query.casefold() not in {item.casefold() for item in queries}:
+                queries.append(query)
+            if len(queries) >= 3:
+                break
+        if len(queries) >= 3:
+            break
+
+    defaults = [
+        f"{title} historical photographs official archive image collection rights",
+        f"{title} archival film footage government or institutional collection",
+        f"{title} original documents maps photographs public records image archive",
+    ]
+    for query in defaults:
+        if len(queries) >= 5:
+            break
+        if query.casefold() not in {item.casefold() for item in queries}:
+            queries.append(query)
+
+    # Add a rights-aware phrase without assuming that public visibility means permission.
+    queries = [
+        (query if re.search(r"photo|image|footage|archive|licen[cs]e|public domain", query, re.I)
+         else query + " archival photographs images footage rights licensing")
+        for query in queries[:5]
+    ]
+    result = research_engine.research_sources(
+        {"visual_image_and_footage_candidates": queries},
+        max_results=16,
+        depth="standard",
+        search_context_size="low",
+        reference_urls=reference_urls or [],
+    )
+
+    candidates = []
+    for index, item in enumerate(result.get("resources", []), start=1):
+        if not isinstance(item, dict):
+            continue
+        candidates.append({
+            "candidate_id": f"visual_asset_{index:03d}",
+            "title": str(item.get("title") or "")[:400],
+            "source_page_url": item.get("url"),
+            "description": str(item.get("summary") or item.get("why_relevant") or "")[:1200],
+            "matched_query": str(item.get("query") or "")[:300],
+            "asset_type": "image_or_footage_source_candidate",
+            "rights_status": "not_verified_requires_item_level_review",
+            "commercial_youtube_use": "not_established",
+            "required_checks": [
+                "identify the exact item and creator",
+                "read the item-level licence and permitted commercial use",
+                "confirm attribution and modification requirements",
+                "retain a copy of the rights evidence before use",
+            ],
+        })
+
+    relevant_user_assets = [{
+        "source_page_url": item.get("url"),
+        "relevance_score": item.get("relevance_score"),
+        "reason": item.get("reason"),
+        "rights_status": "not_verified_requires_item_level_review",
+    } for item in result.get("relevant_user_references", []) if isinstance(item, dict)]
+
+    return {
+        "status": result.get("status", "blocked_openai_research"),
+        "provider": "openai",
+        "model": result.get("model"),
+        "independent_online_discovery": True,
+        "queries": queries,
+        "candidate_count": len(candidates),
+        "candidates": candidates,
+        "relevant_user_supplied_visual_references": relevant_user_assets,
+        "search_call_count": result.get("search_call_count", 0),
+        "estimated_cost_usd": result.get("estimated_cost_usd", 0.0),
+        "coverage_gaps": result.get("coverage_gaps", []),
+        "important_disagreements": result.get("important_disagreements", []),
+        "note": "These are online source-page leads, not downloaded, licensed or rights-cleared media.",
+    }
+
 
 def _source_context(sources: list[dict], limit: int = 8, excerpt_chars: int = 1000) -> list[dict]:
     ordered = sorted(
@@ -886,6 +1001,8 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     else:
         manifest["_competitor_profile"] = {}
     brain = OpenAIStudioBrain()
+    from tools.openai_research_engine import OpenAIResearchEngine
+    research_engine = OpenAIResearchEngine(max_calls=2)
     report: dict[str, Any] = {
         "project_id": project_id,
         "title": manifest.get("title"),
@@ -904,6 +1021,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         manifest.get("source_urls", []) if isinstance(manifest.get("source_urls", []), list) else [],
         limit=40,
         cached_discovery=manifest.get("discovery_evidence", []) if isinstance(manifest.get("discovery_evidence", []), list) else [],
+        research_engine=research_engine,
     )
     _save_json(output_root / "research_plan.json", research_plan)
     _save_json(output_root / "source_discovery.json", discovery)
@@ -916,6 +1034,9 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "status": discovery.get("status"),
         "queries_run": discovery.get("queries_run", 0),
         "search_result_count": discovery.get("search_result_count", 0),
+        "independent_research_performed": discovery.get("independent_research_performed", False),
+        "user_supplied_candidate_count": discovery.get("user_supplied_candidate_count", 0),
+        "relevant_user_reference_count": discovery.get("relevant_user_reference_count", 0),
         "source_urls_selected": len(discovery.get("urls", [])),
         "provider_errors": len(discovery.get("errors", [])),
         "output": str(output_root / "source_discovery.json"),
@@ -1010,6 +1131,27 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
             safe_project_path(workspace, plan_completion["audio_plan_path"])
             if plan_completion.get("audio_plan_path") else None
         )
+
+    # 3b. Independently search for visual/image/footage source pages after the visual plan exists.
+    visual_plan_data = _read_json(visual_plan_path, default={}) if visual_plan_path else {}
+    if not isinstance(visual_plan_data, dict):
+        visual_plan_data = {}
+    visual_discovery = discover_visual_asset_sources(
+        str(manifest.get("title") or manifest.get("topic") or project_id),
+        visual_plan_data,
+        manifest.get("visual_reference_urls", []) if isinstance(manifest.get("visual_reference_urls", []), list) else [],
+        research_engine,
+    )
+    visual_discovery_path = output_root / "visual_asset_discovery.json"
+    _save_json(visual_discovery_path, visual_discovery)
+    report["stages"]["visual_asset_discovery"] = {
+        "status": visual_discovery.get("status"),
+        "independent_online_discovery": visual_discovery.get("independent_online_discovery", False),
+        "candidate_count": visual_discovery.get("candidate_count", 0),
+        "relevant_user_supplied_visual_references": len(visual_discovery.get("relevant_user_supplied_visual_references", [])),
+        "output": str(visual_discovery_path),
+        "note": visual_discovery.get("note"),
+    }
 
     # 4. Claim extraction or user-supplied claim register, then independent AI cross-check.
     claims_path = safe_project_path(workspace, manifest.get("claims_path"))
