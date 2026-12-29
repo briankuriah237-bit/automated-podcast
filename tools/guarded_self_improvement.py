@@ -38,7 +38,9 @@ SECRET_PATH = re.compile(r"(^|/)(\.env[^/]*|.*secret.*|.*credential.*|.*token.*|
 
 
 def patch_path_allowed(path: str) -> bool:
-    normalized = str(path).replace(chr(92), "/").lstrip("./")
+    normalized = str(path).replace(chr(92), "/").strip()
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
     parts = normalized.split("/")
     if not normalized or normalized.startswith("/") or ".." in parts:
         return False
