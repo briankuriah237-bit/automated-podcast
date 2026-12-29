@@ -89,99 +89,91 @@ def create_project_research_plan(manifest: dict, brain: FreeModelBrain) -> dict:
 
 
 def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: int = 40) -> dict:
-    try:
-        from ddgs import DDGS
-    except Exception as exc:
-        return {"status": "provider_unavailable", "urls": seed_urls[:limit], "results": [],
-                "errors": [f"{type(exc).__name__}: {exc}"], "query_outcomes": []}
-    queries = research_plan.get("research_queries", [])[:10]
-    results_by_url = {}
-    errors, outcomes = [], []
-    backends = ["bing", "brave", "duckduckgo"]
-    try:
-        client = DDGS()
-    except Exception as exc:
-        return {"status": "provider_unavailable", "urls": seed_urls[:limit], "results": [],
-                "errors": [f"{type(exc).__name__}: {exc}"], "query_outcomes": []}
-    with client:
-        for query in queries:
-            collected = []
-            failures = []
-            selected_backend = None
-            for backend in backends:
-                try:
-                    rows = list(client.text(query, max_results=5, region="us-en", backend=backend) or [])
-                    collected = rows
-                    selected_backend = backend if rows else None
-                    if rows:
-                        break
-                except Exception as exc:
-                    if "no results found" not in str(exc).lower():
-                        failures.append({"backend": backend, "error": f"{type(exc).__name__}: {str(exc)[:250]}"})
-            for row in collected:
-                if not isinstance(row, dict):
-                    continue
-                raw_url = row.get("href") or row.get("url")
-                if not raw_url:
-                    continue
-                try:
-                    from tools.source_verification import validate_public_url
-                    url = validate_public_url(str(raw_url))
-                except Exception:
-                    continue
-                existing = results_by_url.get(url)
-                item = {
-                    "url": url,
-                    "title": str(row.get("title") or "")[:400],
-                    "snippet": str(row.get("body") or row.get("description") or "")[:1200],
-                    "query": query,
-                    "backend": selected_backend,
-                }
-                if existing is None or len(item["snippet"]) > len(existing["snippet"]):
-                    results_by_url[url] = item
-            outcomes.append({
-                "query": query,
-                "status": "ok" if collected else "error" if failures else "empty",
-                "result_count": len(collected),
-                "backend": selected_backend,
-                "provider_failures": failures,
-            })
-            errors.extend({"query": query, **failure} for failure in failures)
+    """Search for project evidence with OpenAI; accept URLs only from API search sources."""
+    from tools.openai_research_engine import OpenAIResearchEngine
+
+    queries = [str(item).strip() for item in research_plan.get("research_queries", [])[:10] if str(item).strip()]
+    if not queries:
+        queries = [
+            f"{research_plan.get('topic', 'documentary topic')} official court filings government records",
+            f"{research_plan.get('topic', 'documentary topic')} independent reporting counter evidence",
+        ]
+    engine = OpenAIResearchEngine(max_calls=2)
+    result = engine.research_sources(
+        {"project_primary_and_independent_sources": queries},
+        max_results=max(8, min(int(limit), 60)),
+        depth="deep",
+        search_context_size="high",
+    )
+
+    from tools.source_verification import validate_public_url
     seeds = []
-    for url in seed_urls:
+    for raw_url in seed_urls:
         try:
-            from tools.source_verification import validate_public_url
-            normalized = validate_public_url(str(url))
-            if normalized not in seeds:
-                seeds.append(normalized)
+            normalized = validate_public_url(str(raw_url))
         except Exception:
             continue
-    ranked = sorted(
-        results_by_url.values(),
-        key=lambda item: (
-            1 if (".gov" in item["url"].split("/")[2] or ".edu" in item["url"].split("/")[2]) else 0,
-            len(item["snippet"]),
-        ),
-        reverse=True,
-    )
+        if normalized not in seeds:
+            seeds.append(normalized)
+
+    rows = []
+    seen = set()
+    for item in result.get("resources", []):
+        if not isinstance(item, dict):
+            continue
+        try:
+            url = validate_public_url(str(item.get("url") or ""))
+        except Exception:
+            continue
+        if url in seen:
+            continue
+        seen.add(url)
+        host = (urlsplit(url).hostname or "").lower()
+        host = host[4:] if host.startswith("www.") else host
+        primary_candidate = host.endswith(".gov") or host.endswith(".edu") or host in {
+            "sec.gov", "archives.gov", "loc.gov", "congress.gov", "courtlistener.com"
+        }
+        rows.append({
+            "url": url,
+            "title": str(item.get("title") or "")[:400],
+            "snippet": str(item.get("summary") or item.get("why_relevant") or "")[:1400],
+            "query": str(item.get("query") or "")[:300],
+            "backend": "openai:" + str(result.get("model") or "unknown"),
+            "source_type_hint": "primary_or_official_candidate" if primary_candidate else "independent_reporting_candidate",
+            "verification_status": "unverified_lead",
+        })
+
     urls = list(seeds)
-    for item in ranked:
+    for item in rows:
         if item["url"] not in urls:
             urls.append(item["url"])
         if len(urls) >= limit:
             break
+    status = result.get("status", "blocked_openai_research")
+    if status == "completed":
+        status = "ok" if rows else "degraded"
     return {
-        "status": "ok" if results_by_url and not errors else "degraded" if urls else "failed",
+        "status": status,
+        "provider": "openai",
+        "model": result.get("model"),
         "queries_run": len(queries),
-        "search_result_count": len(results_by_url),
+        "search_result_count": len(rows),
         "seed_url_count": len(seeds),
         "discovered_url_count": len([url for url in urls if url not in seeds]),
         "urls": urls[:limit],
-        "results": ranked[:limit],
-        "errors": errors,
-        "query_outcomes": outcomes,
+        "results": rows[:limit],
+        "errors": [] if status in {"ok", "degraded"} else [result.get("reason") or result.get("error") or status],
+        "query_outcomes": [{
+            "query": query,
+            "status": "searched" if result.get("status") == "completed" else status,
+            "provider": "openai_responses_web_search",
+            "result_count": len(rows),
+        } for query in queries],
+        "search_call_count": result.get("search_call_count", 0),
+        "estimated_cost_usd": result.get("estimated_cost_usd", 0.0),
+        "usage": result.get("usage", {}),
+        "coverage_gaps": result.get("coverage_gaps", []),
     }
-
 
 def _source_context(sources: list[dict], limit: int = 8, excerpt_chars: int = 1000) -> list[dict]:
     ordered = sorted(
