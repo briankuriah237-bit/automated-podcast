@@ -66,18 +66,20 @@ def git(args, *, check=True, capture=True):
     return result
 
 def pytest_count() -> int:
+    """Best-effort baseline count; a broken baseline must not block repair attempts."""
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q", "tests"],
         text=True, capture_output=True, check=False,
     )
-    if result.returncode not in (0, 5):
-        raise RuntimeError("Could not count baseline tests: " + result.stderr[-1500:])
-    text = result.stdout + "\n" + result.stderr
-    match = re.search(r"(\d+)\s+tests?\s+collected", text)
+    combined = result.stdout + "\\n" + result.stderr
+    match = re.search(r"(\\d+)\\s+tests?\\s+collected", combined)
     if match:
         return int(match.group(1))
-    # Pytest's quiet collection often prints one node ID per line.
-    return sum(1 for line in result.stdout.splitlines() if "::" in line)
+    # Pytest quiet collection may emit node IDs even when collection has errors.
+    nodes = sum(1 for line in result.stdout.splitlines() if "::" in line)
+    return nodes
+
+
 
 def extract_diff_paths(patch: str) -> set[str]:
     paths = set()
@@ -92,7 +94,7 @@ def validate_patch(patch: str) -> tuple[bool, str, dict]:
     if not patch.strip():
         return False, "Model did not return a patch.", {}
     if len(patch.splitlines()) > 800:
-        return False, "Patch exceeds 350 lines.", {}
+        return False, "Patch exceeds 800 lines.", {}
     paths = extract_diff_paths(patch)
     # Existing tests are append-only: a model may add a new regression test,
     # but it cannot rewrite or remove existing assertions, fixtures or tests.
