@@ -347,12 +347,12 @@ def main() -> int:
     (out_dir / "competitor_videos.json").write_text(json.dumps(videos, indent=2, ensure_ascii=False), encoding="utf-8")
     write_digest(out_dir, resources, videos)
     print(json.dumps({
-        "status": "completed", "mode": "openai_responses_web_search",
+        "status": resources.get("status", "completed"), "mode": "openai_responses_web_search",
         "resources": resources["resource_count"], "videos": videos["video_count"],
         "search_errors": resources["error_count"], "video_errors": len(videos["errors"]),
         "out_dir": str(out_dir),
     }, indent=2))
-    return 0
+    return 0 if resources.get("status") in {"completed", "blocked_disabled", "blocked_missing_api_key", "blocked_call_budget"} else 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
