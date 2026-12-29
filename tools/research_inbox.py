@@ -10,7 +10,6 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 MAX_URLS, MAX_VIDEOS, MAX_CONTEXT = 12, 8, 26000
 MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES = 5, 8 * 1024 * 1024
 GITHUB_ATTACHMENT_HOSTS = {"github.com", "user-images.githubusercontent.com", "private-user-images.githubusercontent.com"}
-SUPPORTED_IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 
 def now_utc():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -163,10 +162,6 @@ def sniff_attachment_kind(data, content_type="", filename=""):
         return "image"
     if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image"
-    return ""
-    if mime in SUPPORTED_IMAGE_TYPES or suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-        return "image"
-    return ""
 
 
 class PageParser(HTMLParser):
@@ -348,7 +343,7 @@ def process_issue(event_path,out_dir):
             "",
             "This repository is public. Do not attach private or confidential material.",
         ]
-        (base/"assessment.md").write_text("\\n".join(report)+"\\n",encoding="utf-8")
+        (base/"assessment.md").write_text("\n".join(report)+"\n",encoding="utf-8")
         result_data={"issue_number":number,"status":"awaiting_attachment",
                      "recommendations":0,"uploaded_attachments":len(attachments),
                      "openai_usage":None,"error":None}
@@ -463,7 +458,7 @@ def process_issue(event_path,out_dir):
                "- Public views/likes are not private impressions, CTR, retention or watch time.",
                "- No raw transcript or full article text is saved in this public repository.",
                "- Study high-level principles only; never clone creative expression."]
-    (base/"assessment.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+        (base/"assessment.md").write_text("\n".join(report)+"\n",encoding="utf-8")
     profile=(assessment or {}).get("competitor_profile")
     if isinstance(profile,dict) and profile:
         slug=re.sub(r"[^a-z0-9]+","-",str(profile.get("channel_name") or "competitor").lower()).strip("-")[:60] or "competitor"
