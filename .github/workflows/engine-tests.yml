@@ -1,9 +1,10 @@
-name: Research Engine — Fast Regression Tests
+name: OpenAI Research Engine — Fast Regression Tests
 
 on:
   push:
     branches: [main]
     paths:
+      - 'tools/openai_research_engine.py'
       - 'tools/continuous_improvement_engine.py'
       - 'tools/free_research_watch.py'
       - 'tools/free_model_brain.py'
@@ -15,6 +16,7 @@ on:
       - 'tools/production_handoff.py'
       - 'tools/autonomous_topic_scout.py'
       - 'tools/requirements-free-research.txt'
+      - 'tests/test_openai_research_engine.py'
       - 'tests/test_continuous_improvement_engine.py'
       - 'tests/test_free_research_watch.py'
       - 'tests/test_free_model_brain.py'
