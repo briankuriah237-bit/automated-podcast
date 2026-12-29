@@ -71,7 +71,7 @@ class ResearchInboxParsingTests(unittest.TestCase):
         second = "https://github.com/user-attachments/files/ef56/report.pdf"
         comments = [
             {"user": {"login": "briankuriah237-bit"},
-             "body": f"![reference]({first})\\n[PDF attachment]({second})"},
+             "body": f"![reference]({first})\n[PDF attachment]({second})"},
             {"user": {"login": "another-user"},
              "body": "https://github.com/user-attachments/assets/not-owner"},
             {"user": {"login": "github-actions[bot]"},
@@ -81,8 +81,8 @@ class ResearchInboxParsingTests(unittest.TestCase):
         self.assertEqual(extract_github_attachment_urls(comments, ""), [])
 
     def test_attachment_file_signatures_are_checked(self):
-        self.assertEqual(sniff_attachment_kind(b"%PDF-1.7\\n", "application/octet-stream", "scan.bin"), "pdf")
-        self.assertEqual(sniff_attachment_kind(b"\\x89PNG\\r\\n\\x1a\\nrest", "application/octet-stream", "upload.bin"), "image")
+        self.assertEqual(sniff_attachment_kind(b"%PDF-1.7\n", "application/octet-stream", "scan.bin"), "pdf")
+        self.assertEqual(sniff_attachment_kind(b"\x89PNG\r\n\x1a\nrest", "application/octet-stream", "upload.bin"), "image")
         self.assertEqual(sniff_attachment_kind(b"not a real image", "application/octet-stream", "fake.png"), "")
 
 
