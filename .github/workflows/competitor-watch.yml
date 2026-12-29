@@ -44,7 +44,7 @@ jobs:
       - name: Validate engine and tests
         run: |
           python -m compileall -q tools tests
-          python -m pytest -q tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py tests/test_free_model_brain.py tests/test_autonomous_brain_stack.py tests/test_ai_brain_learning_cycle.py
+          python -m pytest -q tests/test_openai_research_engine.py tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py tests/test_free_model_brain.py tests/test_autonomous_brain_stack.py tests/test_ai_brain_learning_cycle.py
           git diff --check
 
       - name: Discover research evidence with OpenAI, audit studio and inspect competitors
