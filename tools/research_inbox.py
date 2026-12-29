@@ -162,6 +162,7 @@ def sniff_attachment_kind(data, content_type="", filename=""):
         return "image"
     if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image"
+    return ""
 
 
 class PageParser(HTMLParser):
