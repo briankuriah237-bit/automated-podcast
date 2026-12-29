@@ -47,18 +47,24 @@ jobs:
           python -m pytest -q tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py tests/test_free_model_brain.py tests/test_autonomous_brain_stack.py tests/test_ai_brain_learning_cycle.py
           git diff --check
 
-      - name: Discover techniques, audit the studio and inspect competitors
+      - name: Discover research evidence with OpenAI, audit studio and inspect competitors
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_RESEARCH_ENABLED: 'true'
+          OPENAI_RESEARCH_MODEL: gpt-6.2-sol
+          OPENAI_DEEP_RESEARCH_MODEL: gpt-6.3-astra
+          OPENAI_RESEARCH_MAX_CALLS: '4'
         run: |
           STUDIO_ZIP=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
           if [ -n "$STUDIO_ZIP" ]; then
-            python tools/continuous_improvement_engine.py run \
+            python -m tools.continuous_improvement_engine run \
               --studio-zip "$STUDIO_ZIP" \
               --out-dir reports/continuous-improvement \
               --max-per-query 4 \
               --max-videos-per-query 5 \
               --detail-limit 0
           else
-            python tools/continuous_improvement_engine.py run \
+            python -m tools.continuous_improvement_engine run \
               --out-dir reports/continuous-improvement \
               --max-per-query 4 \
               --max-videos-per-query 5 \
