@@ -273,9 +273,9 @@ class OpenAIResearchEngine:
                 "estimated_cost_usd": 0.0, "cache_status": "reused",
             }
 
-        if deep and not self.deep_model_approved:
+        if (deep or model != "gpt-6-luna") and not self.deep_model_approved:
             return {"status": "blocked_deep_model_approval_required",
-                    "reason": "The expensive deep model is disabled. Approve this run with OPENAI_DEEP_MODEL_APPROVED=true.",
+                    "reason": "Any model other than standard GPT-6 Luna use requires OPENAI_DEEP_MODEL_APPROVED=true.",
                     "model": None, "output_text": "", "data": None, "sources": [],
                     "citations": [], "search_call_count": 0, "estimated_cost_usd": 0.0}
         available = self.availability()
