@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from tools.free_model_brain import FreeModelBrain
+from tools.openai_studio_brain import OpenAIStudioBrain as FreeModelBrain
 
 VALID_STAGES = {
     "01_research", "02_story_development", "03_scriptwriting", "04_visual_research",
@@ -185,7 +185,7 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
     started = datetime.now(timezone.utc)
     try:
         # Qwen2.5 7B: structured strategy and candidate triage.
-        calls["qwen7"] = _call(
+        calls["openai_strategist"] = _call(
             brain, "brain_cycle_analyst",
             "Act as the lead research and systems architect. Inspect the supplied live audit and evidence. "
             "Return JSON keys: executive_assessment, stage_assessments (array of objects with stage, priority, "
@@ -202,10 +202,10 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
         # Qwen2.5 14B: deeper creative and production-quality direction.
         creative_context = {
             "studio_evidence": context,
-            "systems_architect_review": calls["qwen7"]["data"],
+            "systems_architect_review": calls["openai_strategist"]["data"],
             "required_stage_ids": sorted(VALID_STAGES),
         }
-        calls["qwen14"] = _call(
+        calls["openai_creative_director"] = _call(
             brain, "brain_cycle_creative",
             "Act as an elite documentary showrunner, creative director and post-production supervisor. "
             "Independently assess the whole production system. Return JSON keys: creative_assessment, "
@@ -221,16 +221,16 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
         # DeepSeek-R1: independent skeptical audit of the first two model outputs.
         critic_context = {
             "studio_evidence": context,
-            "qwen7_strategy": calls["qwen7"]["data"],
-            "qwen14_creative_review": calls["qwen14"]["data"],
+            "openai_strategist_strategy": calls["openai_strategist"]["data"],
+            "openai_creative_director_creative_review": calls["openai_creative_director"]["data"],
         }
-        calls["deepseek7"] = _call(
+        calls["openai_critic"] = _call(
             brain, "brain_cycle_critic",
             "Act as the independent skeptical reviewer. Challenge both prior reviews. Identify unsupported "
             "assumptions, incorrect reading of metrics, source-quality problems, contradictory advice, hidden "
             "implementation costs, rights/security risks and any proposal that cannot be tested. Return JSON keys: "
             "review_status (accepted, accepted_with_changes, reject), critical_corrections (array), "
-            "model_disagreements (array with topic, qwen7_position, qwen14_position, your_resolution), "
+            "model_disagreements (array with topic, openai_strategist_position, openai_creative_director_position, your_resolution), "
             "final_priority_findings (array), final_experiments (array with hypothesis, baseline_metric, "
             "target_metric, test_method, success_rule, rollback), stage_risk_register (array), "
             "final_roadmap (array), reasons_to_hold (array). Do not approve unsupported claims or automatic "
@@ -238,42 +238,42 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
             critic_context, max_tokens=1700, temperature=0.6,
         )
 
-        required = ("qwen7", "qwen14", "deepseek7")
+        required = ("openai_strategist", "openai_creative_director", "openai_critic")
         all_ok = all(calls[key].get("status") == "completed" and calls[key].get("data") for key in required)
-        safe_qwen7 = _normalise_result(calls["qwen7"], allowed_urls)
-        safe_qwen14 = _normalise_result(calls["qwen14"], allowed_urls)
+        safe_openai_strategist = _normalise_result(calls["openai_strategist"], allowed_urls)
+        safe_openai_creative_director = _normalise_result(calls["openai_creative_director"], allowed_urls)
         output = {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "engine": "Free three-model cloud AI brain",
+            "engine": "OpenAI multi-role documentary intelligence",
             "status": "completed" if all_ok else "partial_or_degraded",
             "publishable_code_changes": False,
             "all_models_completed": all_ok,
             "models": {
-                "qwen7": calls["qwen7"],
-                "qwen14": calls["qwen14"],
-                "deepseek7": calls["deepseek7"],
+                "openai_strategist": calls["openai_strategist"],
+                "openai_creative_director": calls["openai_creative_director"],
+                "openai_critic": calls["openai_critic"],
             },
-            "normalised_strategy": safe_qwen7,
-            "normalised_creative_review": safe_qwen14,
-            "final_independent_review": calls["deepseek7"]["data"],
+            "normalised_strategy": safe_openai_strategist,
+            "normalised_creative_review": safe_openai_creative_director,
+            "final_independent_review": calls["openai_critic"]["data"],
             "candidate_url_allowlist_size": len(allowed_urls),
             "candidate_urls_outside_allowlist_discarded": (
-                len(calls["qwen7"].get("data", {}).get("candidate_evaluations", []))
-                - len(safe_qwen7["candidate_evaluations"])
-            ) if calls["qwen7"].get("data") else 0,
+                len(calls["openai_strategist"].get("data", {}).get("candidate_evaluations", []))
+                - len(safe_openai_strategist["candidate_evaluations"])
+            ) if calls["openai_strategist"].get("data") else 0,
             "runtime": {
                 "elapsed_seconds": round((datetime.now(timezone.utc) - started).total_seconds(), 2),
-                "inference_cost_usd": 0.0,
-                "mode": "CPU-only GitHub-hosted public runner",
-                "model_loading": "one model at a time; previous model removed before next download",
+                "api_cost_estimate_usd": round(getattr(brain, "spent_usd", 0.0), 6),
+                "provider": "OpenAI Responses API",
+                "mode": "OpenAI reasoning models; no local GGUF or Docker inference",
                 "research_resource_count": resources.get("resource_count", 0),
             },
             "limitations": [
-                "These models evaluate the supplied report; they do not independently open or verify every cited source in this cycle.",
+                "The OpenAI models analyze the supplied discovery/audit report; sources still require the separate claim-level verification workflow.",
                 "Model-generated candidate rankings and improvement plans are proposals, not verified findings.",
                 "No discovered dependency, model, dataset, footage, music or asset is installed or adopted automatically.",
                 "No code patch is applied by this learning cycle. Guarded code self-improvement is a separate workflow with tests and rollback.",
-                "Zero-cost describes model inference on a public GitHub standard runner; network availability and platform rate limits still apply.",
+                "OpenAI API inference is billed separately from ChatGPT; model usage is limited by per-request and per-run budgets and cached successful responses.",
             ],
         }
         output_path.parent.mkdir(parents=True, exist_ok=True)
