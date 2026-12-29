@@ -21,6 +21,11 @@ on:
         required: true
         type: boolean
         default: false
+      generate_thumbnail:
+        description: 'Generate one final 16:9 OpenAI thumbnail image (separate image API budget, maximum $0.05)'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -136,6 +141,8 @@ jobs:
           OPENAI_STUDIO_BRAIN_REQUEST_BUDGET_USD: '0.05'
           OPENAI_STUDIO_BRAIN_BUDGET_USD: '0.50'
           OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
+          OPENAI_THUMBNAIL_GENERATION_APPROVED: ${{ inputs.generate_thumbnail || 'false' }}
+          OPENAI_IMAGE_BUDGET_USD: '0.05'
           OPENAI_PAID_SEARCH_APPROVED: ${{ inputs.approve_paid_search || 'false' }}
           OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
         run: |
