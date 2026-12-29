@@ -42,6 +42,14 @@ jobs:
           restore-keys: |
             openai-research-v1-${{ github.ref_name }}-
 
+      - name: Restore reusable OpenAI reasoning cache
+        uses: actions/cache@v4
+        with:
+          path: reports/openai-research/studio-brain-cache.json
+          key: openai-studio-brain-v1-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            openai-studio-brain-v1-${{ github.ref_name }}-
+
       - name: Install Deno runtime for yt-dlp JavaScript challenges
         uses: denoland/setup-deno@v2
         with:
@@ -63,7 +71,7 @@ jobs:
       - name: Validate engine and tests
         run: |
           python -m compileall -q tools tests
-          python -m pytest -q tests/test_openai_research_engine.py tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py tests/test_free_model_brain.py tests/test_autonomous_brain_stack.py tests/test_ai_brain_learning_cycle.py
+          python -m pytest -q tests/test_openai_research_engine.py tests/test_openai_studio_brain.py tests/test_guarded_self_improvement.py tests/test_continuous_improvement_engine.py tests/test_free_research_watch.py tests/test_free_model_brain.py tests/test_autonomous_brain_stack.py tests/test_ai_brain_learning_cycle.py
           git diff --check
 
       - name: Discover research evidence with OpenAI, audit studio and inspect competitors
