@@ -101,6 +101,11 @@ jobs:
         shell: bash
         env:
           MANIFEST_PATH: ${{ steps.manifest.outputs.path }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_RESEARCH_ENABLED: 'true'
+          OPENAI_RESEARCH_MODEL: gpt-6.2-sol
+          OPENAI_DEEP_RESEARCH_MODEL: gpt-6.3-astra
+          OPENAI_RESEARCH_MAX_CALLS: '4'
         run: |
           set +e
           python -m tools.autonomous_documentary_orchestrator --manifest "$MANIFEST_PATH" --workspace "$GITHUB_WORKSPACE"
