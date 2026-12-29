@@ -1,6 +1,9 @@
 import unittest
 
-from tools.research_inbox import PageParser, _urls, canonical_url, parse_issue_body
+from tools.research_inbox import (
+    PageParser, _urls, canonical_url, parse_issue_body,
+    github_attachment_url, extract_github_attachment_urls, sniff_attachment_kind,
+)
 
 
 class ResearchInboxParsingTests(unittest.TestCase):
@@ -52,6 +55,35 @@ class ResearchInboxParsingTests(unittest.TestCase):
         self.assertEqual(parser.meta["article:published_time"], "2026-01-02")
         self.assertIn("First reported paragraph.", " ".join(parser.parts))
         self.assertNotIn("ignore this fake text", " ".join(parser.parts))
+
+
+    def test_only_github_public_issue_attachment_urls_are_accepted(self):
+        valid = "https://github.com/user-attachments/assets/ab12cd34-ef56"
+        self.assertEqual(github_attachment_url(valid), valid)
+        self.assertIsNone(github_attachment_url("https://example.com/private.pdf"))
+        self.assertIsNone(github_attachment_url("http://github.com/user-attachments/assets/id"))
+        self.assertIsNone(github_attachment_url("https://github.com/some-user/private.pdf"))
+        self.assertIsNone(github_attachment_url("https://github.com:8443/user-attachments/assets/id"))
+        self.assertIsNone(github_attachment_url("https://github.com/user-attachments/assets/../secret"))
+
+    def test_only_repository_owner_comments_supply_attachment_urls(self):
+        first = "https://github.com/user-attachments/assets/ab12cd34"
+        second = "https://github.com/user-attachments/files/ef56/report.pdf"
+        comments = [
+            {"user": {"login": "briankuriah237-bit"},
+             "body": f"![reference]({first})\\n[PDF attachment]({second})"},
+            {"user": {"login": "another-user"},
+             "body": "https://github.com/user-attachments/assets/not-owner"},
+            {"user": {"login": "github-actions[bot]"},
+             "body": "https://github.com/user-attachments/assets/bot-upload"},
+        ]
+        self.assertEqual(extract_github_attachment_urls(comments, "briankuriah237-bit"), [first, second])
+        self.assertEqual(extract_github_attachment_urls(comments, ""), [])
+
+    def test_attachment_file_signatures_are_checked(self):
+        self.assertEqual(sniff_attachment_kind(b"%PDF-1.7\\n", "application/octet-stream", "scan.bin"), "pdf")
+        self.assertEqual(sniff_attachment_kind(b"\\x89PNG\\r\\n\\x1a\\nrest", "application/octet-stream", "upload.bin"), "image")
+        self.assertEqual(sniff_attachment_kind(b"not a real image", "application/octet-stream", "fake.png"), "")
 
 
 if __name__ == "__main__":
