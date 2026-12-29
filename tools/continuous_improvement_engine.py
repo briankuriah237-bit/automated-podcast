@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Continuous research, audit and safe-repair engine for the documentary studio.
+"""OpenAI-powered research, studio audit and guarded archive-repair engine.
 
-This engine is intentionally CPU-only. It discovers public techniques and evidence,
-audits the studio ZIP/repository, records reproducible findings, and performs only
-narrow deterministic repairs explicitly listed in SAFE_REPAIRS. It never installs
-discovered tools, runs third-party code, downloads media/model weights, edits
-production logic autonomously, publishes videos, or launches paid infrastructure.
+Web research is performed only through the OpenAI Responses API adapter.
+The deterministic package audit and narrow allowlisted archive repair remain
+separate capabilities; discovered tools are never automatically installed.
 """
 from __future__ import annotations
 
@@ -22,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-ENGINE_VERSION = "2.0.0"
+ENGINE_VERSION = "3.0.0"
 
 PIPELINE = {
     "01_research": [
@@ -298,35 +296,6 @@ def normalize_resource(area: str, query: str, raw: dict, channel: str) -> dict |
         "adoption_status": "not_approved",
     }
 
-def _retry_call(fn, query: str, limit: int, retries: int = 2, backend: str = "auto"):
-    last_error = None
-    for attempt in range(retries + 1):
-        try:
-            rows = list(fn(query, max_results=limit, region="us-en", backend=backend) or [])
-            return rows, None
-        except Exception as exc:  # provider errors must be reported, never silently swallowed
-            message = str(exc)
-            # DDGS explicitly raises this when a backend returns no rows.
-            # It is an empty result, not a network/provider exception.
-            if "no results found" in message.lower():
-                return [], None
-            last_error = f"{type(exc).__name__}: {message[:350]}"
-            if attempt < retries:
-                time.sleep(0.4 * (2 ** attempt))
-    return [], last_error
-
-
-def _search_with_fallback(method, query: str, limit: int, backends: list[str]) -> tuple[list[dict], list[dict], str | None]:
-    """Try independent documented DDGS backends; retain diagnostics for real provider failures."""
-    failures = []
-    for backend in backends:
-        rows, error = _retry_call(method, query, limit, retries=1, backend=backend)
-        if rows:
-            return rows, failures, backend
-        if error:
-            failures.append({"backend": backend, "error": error})
-    return [], failures, None
-
 def research_health(areas_with_results: list[str], resource_count: int, error_count: int) -> dict:
     required_areas = max(3, (len(PIPELINE) + 1) // 2)
     covered = len(set(areas_with_results))
@@ -346,93 +315,106 @@ def research_health(areas_with_results: list[str], resource_count: int, error_co
 
 
 def discover_resources(max_per_query: int = 5, pause: float = 0.12) -> dict:
-    try:
-        from ddgs import DDGS
-    except Exception as exc:
+    """Research all documentary-production capability areas through OpenAI web search."""
+    from tools.openai_research_engine import OpenAIResearchEngine
+
+    engine = OpenAIResearchEngine()
+    queries_by_area = {
+        area: list(queries)[:max(1, min(int(max_per_query), 6))]
+        for area, queries in PIPELINE.items()
+    }
+    result = engine.research_sources(
+        queries_by_area,
+        max_results=min(60, max(12, len(PIPELINE) * 3)),
+        depth="standard",
+        search_context_size="high",
+    )
+    if result.get("status") != "completed":
         return {
-            "generated_at": now_utc(), "status": "blocked_dependency",
-            "resource_count": 0, "resources": [],
-            "errors": [{"provider": "ddgs", "error": f"{type(exc).__name__}: {exc}"}],
+            "generated_at": now_utc(),
+            "engine_version": ENGINE_VERSION,
+            "status": result.get("status", "blocked_openai_research"),
+            "mode": "openai_responses_web_search",
+            "resource_count": 0,
+            "resources": [],
+            "errors": [{
+                "provider": "openai_responses_web_search",
+                "error": result.get("reason") or result.get("error") or result.get("status"),
+            }],
             "query_outcomes": [],
+            "search_calls": {"api_requests": engine.calls_made, "web_search": result.get("search_call_count", 0)},
+            "estimated_cost_usd": result.get("estimated_cost_usd", 0.0),
+            "model": result.get("model"),
+            "coverage_gaps": result.get("coverage_gaps", list(PIPELINE)),
         }
+
     resources: dict[str, dict] = {}
-    errors, outcomes = [], []
-    calls = Counter()
-    try:
-        client_context = DDGS()
-    except Exception as exc:
-        return {
-            "generated_at": now_utc(), "status": "provider_unavailable",
-            "resource_count": 0, "resources": [],
-            "errors": [{"provider": "ddgs", "error": f"{type(exc).__name__}: {exc}"}],
-            "query_outcomes": [],
-        }
-    with client_context as client:
-        for area, queries in PIPELINE.items():
-            for idx, query in enumerate(queries):
-                channels = ["text"]
-                if idx == 0:
-                    channels.append("news")
-                for channel in channels:
-                    method = getattr(client, channel, None)
-                    if method is None:
-                        errors.append({"provider": "ddgs", "area": area, "channel": channel, "query": query, "error": "Channel unavailable"})
-                        outcomes.append({"area": area, "channel": channel, "query": query, "status": "unavailable", "result_count": 0})
-                        continue
-                    backends = ["bing", "brave", "duckduckgo"] if channel == "text" else ["bing", "yahoo", "duckduckgo"]
-                    rows, backend_failures, successful_backend = _search_with_fallback(
-                        method, query, max_per_query, backends
-                    )
-                    calls[channel] += 1
-                    added = 0
-                    for raw in rows:
-                        if not isinstance(raw, dict):
-                            continue
-                        item = normalize_resource(area, query, raw, channel)
-                        if not item:
-                            continue
-                        item["search_backend"] = successful_backend
-                        key = item["url"]
-                        prior = resources.get(key)
-                        if prior is None or item["score"] > prior["score"]:
-                            resources[key] = item
-                        added += 1
-                    status = "ok" if rows else "error" if backend_failures else "empty"
-                    outcomes.append({
-                        "area": area, "channel": channel, "query": query,
-                        "status": status, "result_count": len(rows), "normalized_count": added,
-                        "successful_backend": successful_backend,
-                        "fallback_failures": backend_failures,
-                    })
-                    for failure in backend_failures:
-                        errors.append({
-                            "provider": f"ddgs:{failure['backend']}",
-                            "area": area, "channel": channel, "query": query,
-                            "error": failure["error"],
-                        })
-                    time.sleep(pause)
-    ordered = sorted(resources.values(), key=lambda r: (r["score"], r["area"]), reverse=True)
-    areas_found = sorted({r["area"] for r in ordered})
-    health = research_health(areas_found, len(ordered), len(errors))
+    outcomes = []
+    for raw in result.get("resources", []):
+        if not isinstance(raw, dict):
+            continue
+        area = str(raw.get("area") or "general")
+        query = str(raw.get("query") or "")
+        item = normalize_resource(area, query, {
+            "href": raw.get("url"),
+            "title": raw.get("title"),
+            "body": raw.get("summary") or raw.get("why_relevant"),
+            "date": raw.get("published"),
+        }, "openai_web_search")
+        if not item:
+            continue
+        item["search_backend"] = "openai:" + str(result.get("model") or "unknown")
+        item["source_type"] = "openai_web_search"
+        item["verification_status"] = "unverified_lead"
+        key = item["url"]
+        previous = resources.get(key)
+        if previous is None or item["score"] > previous["score"]:
+            resources[key] = item
+
+    ordered = sorted(resources.values(), key=lambda item: (item["score"], item["area"]), reverse=True)
+    areas_found = sorted({item["area"] for item in ordered})
+    coverage_gaps = result.get("coverage_gaps", [])
+    error_count = len(coverage_gaps) if isinstance(coverage_gaps, list) else 0
+    health = research_health(areas_found, len(ordered), error_count)
+    for area in PIPELINE:
+        rows = [item for item in ordered if item["area"] == area]
+        outcomes.append({
+            "area": area,
+            "status": "ok" if rows else "empty",
+            "result_count": len(rows),
+            "provider": "openai_responses_web_search",
+            "model": result.get("model"),
+        })
     return {
         "generated_at": now_utc(),
         "engine_version": ENGINE_VERSION,
         **health,
-        "mode": "free_public_research_no_gpu",
+        "mode": "openai_responses_web_search",
+        "provider": "openai",
+        "model": result.get("model"),
         "areas_queried": list(PIPELINE),
         "areas_with_results": areas_found,
-        "search_calls": dict(calls),
+        "search_calls": {
+            "api_requests": 1,
+            "web_search": result.get("search_call_count", 0),
+        },
         "resource_count": len(ordered),
-        "error_count": len(errors),
-        "empty_query_count": sum(1 for x in outcomes if x["status"] == "empty"),
+        "error_count": error_count,
+        "empty_query_count": sum(1 for item in outcomes if item["status"] == "empty"),
         "resources": ordered,
-        "errors": errors,
+        "errors": [],
         "query_outcomes": outcomes,
+        "coverage_gaps": coverage_gaps,
+        "important_disagreements": result.get("important_disagreements", []),
+        "usage": result.get("usage", {}),
+        "estimated_cost_usd": result.get("estimated_cost_usd"),
         "guardrails": [
-            "Search results are discovery leads, not verified facts.",
+            "OpenAI web-search results are discovery leads, not verified facts.",
+            "Only URLs returned by the OpenAI web-search tool are accepted into the research register.",
             "Authority and relevance are transparent heuristics, not factual confidence.",
+            "Source content must be independently fetched, dated, triangulated and claim-checked.",
             "Do not download or execute discovered code or models automatically.",
-            "Check source dates, original documents, rights, licence, security, cost and compatibility before adoption.",
+            "Check source rights, licence, security, cost and compatibility before adoption.",
         ],
     }
 
