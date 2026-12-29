@@ -186,6 +186,7 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
         })
 
     relevant_reference_rows = []
+    supplied_lookup = set(supplied_urls)
     for item in result.get("relevant_user_references", []):
         if not isinstance(item, dict):
             continue
@@ -193,7 +194,7 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
             url = validate_public_url(str(item.get("url") or ""))
         except Exception:
             continue
-        if not url or url in seen:
+        if not url or url not in supplied_lookup or url in seen:
             continue
         seen.add(url)
         relevant_reference_rows.append({
@@ -316,12 +317,19 @@ def discover_visual_asset_sources(title: str, visual_plan: dict, reference_urls:
             ],
         })
 
+    allowed_visual_references = set()
+    for raw_url in reference_urls or []:
+        try:
+            allowed_visual_references.add(validate_public_url(str(raw_url)))
+        except Exception:
+            continue
     relevant_user_assets = [{
         "source_page_url": item.get("url"),
         "relevance_score": item.get("relevance_score"),
         "reason": item.get("reason"),
         "rights_status": "not_verified_requires_item_level_review",
-    } for item in result.get("relevant_user_references", []) if isinstance(item, dict)]
+    } for item in result.get("relevant_user_references", [])
+      if isinstance(item, dict) and item.get("url") in allowed_visual_references]
 
     return {
         "status": result.get("status", "blocked_openai_research"),
