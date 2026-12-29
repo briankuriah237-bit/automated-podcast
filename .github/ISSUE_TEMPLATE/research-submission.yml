@@ -1,0 +1,91 @@
+name: Research Inbox — competitor channel or material
+description: Submit public competitor channels, videos, articles, X threads or production tutorials for OpenAI analysis.
+title: "Research submission"
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <!-- research-inbox -->
+        ## Public material only
+        **This repository is PUBLIC.** Your issue, URLs, notes and comments can be viewed by anyone.
+        Do not attach or paste private documents, private transcripts, personal data, confidential material, unreleased footage or anything you do not have permission to share. Submit public URLs and short public excerpts only.
+        The system studies high-level techniques. It will not copy another creator's scripts, exact thumbnails, artwork, footage, branding or music.
+  - type: dropdown
+    id: material_type
+    attributes:
+      label: Material type
+      description: Select the main kind of material. You can include several links below.
+      options:
+        - Competitor YouTube channel
+        - YouTube video
+        - Article or report
+        - X / Twitter thread
+        - Tutorial or production workflow
+        - Mixed materials
+        - Other public source
+    validations:
+      required: true
+  - type: textarea
+    id: source_urls
+    attributes:
+      label: Public source URL(s)
+      description: One public URL per line. You can submit a competitor channel and related videos/articles together.
+      placeholder: |
+        https://www.youtube.com/@examplechannel
+        https://www.youtube.com/watch?v=example
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: competitor_channel_url
+    attributes:
+      label: Competitor channel URL
+      description: Optional. Put the channel link here if you want a channel-level niche and packaging profile.
+      placeholder: https://www.youtube.com/@channel
+    validations:
+      required: false
+  - type: textarea
+    id: extra_urls
+    attributes:
+      label: Extra video or material URLs
+      description: Optional extra links, one per line.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: study_focus
+    attributes:
+      label: What should the system study?
+      options:
+        - label: Niche, audience and topic selection
+        - label: Story structure, opening hooks and retention
+        - label: Titles, thumbnails and visual packaging
+        - label: Editing, pacing, graphics and B-roll
+        - label: Narration, sound and music approach
+        - label: Research, evidence and documentary format
+        - label: Production automation and technical workflow
+        - label: Assess the whole channel and entire studio workflow
+  - type: textarea
+    id: observation
+    attributes:
+      label: What caught your attention?
+      description: Optional note on what you want us to learn from this material.
+      placeholder: The creator's niche, storytelling, thumbnails, pacing...
+    validations:
+      required: false
+  - type: textarea
+    id: public_excerpt
+    attributes:
+      label: Public excerpt or thread text (optional; do not paste private information)
+      description: Use this only if a public X thread or page cannot be accessed. Keep the excerpt short and public.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: instructions
+    attributes:
+      label: Additional instructions
+      description: Optional. For example, compare the channel's most successful recent uploads, or focus on original thumbnail principles.
+    validations:
+      required: false
