@@ -133,6 +133,24 @@ class OpenAIResearchEngineTests(unittest.TestCase):
         self.assertEqual(second["status"], "blocked_call_budget")
         self.assertEqual(call.call_count, 1)
 
+    def test_incomplete_responses_api_payload_is_not_marked_completed(self):
+        payload = _response_payload()
+        payload["status"] = "incomplete"
+        engine = research.OpenAIResearchEngine(api_key="sk-test")
+        with mock.patch.object(research, "urlopen", return_value=_FakeResponse(payload)):
+            result = engine.research("Find official SEC filings")
+        self.assertEqual(result["status"], "incomplete_response")
+        self.assertEqual(result["sources"], [])
+
+    def test_research_sources_fails_closed_when_model_does_not_return_json(self):
+        payload = _response_payload(response_text="Here are some useful sources, but this is not the requested JSON.")
+        engine = research.OpenAIResearchEngine(api_key="sk-test")
+        with mock.patch.object(research, "urlopen", return_value=_FakeResponse(payload)):
+            result = engine.research_sources({"01_research": ["official filings"]})
+        self.assertEqual(result["status"], "blocked_invalid_json")
+        self.assertEqual(result["resources"], [])
+        self.assertEqual(result["estimated_cost_usd"] > 0, True)
+
     def test_sources_reject_model_invented_urls(self):
         payload = _response_payload(response_text=json.dumps({
             "resources": [
