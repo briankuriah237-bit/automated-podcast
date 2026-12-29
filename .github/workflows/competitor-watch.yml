@@ -1,5 +1,5 @@
 
-name: OpenAI Documentary Research, Audit and Learning
+name: OpenAI Documentary Intelligence — Research, Audit and Learning
 
 on:
   schedule:
@@ -122,31 +122,33 @@ jobs:
             echo 'OpenAI research/audit reports unchanged; no commit needed.'
           fi
 
-      - name: Check Docker CPU inference runtime
-        run: |
-          docker version
-          docker info --format 'CPUs={{.NCPU}} MemoryBytes={{.MemTotal}}'
-
-      - name: Run the three-model cloud AI brain
+      - name: Run OpenAI multi-role documentary intelligence
         env:
-          PYTHONUNBUFFERED: '1'
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_STUDIO_BRAIN_ENABLED: 'true'
+          OPENAI_STUDIO_BRAIN_MODEL: gpt-6.2-sol
+          OPENAI_STUDIO_EXPERT_MODEL: gpt-6.3-astra
+          OPENAI_STUDIO_BRAIN_MAX_CALLS: '4'
+          OPENAI_STUDIO_BRAIN_REQUEST_BUDGET_USD: ${{ inputs.approve_deep_model && '0.25' || '0.05' }}
+          OPENAI_STUDIO_BRAIN_BUDGET_USD: ${{ inputs.approve_deep_model && '0.30' || '0.10' }}
+          OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
+          OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
         run: |
-          python -m tools.ai_brain_learning_cycle \
-            --reports-dir reports/continuous-improvement \
+          python -m tools.ai_brain_learning_cycle \\
+            --reports-dir reports/continuous-improvement \\
             --output reports/ai-brain/daily_brain_report.json
-
-      - name: Publish three-model brain report
+      - name: Publish OpenAI intelligence report
         if: always()
         run: |
           if [ ! -f reports/ai-brain/daily_brain_report.json ]; then
             mkdir -p reports/ai-brain
-            printf '%s\n' '{"status":"not_completed","reason":"Three-model brain step did not produce a report."}' > reports/ai-brain/daily_brain_report.json
+            printf '%s\n' '{"status":"not_completed","reason":"OpenAI intelligence step did not produce a report."}' > reports/ai-brain/daily_brain_report.json
           fi
           git config user.name 'documentary-studio-bot'
           git config user.email 'documentary-studio-bot@users.noreply.github.com'
           git add reports/ai-brain/daily_brain_report.json
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish three-model AI brain assessment'
+            git commit -m 'Publish OpenAI documentary intelligence assessment'
             for attempt in 1 2 3 4 5; do
               git fetch origin main
               if ! git rebase origin/main; then
