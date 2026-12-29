@@ -1,0 +1,164 @@
+name: Research Inbox — OpenAI Analysis and Safe Improvements
+
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Research Inbox issue number to process again"
+        required: true
+        type: number
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: research-inbox-\${{ github.event.issue.number || inputs.issue_number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  analyse:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
+      (github.event_name == 'issues' && github.event.issue.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out studio
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+          fetch-depth: 1
+
+      - name: Resolve submitted issue
+        id: issue
+        env:
+          GH_TOKEN: \${{ github.token }}
+          ISSUE_INPUT: \${{ inputs.issue_number }}
+          EVENT_NAME: \${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            ISSUE_NUMBER="$ISSUE_INPUT"
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > /tmp/research-issue.json
+          else
+            ISSUE_NUMBER="\${{ github.event.issue.number }}"
+            cp "$GITHUB_EVENT_PATH" /tmp/research-issue.json
+          fi
+          python - <<'PY'
+          import json
+          p=json.load(open("/tmp/research-issue.json",encoding="utf-8"))
+          issue=p.get("issue",p)
+          body=issue.get("body") or ""
+          if "<!-- research-inbox -->" not in body:
+              raise SystemExit("Issue is not a Research Inbox submission.")
+          if int(issue.get("number") or 0) <= 0:
+              raise SystemExit("Invalid issue number.")
+          PY
+          echo "number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements-free-research.txt
+
+      - name: Install public-source extraction dependencies
+        run: python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt
+
+      - name: Restore bounded OpenAI response cache
+        uses: actions/cache@v4
+        with:
+          path: reports/openai-research/studio-brain-cache.json
+          key: research-inbox-brain-v1-\${{ github.run_id }}
+          restore-keys: |
+            research-inbox-brain-v1-
+
+      - name: Extract public sources and assess with OpenAI
+        id: assessment
+        env:
+          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_STUDIO_BRAIN_ENABLED: "true"
+          OPENAI_STUDIO_BRAIN_MODEL: gpt-6.2-sol
+          OPENAI_STUDIO_BRAIN_MAX_CALLS: "1"
+          OPENAI_STUDIO_BRAIN_REQUEST_BUDGET_USD: "0.05"
+          OPENAI_STUDIO_BRAIN_BUDGET_USD: "0.05"
+          OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
+          OPENAI_DEEP_MODEL_APPROVED: "false"
+        run: |
+          python -m tools.research_inbox --event /tmp/research-issue.json --out-dir reports/research-inbox
+          echo "report=reports/research-inbox/\${{ steps.issue.outputs.number }}/assessment.md" >> "$GITHUB_OUTPUT"
+          echo "findings=reports/research-inbox/\${{ steps.issue.outputs.number }}/implementation_findings.json" >> "$GITHUB_OUTPUT"
+
+      - name: Propose, implement and test any worthwhile studio improvement
+        id: improve
+        if: success()
+        env:
+          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_STUDIO_BRAIN_ENABLED: "true"
+          OPENAI_STUDIO_BRAIN_MODEL: gpt-6.2-sol
+          OPENAI_STUDIO_EXPERT_MODEL: gpt-6.3-astra
+          OPENAI_STUDIO_BRAIN_MAX_CALLS: "4"
+          OPENAI_STUDIO_BRAIN_REQUEST_BUDGET_USD: "0.05"
+          OPENAI_STUDIO_BRAIN_BUDGET_USD: "0.10"
+          OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
+          OPENAI_DEEP_MODEL_APPROVED: "false"
+        run: |
+          FINDINGS="reports/research-inbox/\${{ steps.issue.outputs.number }}/implementation_findings.json"
+          if [ -f "$FINDINGS" ] && python -c "import json,sys; d=json.load(open(sys.argv[1])); raise SystemExit(0 if d.get('findings') else 1)" "$FINDINGS"; then
+            python -m tools.guarded_self_improvement \
+              --root . \
+              --findings "$FINDINGS" \
+              --report "reports/research-inbox/\${{ steps.issue.outputs.number }}/self_improvement_result.json"
+            STATUS=$(python -c "import json; print(json.load(open('reports/research-inbox/\${{ steps.issue.outputs.number }}/self_improvement_result.json'))['status'])")
+            echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+            if [ "$STATUS" = "validated_and_committed" ]; then
+              git push origin HEAD:main
+            fi
+          else
+            echo "status=no_implementation_recommendations" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Persist assessment, profile and learning library
+        if: always() && steps.issue.outputs.number != ''
+        env:
+          ISSUE_NUMBER: \${{ steps.issue.outputs.number }}
+        run: |
+          git config user.name 'documentary-research-bot'
+          git config user.email 'documentary-research-bot@users.noreply.github.com'
+          git add "reports/research-inbox/$ISSUE_NUMBER" research/library reports/ai-brain/improvement_history.jsonl 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Save Research Inbox assessment for issue #$ISSUE_NUMBER"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep "$attempt"
+            done
+            echo "Could not publish the Research Inbox report after five retries."
+            exit 1
+          fi
+
+      - name: Comment on the submitted issue
+        if: always() && steps.issue.outputs.number != ''
+        env:
+          GH_TOKEN: \${{ github.token }}
+          ISSUE_NUMBER: \${{ steps.issue.outputs.number }}
+        run: |
+          REPORT="reports/research-inbox/$ISSUE_NUMBER/assessment.md"
+          if [ -f "$REPORT" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body-file "$REPORT"
+          else
+            gh issue comment "$ISSUE_NUMBER" --body "The Research Inbox could not complete this run. Check the [workflow log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Add the repository secret named OPENAI_API_KEY and manually rerun this workflow if the key is missing."
+          fi
+
+      - name: Upload detailed assessment
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: research-inbox-\${{ steps.issue.outputs.number }}
+          path: reports/research-inbox/
+          if-no-files-found: warn
+          retention-days: 30
