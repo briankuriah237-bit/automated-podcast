@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Daily cooperative reasoning cycle for the three-model free documentary brain.
+"""Daily OpenAI intelligence cycle for the US documentary studio.
 
-Qwen 7B structures and prioritizes the evidence, Qwen 14B acts as creative
-director across the pipeline, and DeepSeek-R1 performs an independent skeptical
-review. The models run sequentially and are removed after the cycle.
+GPT-6.2 Sol performs structured systems strategy and creative direction. A
+separate critic pass challenges assumptions and priorities. GPT-6.3 Astra can
+be explicitly approved for engineering-grade reviews. Responses are cached
+and cost-bounded; this learning cycle does not directly apply code patches.
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from tools.openai_studio_brain import OpenAIStudioBrain as FreeModelBrain
+from tools.openai_studio_brain import OpenAIStudioBrain
 
 VALID_STAGES = {
     "01_research", "02_story_development", "03_scriptwriting", "04_visual_research",
@@ -180,11 +181,11 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
     techniques = _load(reports_dir / "technique_candidates.json", [])
     allowed_urls = {x.get("url") for x in techniques if isinstance(x, dict) and x.get("url")}
     own_brain = brain is None
-    brain = brain or FreeModelBrain()
+    brain = brain or OpenAIStudioBrain()
     calls: dict[str, dict] = {}
     started = datetime.now(timezone.utc)
     try:
-        # Qwen2.5 7B: structured strategy and candidate triage.
+        # OpenAI GPT-6.2 Sol: structured strategy and candidate triage.
         calls["openai_strategist"] = _call(
             brain, "brain_cycle_analyst",
             "Act as the lead research and systems architect. Inspect the supplied live audit and evidence. "
@@ -199,7 +200,7 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
             context, max_tokens=1700, temperature=0.1,
         )
 
-        # Qwen2.5 14B: deeper creative and production-quality direction.
+        # OpenAI GPT-6.2 Sol: independent creative and production-quality direction.
         creative_context = {
             "studio_evidence": context,
             "systems_architect_review": calls["openai_strategist"]["data"],
@@ -218,7 +219,7 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
             creative_context, max_tokens=1900, temperature=0.2,
         )
 
-        # DeepSeek-R1: independent skeptical audit of the first two model outputs.
+        # OpenAI critic role: independent skeptical audit of the first two model outputs.
         critic_context = {
             "studio_evidence": context,
             "openai_strategist_strategy": calls["openai_strategist"]["data"],
@@ -274,6 +275,7 @@ def run_brain_cycle(reports_dir: Path, output_path: Path, brain=None) -> dict:
                 "No discovered dependency, model, dataset, footage, music or asset is installed or adopted automatically.",
                 "No code patch is applied by this learning cycle. Guarded code self-improvement is a separate workflow with tests and rollback.",
                 "OpenAI API inference is billed separately from ChatGPT; model usage is limited by per-request and per-run budgets and cached successful responses.",
+                "Competitor-video learning currently uses public metadata (titles, channel, publish date, duration, views and observed changes), not full video/audio/transcripts or private YouTube Analytics such as impressions, CTR and audience retention.",
             ],
         }
         output_path.parent.mkdir(parents=True, exist_ok=True)
