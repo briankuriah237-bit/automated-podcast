@@ -1,5 +1,5 @@
 {
-  "status": "disabled_no_api_key",
-  "error": "OPENAI_API_KEY is not configured.",
-  "baseline_commit": "c9d1bafefb6f3db4ec86e945f398b79591be3fd8"
+  "status": "api_error",
+  "error": "HTTP 429: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.",
+  "baseline_commit": "2fccfadf63ea325815dd7fd257f6586c08bf2364"
 }
