@@ -23,6 +23,8 @@ def canonical_url(value):
         if p.port not in (None, 80, 443):
             return None
         h = host(value)
+        if h.startswith("www."):
+            h = h[4:]
         if h == "localhost" or h.endswith((".localhost", ".local", ".internal")):
             return None
         try:
@@ -253,6 +255,9 @@ def process_issue(event_path,out_dir):
     report=["# Research Inbox Assessment — issue #"+str(number),"",
             "Status: "+status,"","## Source sample"]
     for m in materials: report.append("- "+str(m.get("title") or m.get("channel") or m["url"])+" — "+m["status"])
+    if not assessment:
+        report += ["","## Next step",str(result.error or result.status),
+                   "Add OPENAI_API_KEY under repository Settings > Secrets and variables > Actions, then rerun this workflow manually with the issue number."]
     if assessment:
         for label,key in [("Niche","competitor_niche"),("Content pillars","content_pillars"),
                           ("Storytelling","storytelling_patterns"),("Thumbnail strategy","thumbnail_title_analysis"),
