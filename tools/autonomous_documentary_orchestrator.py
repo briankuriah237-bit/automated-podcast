@@ -252,6 +252,8 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
 def discover_visual_asset_sources(title: str, visual_plan: dict, reference_urls: list[str],
                                   research_engine) -> dict:
     """Find image/footage archive and collection pages; never infer asset rights from search."""
+    from tools.source_verification import validate_public_url
+
     queries = []
     for raw in visual_plan.get("asset_search_queries", []) if isinstance(visual_plan, dict) else []:
         query = str(raw.get("query") if isinstance(raw, dict) else raw or "").strip()
