@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'tools/openai_research_engine.py'
+      - 'tools/openai_studio_brain.py'
       - 'tools/continuous_improvement_engine.py'
       - 'tools/free_research_watch.py'
       - 'tools/free_model_brain.py'
@@ -13,15 +14,18 @@ on:
       - 'tools/autonomous_documentary_orchestrator.py'
       - 'tools/ai_brain_learning_cycle.py'
       - 'tools/guarded_self_improvement.py'
+      - 'tools/guarded_self_improvement.py'
       - 'tools/production_handoff.py'
       - 'tools/autonomous_topic_scout.py'
       - 'tools/requirements-free-research.txt'
       - 'tests/test_openai_research_engine.py'
+      - 'tests/test_openai_studio_brain.py'
       - 'tests/test_continuous_improvement_engine.py'
       - 'tests/test_free_research_watch.py'
       - 'tests/test_free_model_brain.py'
       - 'tests/test_autonomous_brain_stack.py'
       - 'tests/test_ai_brain_learning_cycle.py'
+      - 'tests/test_guarded_self_improvement.py'
       - '.github/workflows/engine-tests.yml'
   pull_request:
     paths:
@@ -31,6 +35,11 @@ on:
       - 'tools/documentary_output_qc.py'
       - 'tools/autonomous_documentary_orchestrator.py'
       - 'tools/guarded_self_improvement.py'
+      - 'tools/openai_studio_brain.py'
+      - 'tools/ai_brain_learning_cycle.py'
+      - 'tests/test_openai_studio_brain.py'
+      - 'tests/test_ai_brain_learning_cycle.py'
+      - 'tests/test_guarded_self_improvement.py'
       - 'tools/production_handoff.py'
       - 'tools/autonomous_topic_scout.py'
       - 'tools/requirements-free-research.txt'
