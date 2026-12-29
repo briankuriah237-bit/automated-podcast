@@ -251,7 +251,7 @@ class OpenAIResearchEngine:
         rates = MODEL_RATES.get(model)
         if not rates:
             return None
-        estimated_input_tokens = math.ceil((len(prompt) + 2400) / 3.5)
+        estimated_input_tokens = math.ceil((len(prompt) + len(self.studio_instructions) + 2400) / 3.5)
         token_cost = (
             estimated_input_tokens * rates["input"] / 1_000_000
             + output_limit * rates["output"] / 1_000_000
@@ -505,7 +505,7 @@ class OpenAIResearchEngine:
             except (TypeError, ValueError):
                 relevance_score = 0.0
             relevant_flag = raw.get("relevant") is True or str(raw.get("relevance") or "").lower() in {"high", "medium"}
-            if not relevant_flag and relevance_score < 0.55:
+            if raw.get('relevant') is False or (not relevant_flag and relevance_score < 0.55):
                 continue
             relevant_references.append({
                 "url": reference_lookup[key],
