@@ -250,34 +250,77 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
         "reasons_to_hold": _compact_text_items(final_review.get("reasons_to_hold"), 3, 180),
     }
 
-    code_context = {}
-    for relative in (
+    # The checkout is complete. Give the model a full tracked-file inventory and
+    # content excerpts from the most relevant source/test files within a fixed context budget.
+    tracked_paths = [
+        item.strip() for item in git(["ls-files"]).stdout.splitlines()
+        if item.strip() and not SECRET_PATH.search(item.strip())
+    ]
+    repository_inventory = []
+    for relative in tracked_paths[:600]:
+        candidate = root / relative
+        if candidate.is_file() and candidate.suffix.lower() in TEXT_EXTENSIONS:
+            try:
+                repository_inventory.append({
+                    "path": relative,
+                    "size_bytes": candidate.stat().st_size,
+                    "writable_by_agent": patch_path_allowed(relative),
+                })
+            except OSError:
+                continue
+
+    priority_paths = [
         "tools/continuous_improvement_engine.py",
-        "tools/free_research_watch.py",
+        "tools/openai_research_engine.py",
+        "tools/openai_studio_brain.py",
         "tools/source_verification.py",
         "tools/documentary_output_qc.py",
         "tools/autonomous_documentary_orchestrator.py",
         "tools/ai_brain_learning_cycle.py",
         "tools/autonomous_topic_scout.py",
         "tools/production_handoff.py",
-    ):
+        "tools/free_research_watch.py",
+        "tools/guarded_self_improvement.py",
+    ]
+    remaining_tool_paths = [
+        item for item in tracked_paths
+        if item.startswith(("tools/", "tests/", "docs/"))
+        and Path(item).suffix.lower() in TEXT_EXTENSIONS
+    ]
+    ordered_paths = list(dict.fromkeys(priority_paths + remaining_tool_paths))
+    code_context = {}
+    context_budget = 26000
+    for relative in ordered_paths:
         path = root / relative
-        if path.is_file():
-            source = path.read_text(encoding="utf-8")
-            code_context[relative] = source[:300] + "\n... omitted ...\n" + source[-700:]
+        if not path.is_file() or path.suffix.lower() not in TEXT_EXTENSIONS:
+            continue
+        try:
+            source = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        excerpt = source if len(source) <= 5200 else source[:3300] + "\\n... middle omitted; request the file through a future inspection pass ...\\n" + source[-1600:]
+        excerpt = excerpt[:context_budget]
+        if not excerpt:
+            break
+        code_context[relative] = excerpt
+        context_budget -= len(excerpt)
+        if context_budget <= 0:
+            break
+
     relevant_tests = [
-        "tests/test_continuous_improvement_engine.py",
-        "tests/test_autonomous_brain_stack.py",
-        "tests/test_free_model_brain.py",
-        "tests/test_free_research_watch.py",
-        "tests/test_ai_brain_learning_cycle.py",
+        item for item in tracked_paths
+        if item.startswith("tests/") and Path(item).suffix == ".py"
     ]
     test_context = {}
-    for relative in relevant_tests:
+    for relative in relevant_tests[:20]:
         path = root / relative
         if path.is_file():
-            test_context[relative] = path.read_text(encoding="utf-8")[-350:]
+            try:
+                test_context[relative] = path.read_text(encoding="utf-8", errors="replace")[-700:]
+            except OSError:
+                continue
     return {
+        "repository_inventory": repository_inventory,
         "latest_audit_findings": findings,
         "daily_openai_brain": brain_context,
         "recent_self_improvement_history": compact_history,
