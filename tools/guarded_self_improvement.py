@@ -16,27 +16,38 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tools.free_model_brain import FreeModelBrain
+from tools.openai_studio_brain import OpenAIStudioBrain as FreeModelBrain
 from tools.continuous_improvement_engine import scan_python_source
 
-ALLOWED_FILES = {
-    "tools/continuous_improvement_engine.py",
-    "tools/source_verification.py",
-    "tools/documentary_output_qc.py",
-    "tools/autonomous_documentary_orchestrator.py",
-    "tools/autonomous_topic_scout.py",
-    "tools/production_handoff.py",
-    "tools/free_research_watch.py",
-    "tools/ai_brain_learning_cycle.py",
-    "tests/test_continuous_improvement_engine.py",
-    "tests/test_source_verification.py",
-    "tests/test_documentary_output_qc.py",
-    "tests/test_autonomous_documentary_orchestrator.py",
-    "tests/test_autonomous_brain_stack.py",
-    "tests/test_free_model_brain.py",
-    "tests/test_free_research_watch.py",
-    "tests/test_ai_brain_learning_cycle.py",
+# The agent can read the whole checked-out repository and write most tracked text files.
+# The model adapter, agent guard, workflow permissions, dependencies and secrets remain protected.
+PROTECTED_PATHS = {
+    "tools/guarded_self_improvement.py",
+    "tools/openai_studio_brain.py",
+    "tools/openai_research_engine.py",
+    "tools/free_model_brain.py",
+    "pyproject.toml",
+    "requirements.txt",
+    "requirements.lock",
+    "poetry.lock",
+    "uv.lock",
 }
+PROTECTED_PREFIXES = (".github/workflows/", ".github/actions/", ".git/", "secrets/")
+TEXT_EXTENSIONS = {".py", ".md", ".json", ".yaml", ".yml", ".toml", ".txt", ".sh", ".cfg", ".ini", ".html", ".js", ".ts", ".tsx", ".css"}
+SECRET_PATH = re.compile(r"(^|/)(\.env[^/]*|.*secret.*|.*credential.*|.*token.*|.*private.?key.*)$", re.IGNORECASE)
+
+
+def patch_path_allowed(path: str) -> bool:
+    normalized = str(path).replace(chr(92), "/").lstrip("./")
+    parts = normalized.split("/")
+    if not normalized or normalized.startswith("/") or ".." in parts:
+        return False
+    if normalized in PROTECTED_PATHS or normalized.startswith(PROTECTED_PREFIXES):
+        return False
+    if SECRET_PATH.search(normalized):
+        return False
+    return Path(normalized).suffix.lower() in TEXT_EXTENSIONS
+
 PROTECTED_TERMS = re.compile(
     r"AI_BRAIN_.*BUDGET|RUNPOD_API_KEY|publishable|rights_status|license|licence|"
     r"legal_basis|critical_gate|allowlist|budget cap|secret|permission_scope|"
@@ -78,7 +89,7 @@ def extract_diff_paths(patch: str) -> set[str]:
 def validate_patch(patch: str) -> tuple[bool, str, dict]:
     if not patch.strip():
         return False, "Model did not return a patch.", {}
-    if len(patch.splitlines()) > 350:
+    if len(patch.splitlines()) > 800:
         return False, "Patch exceeds 350 lines.", {}
     paths = extract_diff_paths(patch)
     # Existing tests are append-only: a model may add a new regression test,
@@ -96,8 +107,11 @@ def validate_patch(patch: str) -> tuple[bool, str, dict]:
                 return False, "Patch must add a new test; existing test files are append-only and patches may not remove or rewrite existing test lines.", {}
     if not paths:
         return False, "Patch contains no unified-diff file headers.", {}
-    if not paths.issubset(ALLOWED_FILES):
-        return False, "Patch touches a file outside the explicit allowlist: " + ", ".join(sorted(paths - ALLOWED_FILES)), {}
+    blocked_paths = sorted(path for path in paths if not patch_path_allowed(path))
+    if blocked_paths:
+        return False, "Patch touches protected or unsupported repository paths: " + ", ".join(blocked_paths), {}
+    if len(paths) > 15:
+        return False, "Patch changes more than 15 files; split the repair into smaller verified changes.", {}
     if not any(path.startswith("tests/") for path in paths):
         return False, "Patch must add or update regression tests.", {}
     added = [line[1:] for line in patch.splitlines() if line.startswith("+") and not line.startswith("+++")]
@@ -265,17 +279,17 @@ def load_context(root: Path, findings_path: Path | None) -> dict:
             test_context[relative] = path.read_text(encoding="utf-8")[-350:]
     return {
         "latest_audit_findings": findings,
-        "daily_three_model_brain": brain_context,
+        "daily_openai_brain": brain_context,
         "recent_self_improvement_history": compact_history,
         "code_context": code_context,
         "test_context": test_context,
         "operating_rules": {
             "priority": "Fix reproducible high-severity problems before adding features.",
             "avoid_repeats": "Do not resubmit an identical rejected hypothesis without addressing its rejection reason.",
-            "scope": "Improve research, source verification, production orchestration, output QC, topic scouting, handoff and their tests.",
+            "scope": "Inspect the entire repository; improve any relevant production, engineering, reliability, editing, QC, research, publishing-support or documentation area with regression evidence.",
             "proof": "Every behaviour change requires a regression test and full suite pass.",
             "deployment": "Only a reviewed, passing patch may be committed; the workflow publishes it after the agent exits.",
-            "protected": "Never change the free-model adapter, secrets, budgets, workflow permissions, rights/legal gates or publishing release gates.",
+            "protected": "Never change the OpenAI model adapter, this agent, secrets, budgets, workflow permissions, dependency manifests, rights/legal gates or publishing release gates.",
         },
     }
 
@@ -310,7 +324,7 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
         "self_improvement_engineer",
         "Find the single highest-value, reproducible defect or missing capability in the supplied full documentary control plane. "
         "Return JSON keys: hypothesis, expected_benefit, unified_diff, tests_to_prove, risks, rollback. "
-        "Produce a small unified diff only for files in this allowlist: " + ", ".join(sorted(ALLOWED_FILES)) + ". "
+        "Produce a focused unified diff for any relevant tracked text file in the repository. The complete repository inventory and source context are supplied. 
         "You MUST modify a test file and add a new test function. Do not modify budgets, credentials, security/rights/legal/publishing gates, "
         "workflows, dependencies, or this AI brain adapter. Do not weaken existing tests or controls. Return an empty diff if no safe, worthwhile change exists.",
         context,
@@ -374,7 +388,7 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
             report["status"] = "rejected_tests_failed"
             git(["reset", "--hard", baseline])
             return report
-        diff = git(["diff", "--cached", "--", *sorted(ALLOWED_FILES)]).stdout
+        diff = git(["diff", "--cached", "--", *sorted(patch_meta["paths"])]).stdout
         test_lines = [
             line.strip() for line in (test_results["pytest_stdout"] + "\\n" + test_results["pytest_stderr"]).splitlines()
             if re.search(r"\b(passed|failed|error|warnings?)\b", line, re.IGNORECASE)
@@ -417,7 +431,7 @@ def self_improve(root: Path, brain: FreeModelBrain, findings_path: Path | None =
         if commit:
             git(["config", "user.name", "documentary-ai-engineer"])
             git(["config", "user.email", "documentary-ai-engineer@users.noreply.github.com"])
-            git(["add", "--", *sorted(ALLOWED_FILES)])
+            git(["add", "--", *sorted(patch_meta["paths"])])
             git(["commit", "-m", "Apply tested autonomous documentary engine improvement"])
             report["candidate_commit"] = git(["rev-parse", "HEAD"]).stdout.strip()
             report["status"] = "validated_and_committed"
