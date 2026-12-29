@@ -175,6 +175,8 @@ class OpenAIStudioBrain:
         if not self.api_key:
             return BrainResult(False, "disabled_no_api_key", error="OPENAI_API_KEY is not configured.")
         model = self._model_for_role(str(role))
+        if model != "gpt-6.2-sol" and not self.expert_approved:
+            return BrainResult(True, "blocked_expert_model_approval", error="Any non-default OpenAI studio model requires explicit approval.")
         if model not in MODEL_RATES:
             return BrainResult(True, "blocked_unknown_model_price", error=f"No rate-card entry for model {model}.")
         if self.calls_made >= self.max_calls:
