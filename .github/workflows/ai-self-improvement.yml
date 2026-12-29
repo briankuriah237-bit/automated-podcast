@@ -1,4 +1,4 @@
-name: Autonomous AI Engineer — Daily Self Improvement
+name: OpenAI Autonomous Studio Engineer — Daily Self Improvement
 
 on:
   schedule:
@@ -9,6 +9,12 @@ on:
       - 'tools/guarded_self_improvement.py'
       - '.github/workflows/ai-self-improvement.yml'
   workflow_dispatch:
+    inputs:
+      approve_deep_model:
+        description: 'Allow GPT-6.3 Astra for the engineering and review roles in this run'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,15 +32,15 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: true
-          sparse-checkout: |
-            .github
-            tools
-            tests
-            docs
-            reports
-            projects
-          sparse-checkout-cone-mode: true
           fetch-depth: 1
+
+      - name: Restore reusable OpenAI brain response cache
+        uses: actions/cache@v4
+        with:
+          path: reports/openai-research/studio-brain-cache.json
+          key: openai-studio-brain-v1-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            openai-studio-brain-v1-${{ github.ref_name }}-
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -43,11 +49,8 @@ jobs:
           cache: pip
           cache-dependency-path: tools/requirements-free-research.txt
 
-      - name: Install free local brain dependencies
-        run: |
-          python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt
-          python -m compileall -q tools tests
-          python -m pytest -q tests --disable-warnings
+      - name: Install Python research and test dependencies
+        run: python -m pip install --disable-pip-version-check -r tools/requirements-free-research.txt pytest
 
       - name: Remove generated Python caches before autonomous patching
         run: |
@@ -60,11 +63,20 @@ jobs:
           echo "CPU cores: $(nproc)"
           free -h
           df -h /
-          docker info --format 'Docker server: {{.ServerVersion}}'
 
       - name: Propose, implement, test and independently review an improvement
         id: improvement
         shell: bash
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_STUDIO_BRAIN_ENABLED: 'true'
+          OPENAI_STUDIO_BRAIN_MODEL: gpt-6.2-sol
+          OPENAI_STUDIO_EXPERT_MODEL: gpt-6.3-astra
+          OPENAI_STUDIO_BRAIN_MAX_CALLS: '4'
+          OPENAI_STUDIO_BRAIN_REQUEST_BUDGET_USD: ${{ inputs.approve_deep_model && '0.25' || '0.05' }}
+          OPENAI_STUDIO_BRAIN_BUDGET_USD: ${{ inputs.approve_deep_model && '0.30' || '0.10' }}
+          OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
+          OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
         run: |
           mkdir -p reports/ai-brain
           set +e
