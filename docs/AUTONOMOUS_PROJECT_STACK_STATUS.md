@@ -8,22 +8,22 @@ Repository: https://github.com/briankuriah237-bit/automated-podcast
 1. **Free three-model brain** — Qwen2.5-7B, Qwen2.5-14B and DeepSeek-R1-Distill-Qwen-7B, all pinned Q4_K_M GGUF weights, routed to specialist roles in `tools/free_model_brain.py`. Models load sequentially on a free CPU runner; no Runpod API or paid inference is used by the default project/self-improvement code.
 2. **Investigative source retrieval** — bounded public HTTP(S)/PDF extraction with URL/SSRF checks, source IDs, dates, publisher and content hashes.
 3. **Claim-to-evidence verification** — DeepSeek receives two claims per batch and up to three relevant source candidates per claim. It can only cite supplied source IDs. Quotes must match retrieved text exactly and be 25 words or shorter. High-risk allegations require a primary/official candidate and more than one publisher host. Qwen 7B provides an independent second opinion using only the already-validated evidence; it cannot add source IDs or quotations. Verdict disagreement, missing second review or model outage downgrades the claim and blocks release.
-4. **Autonomous project creation** — Qwen 7B creates targeted research plans; public search discovers source leads; Qwen 14B generates a story blueprint and drafts script sections; Qwen 14B creates visual and sound plans; missing plans for an existing script can also be generated automatically.
+4. **OpenAI-powered research and autonomous project creation** — GPT-6.2 Sol handles standard OpenAI Responses API web research; GPT-6.3 Astra handles deep project source discovery. Only web-search-returned source URLs are admitted into the research register; the existing bounded URL/SSRF fetcher and claim verifier then check pages and quotations. Qwen 7B structures the research plan, Qwen 14B produces the story/script/visual/audio candidates, and DeepSeek/Qwen perform independent review.
 5. **Stage reviews** — story, script, visual and sound artifacts are reviewed section by section. Incomplete review is a blocker.
 6. **Final output QC** — ffprobe/ffmpeg runtime, resolution, frame rate, stream-duration, black/frozen frame, silence, loudness, true peak and subtitle checks. Rights ledger and factual evidence are mandatory for release.
 7. **Learning and implementation** — the daily research workflow runs a cooperative Qwen 7B / Qwen 14B / DeepSeek-R1 assessment of all twelve production stages and publishes a structured roadmap. The daily guarded engineer now reads that report plus its persistent improvement history, implements one small code improvement at a time across the allowlisted research, source-verification, orchestration, QC, topic-scout and production-handoff modules, adds a regression test, runs the complete suite and static security scan, and requires independent DeepSeek and Qwen 14B approval before committing. Rejections and outcomes are persisted so the next cycle can learn from them.
-8. **Autonomous topic selection** — a weekly scout searches public US investigative-story leads, has Qwen 7B assess originality, evidence feasibility, visual feasibility and audience demand, and creates a project manifest only when minimum source-diversity and official-record thresholds pass. The workflow then runs the selected project as a second job, so the topic scout does not depend on a human dispatching another workflow.
-9. **Automation workflows** — daily free research, weekly topic scouting, autonomous project execution, daily guarded self-improvement, full studio validation, and independent engine/model regression workflows.
+8. **Autonomous topic selection** — a weekly scout uses OpenAI web search to discover US investigative-story leads, then has Qwen 7B assess originality, evidence feasibility, visual feasibility and audience demand. It creates a project manifest only when minimum source-diversity and official-record thresholds pass. The workflow then runs the selected project as a second job, so the topic scout does not depend on a human dispatching another workflow.
+9. **Automation workflows** — daily OpenAI research/audit, weekly OpenAI-backed topic scouting, OpenAI-backed project source discovery, the local three-model brain, daily guarded self-improvement, full studio validation, and independent engine/model regression workflows. OpenAI API steps require an explicit GitHub Actions variable opt-in.
 10. **Production handoff** — a SHA-256-checksummed Runpod production bundle contains approved source metadata, claim-linked short evidence excerpts, outline, script, visual and audio plans, rights-register template and render settings. It does not create Runpod resources.
 
 ## Latest automated validation
 
-The latest completed fast engine regression run [52284011236](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52284011236) on commit `20a088928e185376a6bff741e8de9fa395887d09` succeeded:
+The latest completed OpenAI research-engine regression run [52474576543](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52474576543) succeeded:
 
 - Python compilation: passed.
-- Full repository root Python test suite: **103 passed, 1 warning**.
-- `git diff --check`: passed.
-- Includes context-budget tests, append-only regression-test protection, adaptive improvement-history loading, and the cross-model fact-check and learning-cycle tests.
+- Full repository root Python test suite: **111 passed, 1 warning**.
+- Tests cover API-disabled and missing-key behaviour, standard/deep model routing, web-search tool configuration, per-process call caps, cost estimates and rejection of model-invented source URLs.
+- These are mocked API contract tests; they do not make a paid OpenAI request.
 
 The suite covers source-verification provenance and quote matching, high-risk corroboration thresholds, subtitle/audio/video QC, missing-plan generation, checksummed production handoff, topic selection and duplication checks, and patch-policy restrictions.
 
@@ -49,3 +49,11 @@ This is now an autonomous research/script/production-plan/evidence/QC orchestrat
 ## Self-improvement scope boundary
 
 The daily guarded engineer can implement tested changes in the repository control-plane modules covering research, verification, orchestration, QC, topic scouting and production handoff. The root model adapter, credentials, budgets, workflow permissions, rights/legal gates and publishing gates remain outside its patch scope. The versioned Runpod studio ZIP is still validated as a package, but arbitrary source files inside that ZIP are not yet in the AI patch allowlist; package-level editing and release replacement must be added and validated separately before claiming full autonomous improvement of the rendering workstation.
+
+## OpenAI research-provider migration
+
+The cloud research routes now use `tools/openai_research_engine.py` via the OpenAI Responses API `web_search` tool: daily technical research, weekly topic discovery and per-project source discovery. GPT-6.2 Sol is the standard search/research model; GPT-6.3 Astra is used for deeper project investigations. The old DDGS dependency has been removed from the shared research requirements.
+
+The provider remains disabled until the repository has both an Actions secret named `OPENAI_API_KEY` and an Actions variable `OPENAI_RESEARCH_ENABLED=true`. No secret was created by this change and no live API request has been made. The standard API rates are usage-based; web search is billed at $10/1,000 calls plus model-priced search-content tokens. Set an OpenAI Platform usage limit before enabling. Pricing: https://platform.openai.com/pricing.
+
+The standalone Runpod workstation archive `US_Investigative_Documentary_Studio_v9.8.0.zip` is being checked separately for any embedded legacy DDGS code. Do not describe the packaged workstation as migrated until that audit is completed and its regression suite passes.
