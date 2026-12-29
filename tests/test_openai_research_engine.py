@@ -125,6 +125,17 @@ class OpenAIResearchEngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "blocked_deep_model_approval_required")
         call.assert_not_called()
 
+    def test_expensive_standard_model_override_requires_separate_approval(self):
+        with mock.patch.dict(os.environ, {
+            "OPENAI_RESEARCH_MODEL": "gpt-6.2-sol",
+            "OPENAI_DEEP_MODEL_APPROVED": "false",
+        }, clear=False):
+            engine = research.OpenAIResearchEngine(api_key="sk-test")
+            with mock.patch.object(research, "urlopen") as call:
+                result = engine.research("Find documentary source leads")
+        self.assertEqual(result["status"], "blocked_deep_model_approval_required")
+        call.assert_not_called()
+
     def test_search_payload_uses_responses_web_search_and_standard_model(self):
         engine = research.OpenAIResearchEngine(api_key="sk-test")
         fake = _FakeResponse(_response_payload())
