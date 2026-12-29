@@ -22,7 +22,7 @@ on:
         type: boolean
         default: false
       generate_thumbnail:
-        description: 'Generate one final 16:9 OpenAI thumbnail image (separate image API budget, maximum $0.05)'
+        description: 'Generate one final 16:9 OpenAI thumbnail image (one image only; configured budget target up to $0.05, actual API cost may differ)'
         required: true
         type: boolean
         default: false
