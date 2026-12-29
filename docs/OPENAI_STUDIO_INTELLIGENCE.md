@@ -22,7 +22,7 @@ The former daily local three-GGUF learning brain has been replaced on the contin
 4. Stores the normalized assessment and priorities at `reports/ai-brain/daily_brain_report.json`.
 5. Preserves the research/learning reports and reusable response caches.
 
-New OpenAI web-search calls remain opt-in on manual workflow dispatch. The approval defaults to false. The standard discovery model is GPT-6.2 Sol when search is approved; deep research uses GPT-6.3 Astra only with separate approval.
+OpenAI web research is automatic by default on scheduled intelligence runs and documentary-project runs once OPENAI_API_KEY is configured. The standard discovery model is GPT-6.2 Sol. Manual dispatch can turn web research off for that run. Research is capped at five web-search tool calls per request, an estimated USD 0.09 request budget and USD 0.15 research allocation per process. These are preflight estimates, not a guaranteed invoice ceiling. Deep research uses GPT-6.3 Astra only with separate approval.
 
 ## Repository access and fixes
 
@@ -59,7 +59,7 @@ The workflows need the `OPENAI_API_KEY` repository secret. Without it, the model
 
 ## What video learning currently means
 
-The daily collector still reads public YouTube search metadata. The owner-submitted Research Inbox adds a separate, bounded review path: up to eight public channel/video entries, English captions where available for up to five, public article/PDF text and up to six public YouTube thumbnail images analysed by OpenAI vision. It does **not** download competitor video/audio streams, inspect every video frame or claim full-channel coverage. X/Twitter may block anonymous collection; a public excerpt can be supplied in the form. It has no access to private channel impressions, CTR, audience retention, watch time or demographics. The assessment must not claim those inputs were measured.
+The daily collector still reads public YouTube search metadata. The owner-submitted Research Inbox is optional additional learning, not a prerequisite or the source of the studio's normal research. It adds a separate, bounded review path: up to eight public channel/video entries, English captions where available for up to five, public article/PDF text and up to six public YouTube thumbnail images analysed by OpenAI vision. It does **not** download competitor video/audio streams, inspect every video frame or claim full-channel coverage. X/Twitter may block anonymous collection; a public excerpt can be supplied in the form. It has no access to private channel impressions, CTR, audience retention, watch time or demographics. The assessment must not claim those inputs were measured.
 
 Public news/search sources are collected as leads, not verified facts. Material claims still require the separate source-retrieval, provenance, date, primary-record and corroboration process. Discovered tools, software, datasets and creative assets are not automatically installed or licensed.
 
@@ -74,7 +74,7 @@ For film-specific instructions, use projects/<project-id>/manifest.json. The cre
 
 Actual thumbnail image generation is a separate opt-in using the OpenAI Images API. It is limited to one low-quality 16:9 image per manually dispatched project run, with a configured USD 0.05 budget target (not a hard billing cap; actual API charges depend on usage). It is disabled by default. The generated image and usage report are added to the Runpod-ready handoff.
 
-The current project workflow creates research/script/verification/production artifacts and a checksummed Runpod-ready ZIP. It does not yet dispatch a GPU render job to Runpod or create the final MP4. That dispatch remains a separate integration and requires funded-account acceptance testing. No Runpod resource is created by this workflow.
+Each project performs independent online evidence discovery even when source_urls is empty. Optional source_urls and visual_reference_urls are assessed for relevance by OpenAI; irrelevant or inaccessible references are excluded rather than automatically trusted. After the visual plan is created, a second bounded online search creates reports/projects/<project-id>/visual_asset_discovery.json with image/footage archive and collection-page candidates, scene relevance and rights checks. These are source-page leads only: the workflow does not claim to have downloaded, licensed or cleared the underlying media. The current project workflow creates research/script/verification/production artifacts and a checksummed Runpod-ready ZIP. It does not yet dispatch a GPU render job to Runpod or create the final MP4. That dispatch remains a separate integration and requires funded-account acceptance testing. No Runpod resource is created by this workflow.
 
 ## Deployment state and limits
 
