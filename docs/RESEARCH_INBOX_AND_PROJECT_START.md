@@ -47,7 +47,7 @@ Project-specific fields remain available when needed, but you do not need to wri
 - **competitor_profile_path**: the profile created by the Research Inbox, for example **research/library/competitor_profiles/example-channel.json**.
 - **thumbnail_brief**: the thumbnail promise, focal subject, emotion and wording constraints.
 - **visual_style_preferences**: the original visual identity and graphic style to use consistently.
-- **visual_reference_urls**: optional image, photograph or footage links. OpenAI assesses relevance; each item still needs item-level rights clearance before use.
+- **visual_reference_urls**: optional image, photograph or footage links. OpenAI assesses relevance and checks the item-level licence/permission status. Copyrighted material is not automatically excluded: where no licence covers the intended use, the studio records a case-specific US fair-use assessment for the proposed documentary scene. A fair-use candidate is not automatically legally cleared; uncertain or high-risk cases need permission or qualified review.
 - **source_urls**: optional factual-source leads. The system performs its own online research whether this list is empty or not. It checks supplied links for relevance before including them.
 - **target_runtime_minutes**: normally 20–30.
 
