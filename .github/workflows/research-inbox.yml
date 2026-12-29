@@ -128,7 +128,9 @@ jobs:
         run: |
           git config user.name 'documentary-research-bot'
           git config user.email 'documentary-research-bot@users.noreply.github.com'
-          git add "reports/research-inbox/$ISSUE_NUMBER" research/library reports/ai-brain/improvement_history.jsonl 2>/dev/null || true
+          git add "reports/research-inbox/$ISSUE_NUMBER"
+          if [ -d research/library ]; then git add research/library; fi
+          if [ -f reports/ai-brain/improvement_history.jsonl ]; then git add reports/ai-brain/improvement_history.jsonl; fi
           if ! git diff --cached --quiet; then
             git commit -m "Save Research Inbox assessment for issue #$ISSUE_NUMBER"
             for attempt in 1 2 3 4 5; do
