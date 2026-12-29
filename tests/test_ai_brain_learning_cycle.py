@@ -127,7 +127,7 @@ class AIBrainLearningCycleTests(unittest.TestCase):
             [item["stage"] for item in saved["normalised_strategy"]["stage_assessments"]],
             ["01_research"],
         )
-        self.assertEqual(result["runtime"]["inference_cost_usd"], 0.0)
+        self.assertEqual(result["runtime"]["api_cost_estimate_usd"], 0.0)
         self.assertFalse(result["publishable_code_changes"])
 
     def test_any_missing_model_marks_brain_cycle_degraded(self):
