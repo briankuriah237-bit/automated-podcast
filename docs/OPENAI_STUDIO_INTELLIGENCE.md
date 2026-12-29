@@ -72,7 +72,7 @@ The extractor is tools/research_inbox.py. It stores source metadata and hashes, 
 
 For film-specific instructions, use projects/<project-id>/manifest.json. The creative_brief, competitor_reference_urls, competitor_profile_path, thumbnail_brief and visual_style_preferences fields are passed into the research/story/script/visual/sound/thumbnail planning stages. The thumbnail director creates three original design concepts and a recommended generation prompt.
 
-Actual thumbnail image generation is a separate opt-in using the OpenAI Images API. It is limited to one low-quality 16:9 image per manually dispatched project run, with a configured USD 0.05 ceiling. It is disabled by default. The generated image and usage report are added to the Runpod-ready handoff.
+Actual thumbnail image generation is a separate opt-in using the OpenAI Images API. It is limited to one low-quality 16:9 image per manually dispatched project run, with a configured USD 0.05 budget target (not a hard billing cap; actual API charges depend on usage). It is disabled by default. The generated image and usage report are added to the Runpod-ready handoff.
 
 The current project workflow creates research/script/verification/production artifacts and a checksummed Runpod-ready ZIP. It does not yet dispatch a GPU render job to Runpod or create the final MP4. That dispatch remains a separate integration and requires funded-account acceptance testing. No Runpod resource is created by this workflow.
 
