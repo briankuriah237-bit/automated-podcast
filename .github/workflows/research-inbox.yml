@@ -15,7 +15,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: research-inbox-\${{ github.event.issue.number || inputs.issue_number || github.run_id }}
+  group: research-inbox-${{ github.event.issue.number || inputs.issue_number || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -35,15 +35,15 @@ jobs:
       - name: Resolve submitted issue
         id: issue
         env:
-          GH_TOKEN: \${{ github.token }}
-          ISSUE_INPUT: \${{ inputs.issue_number }}
-          EVENT_NAME: \${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_INPUT: ${{ inputs.issue_number }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             ISSUE_NUMBER="$ISSUE_INPUT"
             gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > /tmp/research-issue.json
           else
-            ISSUE_NUMBER="\${{ github.event.issue.number }}"
+            ISSUE_NUMBER="${{ github.event.issue.number }}"
             cp "$GITHUB_EVENT_PATH" /tmp/research-issue.json
           fi
           python - <<'PY'
@@ -72,14 +72,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: reports/openai-research/studio-brain-cache.json
-          key: research-inbox-brain-v1-\${{ github.run_id }}
+          key: research-inbox-brain-v1-${{ github.run_id }}
           restore-keys: |
             research-inbox-brain-v1-
 
       - name: Extract public sources and assess with OpenAI
         id: assessment
         env:
-          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_STUDIO_BRAIN_ENABLED: "true"
           OPENAI_STUDIO_BRAIN_MODEL: gpt-6.2-sol
           OPENAI_STUDIO_BRAIN_MAX_CALLS: "1"
@@ -89,14 +89,14 @@ jobs:
           OPENAI_DEEP_MODEL_APPROVED: "false"
         run: |
           python -m tools.research_inbox --event /tmp/research-issue.json --out-dir reports/research-inbox
-          echo "report=reports/research-inbox/\${{ steps.issue.outputs.number }}/assessment.md" >> "$GITHUB_OUTPUT"
-          echo "findings=reports/research-inbox/\${{ steps.issue.outputs.number }}/implementation_findings.json" >> "$GITHUB_OUTPUT"
+          echo "report=reports/research-inbox/${{ steps.issue.outputs.number }}/assessment.md" >> "$GITHUB_OUTPUT"
+          echo "findings=reports/research-inbox/${{ steps.issue.outputs.number }}/implementation_findings.json" >> "$GITHUB_OUTPUT"
 
       - name: Propose, implement and test any worthwhile studio improvement
         id: improve
         if: success()
         env:
-          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_STUDIO_BRAIN_ENABLED: "true"
           OPENAI_STUDIO_BRAIN_MODEL: gpt-6.2-sol
           OPENAI_STUDIO_EXPERT_MODEL: gpt-6.3-astra
@@ -106,13 +106,13 @@ jobs:
           OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
           OPENAI_DEEP_MODEL_APPROVED: "false"
         run: |
-          FINDINGS="reports/research-inbox/\${{ steps.issue.outputs.number }}/implementation_findings.json"
+          FINDINGS="reports/research-inbox/${{ steps.issue.outputs.number }}/implementation_findings.json"
           if [ -f "$FINDINGS" ] && python -c "import json,sys; d=json.load(open(sys.argv[1])); raise SystemExit(0 if d.get('findings') else 1)" "$FINDINGS"; then
             python -m tools.guarded_self_improvement \
               --root . \
               --findings "$FINDINGS" \
-              --report "reports/research-inbox/\${{ steps.issue.outputs.number }}/self_improvement_result.json"
-            STATUS=$(python -c "import json; print(json.load(open('reports/research-inbox/\${{ steps.issue.outputs.number }}/self_improvement_result.json'))['status'])")
+              --report "reports/research-inbox/${{ steps.issue.outputs.number }}/self_improvement_result.json"
+            STATUS=$(python -c "import json; print(json.load(open('reports/research-inbox/${{ steps.issue.outputs.number }}/self_improvement_result.json'))['status'])")
             echo "status=$STATUS" >> "$GITHUB_OUTPUT"
             if [ "$STATUS" = "validated_and_committed" ]; then
               git push origin HEAD:main
@@ -124,7 +124,7 @@ jobs:
       - name: Persist assessment, profile and learning library
         if: always() && steps.issue.outputs.number != ''
         env:
-          ISSUE_NUMBER: \${{ steps.issue.outputs.number }}
+          ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
         run: |
           git config user.name 'documentary-research-bot'
           git config user.email 'documentary-research-bot@users.noreply.github.com'
@@ -146,8 +146,8 @@ jobs:
       - name: Comment on the submitted issue
         if: always() && steps.issue.outputs.number != ''
         env:
-          GH_TOKEN: \${{ github.token }}
-          ISSUE_NUMBER: \${{ steps.issue.outputs.number }}
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
         run: |
           REPORT="reports/research-inbox/$ISSUE_NUMBER/assessment.md"
           if [ -f "$REPORT" ]; then
@@ -160,7 +160,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: research-inbox-\${{ steps.issue.outputs.number }}
+          name: research-inbox-${{ steps.issue.outputs.number }}
           path: reports/research-inbox/
           if-no-files-found: warn
           retention-days: 30
