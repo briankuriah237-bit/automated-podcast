@@ -48,6 +48,7 @@ jobs:
             tests
             docs
             projects
+            research
             reports/openai-research
           sparse-checkout-cone-mode: true
           fetch-depth: 1
