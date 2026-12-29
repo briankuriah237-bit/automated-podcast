@@ -105,8 +105,8 @@ def extract_github_attachment_urls(comments, repository_owner):
         if str(user.get("login") or "").casefold() != str(repository_owner).casefold():
             continue
         body = html.unescape(str(comment.get("body") or ""))
-        for raw in re.findall(r"https://[^\\s<>\\\"']+", body):
-            url = github_attachment_url(raw.rstrip(").,;:"))
+        for raw in re.findall(r"https://[^\s<>]+", body):
+            url = github_attachment_url(raw.rstrip(").,;:'\""))
             if url and url not in found:
                 found.append(url)
             if len(found) >= MAX_ATTACHMENTS:
@@ -143,7 +143,7 @@ def fetch_github_attachment(url):
             raise ValueError("Attachment exceeds the 8 MB per-file limit.")
         content_type = str(response.headers.get("Content-Type", "")).split(";", 1)[0].strip().lower()
         disposition = str(response.headers.get("Content-Disposition", ""))
-        match = re.search(r'filename\\*?=(?:UTF-8\\'\\')?(?:\"([^\"]+)\"|([^;]+))', disposition, re.I)
+        match = re.search(r"filename(?:\*=|=)(?:UTF-8'')?([^;]+)", disposition, re.I)
         filename = unquote((match.group(1) or match.group(2)).strip().strip('\"')) if match else ""
         if not filename:
             filename = unquote(Path(urlsplit(final).path).name)
@@ -155,9 +155,9 @@ def sniff_attachment_kind(data, content_type="", filename=""):
     """Identify supported media by file signature rather than trusting its filename."""
     if data.startswith(b"%PDF-"):
         return "pdf"
-    if data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return "image"
-    if data.startswith(b"\\xff\\xd8\\xff"):
+    if data.startswith(b"\xff\xd8\xff"):
         return "image"
     if data.startswith((b"GIF87a", b"GIF89a")):
         return "image"
@@ -276,7 +276,7 @@ def _urls(fields):
     values=[fields.get("public source url(s)",""),fields.get("competitor channel url",""),fields.get("extra video or material urls","")]
     out=[]
     for value in values:
-        for raw in re.findall(r"https?://[^\s<>\]\)]+",value):
+        for raw in re.findall(r"https://[^\s<>]+", body):
             u=canonical_url(raw.rstrip(".,;:"))
             if u and u not in out: out.append(u)
             if len(out)>=MAX_URLS: return out
@@ -300,7 +300,7 @@ def process_uploaded_attachments(comments, repository_owner):
                 extracted = []
                 for page_index in range(min(page_count, 20)):
                     extracted.append(reader.pages[page_index].extract_text() or "")
-                text = re.sub(r"\\s+", " ", "\\n".join(extracted)).strip()[:4500]
+                text = re.sub(r"\s+", " ", "\n".join(extracted)).strip()[:4500]
                 item.update({"kind": "pdf", "pages": page_count,
                              "status": "text_extracted" if text else "no_extractable_text"})
                 context.append({
@@ -330,9 +330,10 @@ def process_issue(event_path,out_dir):
     number=int(issue.get("number") or 0); body=str(issue.get("body") or "")
     if number<=0 or "<!-- research-inbox -->" not in body: raise ValueError("Not a valid Research Inbox issue.")
     fields=parse_issue_body(body); urls=_urls(fields)
-    if not urls: raise ValueError("Add at least one public source URL.")
     uploaded = process_uploaded_attachments(event.get("comments", []), event.get("repository_owner", ""))
     attachments = uploaded["items"]
+    if not urls and not any(item.get("status") in {"text_extracted", "ready_for_vision"} for item in attachments):
+        raise ValueError("Add at least one public source URL or attach a PDF/image in an owner-authored issue comment.")
     materials=[]; context=list(uploaded["context"]); images=list(uploaded["image_urls"])
     for url in urls:
         h=host(url)
