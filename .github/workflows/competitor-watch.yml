@@ -5,6 +5,17 @@ on:
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
+    inputs:
+      approve_paid_search:
+        description: 'Approve paid OpenAI web-search calls for this run'
+        required: true
+        type: boolean
+        default: false
+      approve_deep_model:
+        description: 'Approve the more expensive deep-research model for this run'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,6 +33,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: true
+
+      - name: Restore reusable OpenAI research cache
+        uses: actions/cache@v4
+        with:
+          path: reports/openai-research/cache.json
+          key: openai-research-v1-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            openai-research-v1-${{ github.ref_name }}-
 
       - name: Install Deno runtime for yt-dlp JavaScript challenges
         uses: denoland/setup-deno@v2
@@ -51,9 +70,15 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_RESEARCH_ENABLED: ${{ vars.OPENAI_RESEARCH_ENABLED }}
-          OPENAI_RESEARCH_MODEL: gpt-6.2-sol
+          OPENAI_RESEARCH_MODEL: gpt-6-luna
           OPENAI_DEEP_RESEARCH_MODEL: gpt-6.3-astra
-          OPENAI_RESEARCH_MAX_CALLS: '4'
+          OPENAI_RESEARCH_MAX_CALLS: '2'
+          OPENAI_MAX_SEARCH_TOOL_CALLS: '2'
+          OPENAI_MAX_REQUEST_BUDGET_USD: '0.03'
+          OPENAI_RESEARCH_BUDGET_USD: '0.05'
+          OPENAI_RESEARCH_CACHE_PATH: reports/openai-research/cache.json
+          OPENAI_PAID_SEARCH_APPROVED: ${{ inputs.approve_paid_search || 'false' }}
+          OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
         run: |
           STUDIO_ZIP=$(find . -maxdepth 1 -type f -name 'US_Investigative_Documentary_Studio_v*.zip' -printf '%f\n' | sort -V | tail -n 1)
           if [ -n "$STUDIO_ZIP" ]; then
