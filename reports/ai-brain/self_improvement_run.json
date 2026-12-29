@@ -1,5 +1,5 @@
 {
   "status": "disabled_no_api_key",
   "error": "OPENAI_API_KEY is not configured.",
-  "baseline_commit": "8bbabd3687f3799d12b9699638909d898f93deff"
+  "baseline_commit": "c9d1bafefb6f3db4ec86e945f398b79591be3fd8"
 }
