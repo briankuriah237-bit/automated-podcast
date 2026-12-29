@@ -70,6 +70,11 @@ jobs:
         shell: bash
         env:
           MAX_RESULTS: ${{ inputs.max_results || 5 }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_RESEARCH_ENABLED: 'true'
+          OPENAI_RESEARCH_MODEL: gpt-6.2-sol
+          OPENAI_DEEP_RESEARCH_MODEL: gpt-6.3-astra
+          OPENAI_RESEARCH_MAX_CALLS: '4'
         run: |
           mkdir -p reports/topic-scout
           set +e
