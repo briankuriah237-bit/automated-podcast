@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 
 API_URL = "https://api.openai.com/v1/images/generations"
 MODEL = "gpt-image-2.6-flare"
-MAX_REQUEST_BUDGET_USD = 0.05
+MAX_CONFIGURED_BUDGET_TARGET_USD = 0.05
 
 def generate_thumbnail(concept_path: Path, output_path: Path, *, api_key: str | None = None,
                        approved: bool | None = None, budget_usd: float | None = None) -> dict:
@@ -18,7 +18,7 @@ def generate_thumbnail(concept_path: Path, output_path: Path, *, api_key: str | 
         return {"status":"blocked_approval_required","error":"Explicitly approve one thumbnail generation for this run."}
     if not key:
         return {"status":"blocked_missing_api_key","error":"OPENAI_API_KEY is not configured."}
-    if budget <= 0 or budget > MAX_REQUEST_BUDGET_USD:
+    if budget <= 0 or budget > MAX_CONFIGURED_BUDGET_TARGET_USD:
         return {"status":"blocked_image_budget","error":"Image budget must be greater than zero and no more than 0.05 USD."}
     data = json.loads(Path(concept_path).read_text(encoding="utf-8"))
     concepts = data.get("concepts") or []
@@ -73,9 +73,9 @@ def generate_thumbnail(concept_path: Path, output_path: Path, *, api_key: str | 
         "status":"completed","model":MODEL,"selected_concept_id":(selected or {}).get("concept_id"),
         "output_path":str(output_path),"format":"jpeg","size":"1536x864","quality":"low",
         "actual_api_usage":usage,"estimated_cost_usd_from_usage":estimated,
-        "configured_budget_ceiling_usd":budget,"elapsed_seconds":round(time.monotonic()-started,2),
+        "configured_budget_target_usd":budget,"elapsed_seconds":round(time.monotonic()-started,2),
         "image_bytes":len(image_bytes),"api_response_id":payload.get("id"),
-        "note":"One thumbnail generated. Review accuracy, wording, rights and mobile readability before publishing.",
+        "note":"One thumbnail generated. The configured budget is a target setting, not a hard billing cap; actual cost is determined by API usage and can exceed the target. Review accuracy, wording, rights and mobile readability before publishing.",
     }
     output_path.with_suffix(".generation.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     return report
