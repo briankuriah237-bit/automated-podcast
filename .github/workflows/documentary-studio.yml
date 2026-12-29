@@ -119,6 +119,40 @@ jobs:
               esac
             fi
           done
+      - name: Package legacy research files for controlled migration
+        if: steps.source.outputs.available == 'true'
+        working-directory: ${{ steps.extract.outputs.studio_root }}
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          files = [
+              "requirements.txt",
+              "scripts/research_engine.py",
+              "scripts/public_resource_research.py",
+              "scripts/autonomous_improvement_daemon.py",
+              "scripts/check_runpod_workstation.py",
+              "scripts/smoke_test_research_providers.py",
+              "tests/test_research_engine.py",
+              "tests/test_pipeline.py",
+              ".github/workflows/competitor-watch.yml",
+              ".github/workflows/build-runpod-workstation.yml",
+              ".github/workflows/self-improvement-verify.yml",
+          ]
+          with zipfile.ZipFile("/tmp/legacy-research-inspection.zip", "w", zipfile.ZIP_DEFLATED) as z:
+              for name in files:
+                  p = Path(name)
+                  if p.is_file():
+                      z.write(p, arcname=name)
+          PY
+      - name: Upload legacy research files for migration review
+        if: steps.source.outputs.available == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: legacy-research-files-for-openai-migration
+          path: /tmp/legacy-research-inspection.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Install CPU validation dependencies
         if: steps.source.outputs.available == 'true'
         run: python -m pip install --disable-pip-version-check pillow 'numpy<2' pydantic boto3 requests pytest ddgs 'yt-dlp[default]' google-api-python-client google-auth-oauthlib google-auth-httplib2 opencv-python-headless soundfile
