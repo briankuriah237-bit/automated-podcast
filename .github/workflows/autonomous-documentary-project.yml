@@ -50,7 +50,8 @@ jobs:
             projects
             research
             reports/openai-research
-          sparse-checkout-cone-mode: true
+            STUDIO_OPERATING_INSTRUCTIONS.md
+          sparse-checkout-cone-mode: false
           fetch-depth: 1
 
       - name: Restore reusable OpenAI research cache
