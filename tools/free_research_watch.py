@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Free CPU-only research loop for the US Investigative Documentary Studio.
+"""OpenAI-powered research and public YouTube competitor metadata watch.
 
-Uses public web search and public YouTube metadata only. It never downloads media,
-clones or executes third-party code, fetches model weights, or launches paid compute.
-Search output is unverified research lead data and must be checked before use.
+Research discovery uses the OpenAI Responses API web_search tool only. Public
+YouTube metadata is sampled separately; neither output is treated as verified fact.
 """
 from __future__ import annotations
 
@@ -130,50 +129,79 @@ def normalize_resource(area: str, query: str, item: dict, channel: str,
     }
 
 def search_resources(max_per_query: int = 4, pause: float = 0.15) -> dict:
-    from ddgs import DDGS
+    from tools.openai_research_engine import OpenAIResearchEngine
+
+    engine = OpenAIResearchEngine()
+    queries_by_area = {
+        area: list(queries)[:max(1, min(int(max_per_query), 6))]
+        for area, queries in AREAS.items()
+    }
+    result = engine.research_sources(
+        queries_by_area,
+        max_results=min(60, max(12, len(AREAS) * 3)),
+        depth="standard",
+        search_context_size="high",
+    )
+    if result.get("status") != "completed":
+        return {
+            "generated_at": utc_now(),
+            "mode": "openai_responses_web_search",
+            "status": result.get("status"),
+            "areas_covered": list(AREAS),
+            "search_calls": {"api_requests": engine.calls_made, "web_search": result.get("search_call_count", 0)},
+            "resource_count": 0,
+            "error_count": 1,
+            "resources": [],
+            "errors": [{
+                "provider": "openai",
+                "error": result.get("reason") or result.get("error") or result.get("status"),
+            }],
+            "model": result.get("model"),
+            "estimated_cost_usd": result.get("estimated_cost_usd", 0.0),
+        }
+
     found: dict[str, dict] = {}
-    errors: list[dict] = []
-    calls = {"text": 0, "news": 0, "videos": 0}
-    with DDGS() as client:
-        for area, queries in AREAS.items():
-            for index, query in enumerate(queries):
-                channels = ["text"]
-                if index == 0:
-                    channels.append("news")
-                if "tutorial" in query or "tools" in query or "video" in query:
-                    channels.append("videos")
-                for channel in channels:
-                    method = getattr(client, channel, None)
-                    if method is None:
-                        errors.append({"area": area, "channel": channel, "error": "Search provider does not expose this channel"})
-                        continue
-                    try:
-                        rows = method(query, max_results=max_per_query)
-                        calls[channel] += 1
-                        for raw in rows or []:
-                            item = normalize_resource(area, query, raw, channel)
-                            if item:
-                                key = item["url"]
-                                if key not in found or item["authority_hint"] > found[key]["authority_hint"]:
-                                    found[key] = item
-                    except Exception as exc:
-                        errors.append({"area": area, "channel": channel, "query": query, "error": str(exc)[:300]})
-                    time.sleep(pause)
-    ordered = sorted(found.values(), key=lambda x: (x["authority_hint"], x["relevance_hint"], x["area"]))
+    for raw in result.get("resources", []):
+        if not isinstance(raw, dict):
+            continue
+        area = str(raw.get("area") or "general")
+        query = str(raw.get("query") or "")
+        item = normalize_resource(area, query, {
+            "href": raw.get("url"),
+            "title": raw.get("title"),
+            "body": raw.get("summary") or raw.get("why_relevant"),
+            "date": raw.get("published"),
+        }, "openai_web_search")
+        if item:
+            item["verification_status"] = "unverified_lead"
+            item["search_provider"] = "openai"
+            found[item["url"]] = item
+    ordered = sorted(found.values(), key=lambda item: (
+        item["authority_hint"], item["relevance_hint"], item["area"]
+    ))
+    areas_found = sorted({item["area"] for item in ordered})
+    coverage_gaps = result.get("coverage_gaps", [])
     return {
         "generated_at": utc_now(),
-        "mode": "free_public_research_no_paid_compute",
+        "mode": "openai_responses_web_search",
+        "status": "completed" if ordered else "degraded",
+        "provider": "openai",
+        "model": result.get("model"),
         "areas_covered": list(AREAS),
-        "search_calls": calls,
+        "areas_with_results": areas_found,
+        "search_calls": {"api_requests": 1, "web_search": result.get("search_call_count", 0)},
         "resource_count": len(ordered),
-        "error_count": len(errors),
+        "error_count": len(coverage_gaps) if isinstance(coverage_gaps, list) else 0,
         "resources": ordered,
-        "errors": errors,
+        "errors": [],
+        "coverage_gaps": coverage_gaps,
+        "usage": result.get("usage", {}),
+        "estimated_cost_usd": result.get("estimated_cost_usd"),
         "limits": [
-            "Search results are leads, not verified facts or endorsements.",
-            "No third-party code is cloned, installed, imported or executed.",
-            "No model weights, datasets, footage, music, thumbnails or video are downloaded.",
-            "Licences, terms, compatibility, cost and security require human review before adoption.",
+            "OpenAI web-search sources are unverified research leads, not verified facts or endorsements.",
+            "Only URLs present in the returned OpenAI web-search source list are accepted.",
+            "Fetch and inspect original pages, publication dates and documents before using claims.",
+            "Licences, terms, compatibility, cost and security require review before adoption.",
         ],
     }
 
@@ -319,7 +347,7 @@ def main() -> int:
     (out_dir / "competitor_videos.json").write_text(json.dumps(videos, indent=2, ensure_ascii=False), encoding="utf-8")
     write_digest(out_dir, resources, videos)
     print(json.dumps({
-        "status": "completed", "mode": "free_public_research_no_paid_compute",
+        "status": "completed", "mode": "openai_responses_web_search",
         "resources": resources["resource_count"], "videos": videos["video_count"],
         "search_errors": resources["error_count"], "video_errors": len(videos["errors"]),
         "out_dir": str(out_dir),
