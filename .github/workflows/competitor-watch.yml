@@ -1,5 +1,5 @@
 
-name: Continuous Documentary Research, Audit and Learning
+name: OpenAI Documentary Research, Audit and Learning
 
 on:
   schedule:
@@ -94,7 +94,7 @@ jobs:
             echo 'Could not publish the report after five non-fast-forward retries.'
             exit 1
           else
-            echo 'Reports unchanged; no commit needed.'
+            echo 'OpenAI research/audit reports unchanged; no commit needed.'
           fi
 
       - name: Check Docker CPU inference runtime
