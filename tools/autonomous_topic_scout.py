@@ -41,7 +41,7 @@ def _search_public_results(max_per_query: int = 5, pause: float = 0.15) -> dict:
         {"topic_discovery": SEARCH_QUERIES},
         max_results=max(8, min(50, len(SEARCH_QUERIES) * max(1, max_per_query))),
         depth="standard",
-        search_context_size="high",
+        search_context_size="low",
     )
     rows = []
     for item in result.get("resources", []):
@@ -296,6 +296,7 @@ def run_topic_scout(repo_root: Path, *, max_results: int = 5) -> dict:
                         "target_runtime_minutes": 25,
                         "narration_words_per_minute": 145,
                         "source_urls": candidate["source_urls"],
+                        "discovery_evidence": candidate["discovery_evidence"],
                         "source_discovery_score": candidate["overall_score"],
                         "source_discovery_dimensions": candidate["scores"],
                         "output_dir": f"reports/projects/{project_id}",
