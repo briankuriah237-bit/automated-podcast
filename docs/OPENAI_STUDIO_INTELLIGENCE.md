@@ -59,9 +59,22 @@ The workflows need the `OPENAI_API_KEY` repository secret. Without it, the model
 
 ## What video learning currently means
 
-The daily collector currently reads public YouTube search metadata: title, channel, publication date, duration, public view/like/comment counts when exposed, URLs and repeated-snapshot view changes. It does **not** download competitor video/audio, transcribe full videos, inspect every frame or analyse complete scripts. It also does not have access to private channel impressions, CTR, audience retention, watch time or demographics. The OpenAI learning report must not claim those inputs were measured.
+The daily collector still reads public YouTube search metadata. The owner-submitted Research Inbox adds a separate, bounded review path: up to eight public channel/video entries, English captions where available for up to five, public article/PDF text and up to six public YouTube thumbnail images analysed by OpenAI vision. It does **not** download competitor video/audio streams, inspect every video frame or claim full-channel coverage. X/Twitter may block anonymous collection; a public excerpt can be supplied in the form. It has no access to private channel impressions, CTR, audience retention, watch time or demographics. The assessment must not claim those inputs were measured.
 
 Public news/search sources are collected as leads, not verified facts. Material claims still require the separate source-retrieval, provenance, date, primary-record and corroboration process. Discovered tools, software, datasets and creative assets are not automatically installed or licensed.
+
+
+## Owner-submitted Research Inbox and project prompts
+
+The public issue form at .github/ISSUE_TEMPLATE/research-submission.yml accepts public channel/video/article/X/tutorial URLs and short public notes. The issue-triggered workflow processes owner-submitted issues only. Because the repository is public, private or confidential material must not be submitted.
+
+The extractor is tools/research_inbox.py. It stores source metadata and hashes, but not full article text or raw video transcripts. OpenAI GPT-6.2 Sol assesses the niche, audience promise, topic selection, storytelling, retention, visual language and title/thumbnail principles. Public YouTube thumbnail references are passed as low-detail image inputs. A derived competitor profile and candidate technique playbook are stored under research/library/. Suggested code/workflow changes go through the guarded self-improvement agent; they are not accepted merely because a model recommended them.
+
+For film-specific instructions, use projects/<project-id>/manifest.json. The creative_brief, competitor_reference_urls, competitor_profile_path, thumbnail_brief and visual_style_preferences fields are passed into the research/story/script/visual/sound/thumbnail planning stages. The thumbnail director creates three original design concepts and a recommended generation prompt.
+
+Actual thumbnail image generation is a separate opt-in using the OpenAI Images API. It is limited to one low-quality 16:9 image per manually dispatched project run, with a configured USD 0.05 ceiling. It is disabled by default. The generated image and usage report are added to the Runpod-ready handoff.
+
+The current project workflow creates research/script/verification/production artifacts and a checksummed Runpod-ready ZIP. It does not yet dispatch a GPU render job to Runpod or create the final MP4. That dispatch remains a separate integration and requires funded-account acceptance testing. No Runpod resource is created by this workflow.
 
 ## Deployment state and limits
 
