@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from tools.free_model_brain import FreeModelBrain
+from tools.openai_studio_brain import OpenAIStudioBrain
 from tools.source_verification import fetch_source, verify_claims_with_brain
 from tools.documentary_output_qc import run_documentary_qc
 from tools.production_handoff import build_handoff
@@ -27,7 +27,7 @@ STAGE_ROLES = {
     "audio_plan": ("sound_editor", "Review the audio plan and return JSON keys: decision, revised_audio_plan, mix_targets, narration_risks, sound_design_notes, acceptance_tests."),
 }
 
-def create_project_research_plan(manifest: dict, brain: FreeModelBrain) -> dict:
+def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain) -> dict:
     title = str(manifest.get("title") or "").strip()
     topic = str(manifest.get("topic") or title).strip()
     if not topic:
@@ -49,6 +49,10 @@ def create_project_research_plan(manifest: dict, brain: FreeModelBrain) -> dict:
             "time_period": manifest.get("time_period"),
             "known_people_or_entities": manifest.get("known_people_or_entities", [])[:20],
             "seed_urls": manifest.get("source_urls", [])[:12],
+            "creative_brief": manifest.get("creative_brief"),
+            "competitor_reference_urls": manifest.get("competitor_reference_urls", [])[:8],
+            "competitor_profile": manifest.get("_competitor_profile", {}),
+            "thumbnail_brief": manifest.get("thumbnail_brief"),
         },
         max_output_tokens=1500,
         temperature=0.15,
@@ -242,7 +246,7 @@ def _source_context(sources: list[dict], limit: int = 8, excerpt_chars: int = 10
 
 
 def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Path,
-                            brain: FreeModelBrain, existing_outline: str | None = None) -> dict:
+                            brain: OpenAIStudioBrain, existing_outline: str | None = None) -> dict:
     title = str(manifest.get("title") or manifest.get("topic") or "").strip()
     target_minutes = float(manifest.get("target_runtime_minutes", 25))
     target_words = int(target_minutes * float(manifest.get("narration_words_per_minute", 145)))
@@ -268,6 +272,11 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
             "target_script_words": target_words,
             "sources": source_context,
             "existing_outline": (existing_outline or "")[:5000],
+            "creative_brief": manifest.get("creative_brief"),
+            "competitor_reference_urls": manifest.get("competitor_reference_urls", [])[:8],
+            "competitor_profile": manifest.get("_competitor_profile", {}),
+            "thumbnail_brief": manifest.get("thumbnail_brief"),
+            "visual_style_preferences": manifest.get("visual_style_preferences"),
         },
         max_output_tokens=1800,
         temperature=0.2,
@@ -340,6 +349,9 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
                 "section_count": len(sections),
                 "target_words": section["target_words"],
                 "sources": context_sources,
+                "creative_brief": manifest.get("creative_brief"),
+                "competitor_profile": manifest.get("_competitor_profile", {}),
+                "visual_style_preferences": manifest.get("visual_style_preferences"),
             },
             max_output_tokens=1200,
             temperature=0.25,
@@ -379,6 +391,9 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
             "runtime_minutes": target_minutes,
             "outline": outline,
             "script_sections": [{"title": section["title"], "purpose": section["purpose"], "source_ids": section["source_ids"]} for section in sections],
+            "creative_brief": manifest.get("creative_brief"),
+            "competitor_profile": manifest.get("_competitor_profile", {}),
+            "visual_style_preferences": manifest.get("visual_style_preferences"),
             "source_register": [
                 {key: source.get(key) for key in ("source_id", "title", "author", "publisher_host",
                                                     "publication_date", "source_type_hint", "url")}
@@ -395,6 +410,8 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
             "title": title,
             "runtime_minutes": target_minutes,
             "tone": manifest.get("tone", "serious investigative journalism"),
+            "creative_brief": manifest.get("creative_brief"),
+            "competitor_profile": manifest.get("_competitor_profile", {}),
             "script_word_count": script_words,
             "outline": {"working_title": outline.get("working_title"), "sections": sections},
         },
@@ -407,10 +424,31 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
         _save_json(output_root / "visual_plan_candidate.json", visual_data)
     if audio_result.status == "completed" and audio_result.data:
         _save_json(output_root / "audio_plan_candidate.json", audio_result.data)
-    usage = [outline_result.usage, visual_result.usage, audio_result.usage]
+    thumbnail_result = brain.call_json(
+        "thumbnail_director",
+        "Create three original high-CTR documentary thumbnail concepts, each with a distinct composition. Return JSON keys: concepts (array of concept_id, concept_name, focal_subject, composition, background, colour_palette, typography, exact_short_text, emotional_question, supporting_visuals, contrast_strategy, mobile_legibility, title_pairing, generation_prompt, accuracy_and_rights_checks), recommended_concept_id, final_title_options, thumbnail_quality_checks. Use the supplied story, verified source context, creative brief and thumbnail brief. Study competitor references only for high-level category conventions; do not copy a recognisable layout, image, wording, colours as a signature, logo or other distinctive expression. Do not depict unverified events or imply evidence that is not in the story. Keep wording short and legible at mobile size.",
+        {
+            "title": title,
+            "thumbnail_brief": manifest.get("thumbnail_brief"),
+            "creative_brief": manifest.get("creative_brief"),
+            "competitor_profile": manifest.get("_competitor_profile", {}),
+            "visual_style_preferences": manifest.get("visual_style_preferences"),
+            "outline": outline,
+            "script_opening": script_text[:2200],
+            "script_ending": script_text[-1200:],
+            "source_register": source_context[:5],
+        },
+        max_output_tokens=1800,
+        temperature=0.2,
+    )
+    if thumbnail_result.status == "completed" and thumbnail_result.data:
+        thumbnail_data = thumbnail_result.data
+        thumbnail_data["status"] = "candidate_design_spec_not_rendered_image"
+        _save_json(output_root / "thumbnail_concept_candidate.json", thumbnail_data)
+    usage = [outline_result.usage, visual_result.usage, audio_result.usage, thumbnail_result.usage]
     usage.extend(item.get("usage") for item in section_results if item.get("usage"))
     return {
-        "status": "completed" if script_status == "completed" and visual_result.status == "completed" and audio_result.status == "completed" else "partial",
+        "status": "completed" if script_status == "completed" and visual_result.status == "completed" and audio_result.status == "completed" and thumbnail_result.status == "completed" else "partial",
         "outline_status": "completed",
         "script_status": script_status,
         "script_word_count": script_words,
@@ -420,6 +458,8 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
         "section_results": section_results,
         "visual_plan_status": visual_result.status,
         "audio_plan_status": audio_result.status,
+        "thumbnail_concept_status": thumbnail_result.status,
+        "thumbnail_concept_path": str(output_root / "thumbnail_concept_candidate.json"),
         "outline_path": str(output_root / "story_outline_candidate.json"),
         "script_path": str(output_root / "script_draft_candidate.md"),
         "visual_plan_path": str(output_root / "visual_plan_candidate.json"),
@@ -502,7 +542,7 @@ def _split_text(text: str, max_chars: int, overlap: int = 180) -> list[str]:
     return chunks
 
 
-def extract_claims_from_script(script: str, brain: FreeModelBrain) -> dict:
+def extract_claims_from_script(script: str, brain: OpenAIStudioBrain) -> dict:
     chunks = _split_text(script, max_chars=4200, overlap=200)
     all_claims = []
     seen_claims = set()
@@ -597,7 +637,7 @@ def _merge_stage_reviews(stage: str, reviews: list[dict]) -> dict:
     return merged
 
 
-def _stage_review(stage: str, text: str, context: dict, brain: FreeModelBrain, purpose: str) -> dict:
+def _stage_review(stage: str, text: str, context: dict, brain: OpenAIStudioBrain, purpose: str) -> dict:
     role, task = STAGE_ROLES[stage]
     chunk_size = 4200 if stage == "script" else 6000
     chunks = _split_text(text, max_chars=chunk_size, overlap=160)
@@ -642,7 +682,7 @@ def _stage_review(stage: str, text: str, context: dict, brain: FreeModelBrain, p
         "usage": usage,
     }
 
-def create_improvement_plan(results: dict, brain: FreeModelBrain) -> dict:
+def create_improvement_plan(results: dict, brain: OpenAIStudioBrain) -> dict:
     task = (
         "Convert the run evidence into an autonomous repair and learning plan. Return JSON keys: "
         "priority_findings, hypotheses, repair_actions, benchmark_plan, rollback_plan, blocked_actions. "
@@ -685,7 +725,7 @@ def generate_missing_production_plans(
     manifest: dict,
     sources: list[dict],
     output_root: Path,
-    brain: FreeModelBrain,
+    brain: OpenAIStudioBrain,
     *,
     need_outline: bool,
     need_visual_plan: bool,
@@ -836,7 +876,15 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
                             "rights_status", "permission_scope", "attribution", "acquired_at"],
             )
             writer.writeheader()
-    brain = FreeModelBrain()
+    profile_path = safe_project_path(workspace, manifest.get("competitor_profile_path"))
+    if profile_path and profile_path.is_file():
+        try:
+            manifest["_competitor_profile"] = _read_json(profile_path, default={}) or {}
+        except (OSError, json.JSONDecodeError):
+            manifest["_competitor_profile"] = {}
+    else:
+        manifest["_competitor_profile"] = {}
+    brain = OpenAIStudioBrain()
     report: dict[str, Any] = {
         "project_id": project_id,
         "title": manifest.get("title"),
@@ -907,6 +955,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     story_outline_path = existing_project_file("story_outline_path")
     visual_plan_path = existing_project_file("visual_plan_path")
     audio_plan_path = existing_project_file("audio_plan_path")
+    thumbnail_concept_path = existing_project_file("thumbnail_concept_path")
     supplied_outline = _read_text(story_outline_path)
 
     generated_artifacts = {"status": "not_needed", "generated_artifacts": []}
@@ -1153,6 +1202,11 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     _copy_handoff_artifact(story_outline_path, output_root / "story_outline_candidate.json", structured_json=True)
     _copy_handoff_artifact(visual_plan_path, output_root / "visual_plan_candidate.json", structured_json=True)
     _copy_handoff_artifact(audio_plan_path, output_root / "audio_plan_candidate.json", structured_json=True)
+    thumbnail_concept_path = thumbnail_concept_path or (
+        safe_project_path(workspace, generated_artifacts["thumbnail_concept_path"])
+        if generated_artifacts.get("thumbnail_concept_path") else None
+    )
+    _copy_handoff_artifact(thumbnail_concept_path, output_root / "thumbnail_concept_candidate.json", structured_json=True)
     _copy_handoff_artifact(rights_path, output_root / "asset_rights_register_template.csv")
 
     # Build a portable, checksummed production handoff for a separately funded GPU worker.
