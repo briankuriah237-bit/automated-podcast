@@ -216,7 +216,13 @@ class OpenAIStudioBrain:
             try:
                 parsed = urlsplit(str(raw_url))
                 host = (parsed.hostname or "").lower().rstrip(".")
-                if (parsed.scheme == "https" and host == "i.ytimg.com"
+                is_youtube_thumbnail = host == "i.ytimg.com"
+                is_github_attachment = (
+                    (host == "github.com" and parsed.path.startswith("/user-attachments/"))
+                    or (host in {"user-images.githubusercontent.com", "private-user-images.githubusercontent.com"}
+                        and parsed.path.startswith("/"))
+                )
+                if (parsed.scheme == "https" and (is_youtube_thumbnail or is_github_attachment)
                         and not parsed.username and not parsed.password
                         and str(raw_url) not in approved_images):
                     approved_images.append(str(raw_url))

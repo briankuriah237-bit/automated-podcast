@@ -95,19 +95,22 @@ class OpenAIStudioBrainTests(unittest.TestCase):
             "usage": {"input_tokens": 500, "output_tokens": 30},
         }
         thumbnail = "https://i.ytimg.com/vi/example/hqdefault.jpg"
+        uploaded_image = "https://github.com/user-attachments/assets/ab12cd34"
         with patch("tools.openai_studio_brain.urlopen", return_value=FakeHTTPResponse(payload)) as send:
             brain = OpenAIStudioBrain(api_key="test")
             result = brain.call_json(
                 "competitor_channel_analyst", "Study competitor packaging", {"videos": []},
-                image_urls=[thumbnail, "https://attacker.example/image.jpg"],
+                image_urls=[thumbnail, uploaded_image, "https://attacker.example/image.jpg"],
             )
         self.assertEqual(result.status, "completed")
         request_body = json.loads(send.call_args.args[0].data.decode("utf-8"))
         content = request_body["input"][0]["content"]
         image_parts = [part for part in content if part["type"] == "input_image"]
-        self.assertEqual(len(image_parts), 1)
+        self.assertEqual(len(image_parts), 2)
         self.assertEqual(image_parts[0]["image_url"], thumbnail)
+        self.assertEqual(image_parts[1]["image_url"], uploaded_image)
         self.assertEqual(image_parts[0]["detail"], "low")
+        self.assertEqual(image_parts[1]["detail"], "low")
 
     def test_health_exposes_openai_readiness_and_compatibility_usage(self):
         brain = OpenAIStudioBrain(api_key="test")
