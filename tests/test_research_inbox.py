@@ -1,8 +1,11 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from tools.research_inbox import (
     PageParser, _urls, canonical_url, parse_issue_body,
-    github_attachment_url, extract_github_attachment_urls, sniff_attachment_kind,
+    github_attachment_url, extract_github_attachment_urls, sniff_attachment_kind, process_issue,
 )
 
 
@@ -84,6 +87,24 @@ class ResearchInboxParsingTests(unittest.TestCase):
         self.assertEqual(sniff_attachment_kind(b"%PDF-1.7\n", "application/octet-stream", "scan.bin"), "pdf")
         self.assertEqual(sniff_attachment_kind(b"\x89PNG\r\n\x1a\nrest", "application/octet-stream", "upload.bin"), "image")
         self.assertEqual(sniff_attachment_kind(b"not a real image", "application/octet-stream", "fake.png"), "")
+
+
+    def test_attachment_only_request_waits_without_calling_openai(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            event_path = Path(tmp) / "event.json"
+            event_path.write_text(json.dumps({
+                "issue": {
+                    "number": 47,
+                    "body": "<!-- research-inbox -->\n### Material type\nPDF or image attachment (upload after submitting)\n### Public source URL(s)\n_No response_",
+                },
+                "comments": [],
+                "repository_owner": "briankuriah237-bit",
+            }), encoding="utf-8")
+            result = process_issue(event_path, Path(tmp) / "reports")
+            self.assertEqual(result["status"], "awaiting_attachment")
+            self.assertIsNone(result["openai_usage"])
+            report = (Path(tmp) / "reports" / "47" / "assessment.md").read_text(encoding="utf-8")
+            self.assertIn("drag a PDF or image", report)
 
 
 if __name__ == "__main__":
