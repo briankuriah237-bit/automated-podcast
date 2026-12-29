@@ -2,13 +2,13 @@
 
 **Code home:** https://github.com/briankuriah237-bit/automated-podcast
 
-This repository is the permanent code home and automation control plane for the US Investigative Documentary Studio. It is not a hosted website. GitHub-hosted CPU runners operate the free research, package audit and safe-maintenance loop. Runpod is reserved for separately approved GPU experiments; it is not required for ordinary research or source audits.
+This repository is the permanent code home and automation control plane for the US Investigative Documentary Studio. It is not a hosted website. GitHub Actions orchestrates the pipeline and runs package audits and the local three-model brain. **OpenAI Responses API web search is now the documentary research provider** for capability research, topic discovery and project source discovery. Runpod is reserved for separately approved GPU production.
 
 ## Continuous research, audit and learning
 
 The **Continuous Documentary Research, Audit and Learning** workflow runs daily at 04:23 UTC (07:23 East Africa Time), and can be started manually from GitHub Actions.
 
-The engine is version 2.0.0 at `tools/continuous_improvement_engine.py`. See the [v2 implementation status and remaining gaps](docs/ENGINE_V2_IMPLEMENTATION_STATUS.md) for the current evidence and validation state. Its remit is intentionally broad across the entire documentary production chain:
+The research/audit engine is version 3.0.0 at `tools/continuous_improvement_engine.py`; web research is provided by `tools/openai_research_engine.py`. See the [v2 implementation status and remaining gaps](docs/ENGINE_V2_IMPLEMENTATION_STATUS.md) for the current evidence and validation state. Its remit is intentionally broad across the entire documentary production chain:
 
 - Investigative research, primary records, court filings, public archives, source verification and evidence provenance.
 - Story originality, audience demand, competitive positioning and narrative structure.
@@ -21,13 +21,13 @@ The engine is version 2.0.0 at `tools/continuous_improvement_engine.py`. See the
 - YouTube publishing, accessibility, metadata, policy and monetization.
 - Analytics, retention learning, backups, reproducibility, security and incident recovery.
 
-It searches public web and news indexes, samples public YouTube metadata without downloading media, deduplicates source URLs, scores leads with explainable heuristic components, captures per-query failures, compares repeated public-count observations, audits the studio ZIP inventory and stage capability indicators, and writes a prioritized improvement backlog. Static capability matches are explicitly not treated as functional proof.
+It uses OpenAI's Responses API with the required `web_search` tool to find documentary research evidence and production techniques. Only URLs returned in the API's web-search source list are accepted as research leads. It deduplicates and scores these leads, samples public YouTube metadata without downloading media, compares repeated public-count observations, audits the studio ZIP inventory and stage capability indicators, and writes a prioritized improvement backlog. Static capability matches are explicitly not treated as functional proof.
 
 Reports are committed to `reports/continuous-improvement/`. They include public research leads, competitor snapshots, package inventory/audit, run diagnostics, and improvement priorities. A zero-result competitor collection is now explicitly marked as failed/degraded; it is not interpreted as evidence that no competitors exist.
 
 ## Free three-model AI brain
 
-The project orchestrator and guarded self-improvement agent use three pinned local GGUF models through llama.cpp: **Qwen2.5-7B** (research planning and structured work), **Qwen2.5-14B** (creative direction and script/visual/audio reviews), and **DeepSeek-R1-Distill-Qwen-7B** (evidence checking and skeptical technical review). They load one at a time on a free public GitHub-hosted CPU runner. No paid model API, Runpod AI endpoint or Runpod API key is used by the default brain. The daily research workflow now calls all three in sequence for a cooperative audit of all twelve production stages. DeepSeek makes the first claim assessment and Qwen 7B independently challenges it; disagreements block the claim.
+The local studio brain still uses three pinned GGUF models through llama.cpp: **Qwen2.5-7B** (structured planning and systems analysis), **Qwen2.5-14B** (creative direction and script/visual/audio reviews), and **DeepSeek-R1-Distill-Qwen-7B** (skeptical technical and evidence review). They load one at a time on a free public GitHub-hosted CPU runner. **OpenAI models now perform external web research**: GPT-6.2 Sol handles standard discovery and GPT-6.3 Astra handles deep documentary investigations. The local three-model brain remains responsible for creative reviews, workflow reasoning and independent critique. DeepSeek makes the first claim assessment and Qwen 7B independently challenges it; disagreements block the claim.
 
 The autonomous topic scout runs weekly, researches candidate US investigative stories and only selects a project when source diversity, an official-record lead, originality and evidence-feasibility thresholds pass. It creates a project manifest and starts the autonomous project workflow. That project brain gathers public source leads, drafts story/script/visual/audio candidates, checks claims against retrieved source text and performs final-output QC when a rendered video is supplied. The daily AI engineer reads the latest three-model assessment and its own persistent improvement history, proposes a small code improvement across research, source verification, orchestration, media QC, topic scouting or production handoff, adds a regression test, runs the full suite and static security checks, then requires independent DeepSeek and Qwen 14B approval before committing a patch. Rejections and test failures are recorded so the next cycle can avoid repeating the same failed proposal.
 
@@ -35,7 +35,7 @@ See [Free AI Brain deployment details](docs/FREE_AI_BRAIN.md) and [Autonomous st
 
 **Start a documentary:** copy `projects/example/manifest.template.json` to `projects/<project-id>/manifest.json`, fill its title/topic and optional seed URLs, then commit it. The [Autonomous Documentary Project workflow](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-documentary-project.yml) starts automatically. You can also dispatch it manually with the manifest path.
 
-**Measured free-model performance:** the latest pinned-model [Free AI Brain CPU benchmark](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52281639896) passed for all three models. Measured speeds on one public GitHub runner: Qwen 7B **0.637 tokens/sec**, Qwen 14B **0.337 tokens/sec**, DeepSeek 7B **4.341 tokens/sec**. They loaded sequentially and returned valid JSON; total smoke test time was **204.74 seconds**, with $0 inference cost.
+**Measured local-model performance:** the latest pinned-model [Free AI Brain CPU benchmark](https://github.com/briankuriah237-bit/automated-podcast/actions/runs/52281639896) passed for all three models. Measured speeds on one public GitHub runner: Qwen 7B **0.637 tokens/sec**, Qwen 14B **0.337 tokens/sec**, DeepSeek 7B **4.341 tokens/sec**. They loaded sequentially and returned valid JSON; total smoke test time was **204.74 seconds**, with $0 local inference cost.
 
 **Start an autonomous weekly story search:** the [Autonomous Weekly Documentary Topic Scout](https://github.com/briankuriah237-bit/automated-podcast/actions/workflows/autonomous-topic-scout.yml) runs Monday at 07:50 Kenya time. It searches for source-rich stories and, if one passes the provisional quality checks, automatically starts a complete project research/script/evidence/production-planning run. It can also be started manually from the workflow page.
 
@@ -59,7 +59,7 @@ This provides autonomous discovery and safe maintenance without allowing an unre
 
 ## Compute, cost and access
 
-The daily discovery loop and the three-model brain run on free public GitHub-hosted CPU runners; local model inference has no API token charge. CPU speed, available disk/RAM, public-search rate limits, workflow duration and GitHub service limits still apply. The brain downloads and runs one GGUF model at a time. The live CPU smoke test measured Qwen 7B at 2.282 tokens/sec, Qwen 14B at 1.028 tokens/sec and DeepSeek 7B at 7.146 tokens/sec; all returned valid JSON in 204.74 seconds total. No system can promise unlimited processing, unlimited free search or unrestricted reasoning.
+GitHub-hosted CPU runners execute orchestration and the local three-model brain; those local model calls have no per-token API charge. OpenAI web research is a separate paid API service: current standard rates are **$2 per 1M input tokens and $10 per 1M output tokens for GPT-6.2 Sol**, and **$8/$40 per 1M tokens for GPT-6.3 Astra**. Built-in web search costs **$10 per 1,000 search calls**, plus search-content tokens billed at the model rate. These rates are usage-based and can change. The workflows require both an `OPENAI_API_KEY` Actions secret and `OPENAI_RESEARCH_ENABLED=true` Actions variable before they can make requests; otherwise they stop without an API call. A per-process call cap is also configured. It is not a global monthly spend cap, so set a hard usage limit in the OpenAI Platform before enabling. <https://platform.openai.com/pricing>
 
 The **GPU Research — Read-only Balance Check** workflow is manual only. If the optional `RUNPOD_API_KEY` secret is configured, it can read the Runpod prepaid balance. It cannot create Pods, endpoints, volumes or any other billable resource. A balance increase alone never starts a paid workload. No Runpod resource may be created without separate explicit approval.
 
