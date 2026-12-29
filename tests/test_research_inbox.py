@@ -1,6 +1,6 @@
 import unittest
 
-from tools.research_inbox import ArticleParser, _field, _urls, canonical_url, parse_issue_body
+from tools.research_inbox import PageParser, _urls, canonical_url, parse_issue_body
 
 
 class ResearchInboxParsingTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class ResearchInboxParsingTests(unittest.TestCase):
         self.assertEqual(canonical_url("http://example.com/a"), "http://example.com/a")
 
     def test_page_parser_ignores_script_and_extracts_title_and_text(self):
-        parser = ArticleParser()
+        parser = PageParser()
         parser.feed(
             '<html><head><title>Example Article</title>'
             '<meta property="article:published_time" content="2026-01-02"></head>'
