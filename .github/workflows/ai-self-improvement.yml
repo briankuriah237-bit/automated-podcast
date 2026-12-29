@@ -83,11 +83,13 @@ jobs:
           python -m tools.guarded_self_improvement \
             --root . \
             --findings reports/continuous-improvement/improvement_backlog.json \
-            --report reports/ai-brain/self_improvement_run.json
+            --report reports/ai-brain/self_improvement_run.current.json
           ENGINE_EXIT=$?
           set -e
-          if [ ! -f reports/ai-brain/self_improvement_run.json ]; then
-            printf '%s\n' '{"status":"engine_failed_before_report","error":"Self-improvement process exited before writing its run report."}' > reports/ai-brain/self_improvement_run.json
+          if [ -f reports/ai-brain/self_improvement_run.current.json ]; then
+            mv reports/ai-brain/self_improvement_run.current.json reports/ai-brain/self_improvement_run.json
+          else
+            printf '%s\\n' '{"status":"engine_failed_before_report","error":"Self-improvement process exited before writing its run report."}' > reports/ai-brain/self_improvement_run.json
           fi
           STATUS=$(python -c "import json; print(json.load(open('reports/ai-brain/self_improvement_run.json'))['status'])")
           echo "status=$STATUS" >> "$GITHUB_OUTPUT"
