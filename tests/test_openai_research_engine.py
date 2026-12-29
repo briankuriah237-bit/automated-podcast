@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -74,13 +75,23 @@ class OpenAIResearchEngineTests(unittest.TestCase):
     def setUp(self):
         self.env = mock.patch.dict(os.environ, {
             "OPENAI_RESEARCH_ENABLED": "true",
-            "OPENAI_RESEARCH_MODEL": "gpt-6.2-sol",
+            "OPENAI_PAID_SEARCH_APPROVED": "true",
+            "OPENAI_DEEP_MODEL_APPROVED": "true",
+            "OPENAI_RESEARCH_MODEL": "gpt-6-luna",
             "OPENAI_DEEP_RESEARCH_MODEL": "gpt-6.3-astra",
+            "OPENAI_MAX_REQUEST_BUDGET_USD": "0.50",
+            "OPENAI_RESEARCH_BUDGET_USD": "1.00",
         }, clear=False)
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.cache_file = os.path.join(self.tempdir.name, "cache.json")
+        self.cache_env = mock.patch.dict(os.environ, {"OPENAI_RESEARCH_CACHE_PATH": self.cache_file}, clear=False)
         self.env.start()
+        self.cache_env.start()
 
     def tearDown(self):
+        self.cache_env.stop()
         self.env.stop()
+        self.tempdir.cleanup()
 
     def test_disabled_by_default_makes_no_request(self):
         with mock.patch.dict(os.environ, {"OPENAI_RESEARCH_ENABLED": "false"}, clear=False):
@@ -98,13 +109,29 @@ class OpenAIResearchEngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "blocked_missing_api_key")
         call.assert_not_called()
 
+    def test_paid_search_requires_explicit_approval(self):
+        with mock.patch.dict(os.environ, {"OPENAI_PAID_SEARCH_APPROVED": "false"}, clear=False):
+            engine = research.OpenAIResearchEngine(api_key="sk-test")
+            with mock.patch.object(research, "urlopen") as call:
+                result = engine.research("Search for documentary sources")
+        self.assertEqual(result["status"], "blocked_paid_search_approval_required")
+        call.assert_not_called()
+
+    def test_expensive_deep_model_requires_separate_approval(self):
+        with mock.patch.dict(os.environ, {"OPENAI_DEEP_MODEL_APPROVED": "false"}, clear=False):
+            engine = research.OpenAIResearchEngine(api_key="sk-test")
+            with mock.patch.object(research, "urlopen") as call:
+                result = engine.research("Investigate a complex case", depth="deep")
+        self.assertEqual(result["status"], "blocked_deep_model_approval_required")
+        call.assert_not_called()
+
     def test_search_payload_uses_responses_web_search_and_standard_model(self):
         engine = research.OpenAIResearchEngine(api_key="sk-test")
         fake = _FakeResponse(_response_payload())
         with mock.patch.object(research, "urlopen", return_value=fake) as call:
             result = engine.research("Find official SEC filings", depth="standard")
         self.assertEqual(result["status"], "completed")
-        self.assertEqual(result["model"], "gpt-6.2-sol")
+        self.assertEqual(result["model"], "gpt-6-luna")
         self.assertEqual(result["search_call_count"], 1)
         self.assertEqual(len(result["sources"]), 1)
         self.assertEqual(result["data"]["resources"][0]["title"], "SEC filing")
@@ -114,6 +141,27 @@ class OpenAIResearchEngineTests(unittest.TestCase):
         self.assertEqual(payload["tool_choice"], "required")
         self.assertIn("web_search_call.action.sources", payload["include"])
         self.assertFalse(payload["store"])
+        self.assertEqual(payload["max_tool_calls"], 2)
+        self.assertEqual(payload["tools"][0]["search_context_size"], "low")
+
+    def test_cached_research_is_reused_without_an_api_request(self):
+        engine = research.OpenAIResearchEngine(api_key="sk-test")
+        with mock.patch.object(research, "urlopen", return_value=_FakeResponse(_response_payload())) as first_call:
+            first = engine.research("Find official SEC filings for cache test")
+        self.assertFalse(first["cache_hit"])
+        self.assertTrue(os.path.isfile(self.cache_file))
+        cached_engine = research.OpenAIResearchEngine(api_key="")
+        with mock.patch.dict(os.environ, {
+            "OPENAI_RESEARCH_ENABLED": "false",
+            "OPENAI_PAID_SEARCH_APPROVED": "false",
+        }, clear=False):
+            with mock.patch.object(research, "urlopen") as cached_call:
+                second = cached_engine.research("Find official SEC filings for cache test")
+        self.assertEqual(second["status"], "completed")
+        self.assertTrue(second["cache_hit"])
+        self.assertEqual(second["estimated_cost_usd"], 0.0)
+        cached_call.assert_not_called()
+        self.assertEqual(first_call.call_count, 1)
 
     def test_deep_research_routes_to_astra_with_high_reasoning(self):
         engine = research.OpenAIResearchEngine(api_key="sk-test")
@@ -182,11 +230,11 @@ class OpenAIResearchEngineTests(unittest.TestCase):
 
     def test_standard_model_cost_estimate_includes_search_call(self):
         estimate = research._estimated_cost(
-            "gpt-6.2-sol",
+            "gpt-6-luna",
             {"input_tokens": 1_000_000, "output_tokens": 1_000_000},
             100,
         )
-        self.assertEqual(estimate, 13.0)
+        self.assertEqual(estimate, 1.6)
 
     def test_source_url_validator_rejects_non_https_and_credentials(self):
         self.assertIsNone(research.canonical_public_url("http://example.com/source"))
