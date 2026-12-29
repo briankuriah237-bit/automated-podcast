@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Autonomous weekly documentary-topic scout using free public search + Qwen 7B.
+"""Autonomous weekly documentary-topic scout using OpenAI web research + local editorial review.
 
 Only creates a project manifest when a story has enough distinct public source
 leads, a defensible original angle, and a high provisional evidence-feasibility
@@ -33,83 +33,52 @@ SEARCH_QUERIES = [
 ]
 
 def _search_public_results(max_per_query: int = 5, pause: float = 0.15) -> dict:
-    try:
-        from ddgs import DDGS
-        client = DDGS()
-    except Exception as exc:
-        return {"status": "provider_unavailable", "results": [], "errors": [str(exc)[:400]], "outcomes": []}
-    results = {}
-    errors, outcomes = [], []
-    with client:
-        for query in SEARCH_QUERIES:
-            rows, used = [], None
-            provider_failures = []
-            for backend in ("bing", "brave", "duckduckgo"):
-                try:
-                    attempt = list(client.text(query, max_results=max_per_query, region="us-en", backend=backend) or [])
-                    if attempt:
-                        rows, used = attempt, backend
-                        break
-                except Exception as exc:
-                    if "no results found" not in str(exc).lower():
-                        provider_failures.append({
-                            "backend": backend,
-                            "error": f"{type(exc).__name__}: {str(exc)[:250]}",
-                        })
-            added = 0
-            for row in rows:
-                if not isinstance(row, dict):
-                    continue
-                raw_url = row.get("href") or row.get("url")
-                if not raw_url:
-                    continue
-                try:
-                    url = validate_public_url(str(raw_url))
-                except Exception:
-                    continue
-                host = urlsplit(url).hostname or ""
-                item = {
-                    "url": url,
-                    "host": host,
-                    "title": str(row.get("title") or "")[:350],
-                    "snippet": str(row.get("body") or row.get("description") or "")[:700],
-                    "query": query,
-                    "backend": used,
-                    "source_type_hint": "primary_or_official_candidate" if host.endswith(".gov") else "secondary_or_unknown",
-                }
-                prior = results.get(url)
-                if not prior or len(item["snippet"]) > len(prior["snippet"]):
-                    results[url] = item
-                added += 1
-            outcomes.append({
-                "query": query,
-                "status": "ok" if rows else "error" if provider_failures else "empty",
-                "result_count": len(rows),
-                "normalized_count": added,
-                "backend": used,
-            })
-            errors.extend({"query": query, **failure} for failure in provider_failures)
-            time.sleep(pause)
-    official = sorted(
-        [item for item in results.values() if item["source_type_hint"] == "primary_or_official_candidate"],
-        key=lambda item: (bool(item["snippet"]), len(item["snippet"])),
-        reverse=True,
+    """Discover real candidate sources through OpenAI Responses web search only."""
+    from tools.openai_research_engine import OpenAIResearchEngine
+
+    engine = OpenAIResearchEngine()
+    result = engine.research_sources(
+        {"topic_discovery": SEARCH_QUERIES},
+        max_results=max(8, min(50, len(SEARCH_QUERIES) * max(1, max_per_query))),
+        depth="standard",
+        search_context_size="high",
     )
-    secondary = sorted(
-        [item for item in results.values() if item["source_type_hint"] != "primary_or_official_candidate"],
-        key=lambda item: (bool(item["snippet"]), len(item["snippet"])),
-        reverse=True,
-    )
-    # Keep a balanced sample: enough original-record leads, but also reporting
-    # that identifies specific events/companies rather than generic archives.
-    ordered = official[:10] + secondary[:20]
+    rows = []
+    for item in result.get("resources", []):
+        url = str(item.get("url") or "")
+        host = (urlsplit(url).hostname or "").lower()
+        host = host[4:] if host.startswith("www.") else host
+        if not url or not host:
+            continue
+        primary_candidate = (
+            host.endswith(".gov") or host.endswith(".edu")
+            or host in {"sec.gov", "archives.gov", "loc.gov", "congress.gov", "courtlistener.com"}
+        )
+        rows.append({
+            "url": url,
+            "host": host,
+            "title": str(item.get("title") or "")[:400],
+            "snippet": str(item.get("summary") or item.get("why_relevant") or "")[:1400],
+            "query": str(item.get("query") or "topic_discovery")[:300],
+            "source_type_hint": "primary_or_official_candidate" if primary_candidate else "independent_reporting_candidate",
+            "published": item.get("published"),
+            "provider": "openai_responses_web_search",
+        })
     return {
-        "status": "ok" if ordered else "degraded" if errors else "empty",
-        "results": ordered[:30],
-        "search_result_count": len(results),
-        "error_count": len(errors),
-        "errors": errors,
-        "outcomes": outcomes,
+        "status": result.get("status", "blocked_openai_research"),
+        "provider": "openai",
+        "model": result.get("model"),
+        "results": rows,
+        "resource_count": len(rows),
+        "search_call_count": result.get("search_call_count", 0),
+        "estimated_cost_usd": result.get("estimated_cost_usd", 0.0),
+        "usage": result.get("usage", {}),
+        "sources": result.get("sources", []),
+        "errors": [] if result.get("status") == "completed" else [{
+            "provider": "openai",
+            "error": result.get("reason") or result.get("error") or result.get("status"),
+        }],
+        "coverage_gaps": result.get("coverage_gaps", []),
     }
 
 def _load_history(path: Path) -> list[dict]:
@@ -201,7 +170,7 @@ def run_topic_scout(repo_root: Path, *, max_results: int = 5) -> dict:
     previous = _search_public_results(max_per_query=max_results)
     if len(previous.get("results", [])) < 8:
         report = {
-            "status": "blocked_insufficient_search_results",
+            "status": previous.get("status") if previous.get("status") != "completed" else "blocked_insufficient_search_results",
             "generated_at": generated_at.isoformat(timespec="seconds"),
             "search": previous,
             "project_manifest": None,
@@ -332,7 +301,7 @@ def run_topic_scout(repo_root: Path, *, max_results: int = 5) -> dict:
                         "output_dir": f"reports/projects/{project_id}",
                         "require_subtitles": True,
                         "deep_media_analysis": True,
-                        "autonomous_origin": "weekly_free_topic_scout",
+                        "autonomous_origin": "weekly_openai_research_topic_scout",
                     }
                     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
                     record = {
@@ -377,7 +346,7 @@ def main():
         "project_manifest": result.get("project_manifest"),
         "rejection_reason": result.get("rejection_reason"),
     }, indent=2))
-    return 0 if result["status"] in {"project_manifest_created", "no_candidate_passed", "blocked_insufficient_search_results"} else 2
+    return 0 if result["status"] in {"project_manifest_created", "no_candidate_passed", "blocked_insufficient_search_results", "blocked_disabled", "blocked_missing_api_key", "blocked_call_budget"} else 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
