@@ -29,8 +29,7 @@ STAGE_ROLES = {
     "audio_plan": ("sound_editor", "Review the audio plan and return JSON keys: decision, revised_audio_plan, mix_targets, narration_risks, sound_design_notes, acceptance_tests."),
 }
 
-def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain,
-                                 resource_library: dict | None = None) -> dict:
+def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain) -> dict:
     title = str(manifest.get("title") or "").strip()
     topic = str(manifest.get("topic") or title).strip()
     if not topic:
@@ -40,19 +39,8 @@ def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain,
         "Plan a rigorous US investigative documentary research sprint. Return JSON keys: "
         "central_question, candidate_angles (array), research_questions (array), "
         "primary_record_targets (array), research_queries (array of short search strings), "
-        "counter_evidence_queries (array), resource_research_queries (array of short search strings), "
-        "resource_assessment (object containing useful_resources [{resource_id,relevance_score,value_category,use_category}], "
-        "ignored_resources [{resource_id,reason_code}], coverage_gaps [strings], independent_research_required boolean), "
-        "Use only these value_category codes: documentary_evidence_lead, visual_reference, chronology, background_context, corroboration_lead, other. "
-        "Use only these use_category codes: develop_research_questions, visual_planning, story_context, fact_check_lead, exclude. "
-        "Use only these reason_code values: unrelated, duplicate, low_evidence_value, low_visual_value, unreadable, rights_or_provenance_unclear, outside_scope, other. "
-        "Never quote, reproduce or return private upload text or personal data in the assessment; only return IDs, numeric relevance and category codes. "
         "unresolved_unknowns (array), timeline_targets (array). "
-        "Before planning web searches, assess each Cloudflare R2 resource supplied in context. "
         "Use only items with clear subject relevance and distinct evidence or visual value; identify duplicates, weak, irrelevant or inaccessible items and explain why they add no value. "
-        "A user-uploaded item is an unverified lead, not a verified fact or a rights-cleared asset. Do not cite it as independently verified. Do not quote or reproduce private upload text in the assessment; return only resource IDs, a relevance score, and short category codes. "
-        "Generate resource_research_queries for material gaps, then ALWAYS perform independent online research for primary records, corroboration and counter-evidence, even if the library appears comprehensive. "
-        "Do not make web research conditional on the library being empty. Generate 6-10 distinct, high-yield queries. Prefer court records, regulators, SEC filings, "
         "government archives, congressional records, company filings and original interviews. "
         "Also search for independent reporting and credible counter-evidence. Never assume allegations are true.",
         {
@@ -67,13 +55,9 @@ def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain,
             "competitor_reference_urls": manifest.get("competitor_reference_urls", [])[:8],
             "competitor_profile": manifest.get("_competitor_profile", {}),
             "thumbnail_brief": manifest.get("thumbnail_brief"),
-            "user_resource_library": (resource_library or {}).get("context", [])[:24],
-            "resource_library_status": (resource_library or {}).get("status", "not_configured"),
-            "resource_library_rule": "The R2 library is optional supplementary material. Assess relevance; if an item adds no value, exclude it and fill the gap using independent discovery.",
         },
         max_output_tokens=1800,
         temperature=0.15,
-        image_data_urls=(resource_library or {}).get("image_data_urls", [])[:6],
     )
     if result.status != "completed" or not result.data:
         fallback = [
@@ -118,15 +102,6 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
     from tools.openai_research_engine import OpenAIResearchEngine
 
     queries = [str(item).strip() for item in research_plan.get("research_queries", [])[:10] if str(item).strip()]
-    resource_queries = research_plan.get("resource_research_queries", [])
-    if not isinstance(resource_queries, list):
-        resource_queries = []
-    for item in resource_queries[:5]:
-        query = str(item.get("query") if isinstance(item, dict) else item or "").strip()
-        if query and query.casefold() not in {value.casefold() for value in queries}:
-            queries.append(query)
-        if len(queries) >= 10:
-            break
     if not queries:
         topic = str(research_plan.get("topic") or "documentary topic")
         queries = [
@@ -398,9 +373,7 @@ def _source_context(sources: list[dict], limit: int = 8, excerpt_chars: int = 10
 
 
 def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Path,
-                            brain: OpenAIStudioBrain, existing_outline: str | None = None,
-                            resource_context: list[dict] | None = None,
-                            resource_image_data_urls: list[str] | None = None) -> dict:
+                            brain: OpenAIStudioBrain, existing_outline: str | None = None) -> dict:
     title = str(manifest.get("title") or manifest.get("topic") or "").strip()
     target_minutes = float(manifest.get("target_runtime_minutes", 25))
     target_words = int(target_minutes * float(manifest.get("narration_words_per_minute", 145)))
@@ -425,8 +398,6 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
             "target_runtime_minutes": target_minutes,
             "target_script_words": target_words,
             "sources": source_context,
-            "user_uploaded_resource_leads": resource_context or [],
-            "resource_handling_rule": "Use only items marked relevant by the resource assessment. They are supplementary and unverified; do not cite them as verified source IDs or state factual claims based on them without independent corroboration.",
             "existing_outline": (existing_outline or "")[:5000],
             "creative_brief": manifest.get("creative_brief"),
             "competitor_reference_urls": manifest.get("competitor_reference_urls", [])[:8],
@@ -436,7 +407,6 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
         },
         max_output_tokens=1800,
         temperature=0.2,
-        image_data_urls=(resource_image_data_urls or [])[:6],
     )
     if outline_result.status != "completed" or not outline_result.data:
         return {"status": "outline_failed", "error": outline_result.error, "generated_artifacts": []}
@@ -506,8 +476,6 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
                 "section_count": len(sections),
                 "target_words": section["target_words"],
                 "sources": context_sources,
-                "user_uploaded_resource_leads": resource_context or [],
-                "resource_handling_rule": "Treat uploaded files and their transcripts as unverified reference leads. They may suggest questions or context but are not source_ids and cannot replace primary evidence or independent corroboration.",
                 "creative_brief": manifest.get("creative_brief"),
                 "competitor_profile": manifest.get("_competitor_profile", {}),
                 "visual_style_preferences": manifest.get("visual_style_preferences"),
@@ -558,12 +526,9 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
                                                     "publication_date", "source_type_hint", "url")}
                 for source in source_context[:6]
             ],
-            "user_uploaded_visual_resources": resource_context or [],
-            "resource_rights_rule": "Uploaded visual files are not automatically licensed or cleared. Preserve their resource_id and require item-level rights review before use.",
         },
         max_output_tokens=1500,
         temperature=0.2,
-        image_data_urls=(resource_image_data_urls or [])[:6],
     )
     audio_result = brain.call_json(
         "sound_editor",
@@ -599,11 +564,9 @@ def draft_project_artifacts(manifest: dict, sources: list[dict], output_root: Pa
             "script_opening": script_text[:2200],
             "script_ending": script_text[-1200:],
             "source_register": source_context[:5],
-            "user_uploaded_visual_resources": resource_context or [],
         },
         max_output_tokens=1800,
         temperature=0.2,
-        image_data_urls=(resource_image_data_urls or [])[:6],
     )
     if thumbnail_result.status == "completed" and thumbnail_result.data:
         thumbnail_data = thumbnail_result.data
@@ -1050,7 +1013,6 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         manifest["_competitor_profile"] = {}
     brain = OpenAIStudioBrain()
     from tools.openai_research_engine import OpenAIResearchEngine
-    from tools.resource_library import ingest_resource_library, public_resource_index, select_relevant_resources
     research_engine = OpenAIResearchEngine(max_calls=2)
     report: dict[str, Any] = {
         "project_id": project_id,
@@ -1063,68 +1025,9 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "publishable": False,
     }
 
-    # 1. Inspect the private Cloudflare resource library before online discovery.
-    # Original files remain in R2; only bounded extracts, audio transcripts and
-    # compressed frame sheets are passed to the model for relevance assessment.
-    resource_cache_dir = workspace / "reports" / "resource-library-cache"
-    resource_library = ingest_resource_library(resource_cache_dir, project_id=project_id)
-    resource_index_path = output_root / "resource_library_index.json"
-    _save_json(resource_index_path, public_resource_index(resource_library))
-    report["stages"]["resource_library"] = {
-        "status": resource_library.get("status"),
-        "objects_discovered": resource_library.get("objects_discovered", 0),
-        "objects_processed": resource_library.get("objects_processed", 0),
-        "image_samples_sent_for_assessment": len(resource_library.get("image_data_urls", [])),
-        "transcription_usage": resource_library.get("transcription_usage", {}),
-        "error_count": len(resource_library.get("errors", [])),
-        "metadata_output": str(resource_index_path),
-        "originals_stay_in_cloudflare_r2": True,
-    }
-
-    # 2. OpenAI first assesses whether uploaded items add value, then plans
-    # independent searches to fill missing evidence and visual coverage.
-    research_plan = create_project_research_plan(manifest, brain, resource_library)
-    resource_assessment = research_plan.get("resource_assessment") if isinstance(research_plan.get("resource_assessment"), dict) else None
-    selected_resource_context, selected_resource_images = select_relevant_resources(resource_library, resource_assessment)
-    useful_resource_rows = resource_assessment.get("useful_resources", []) if resource_assessment else []
-    ignored_resource_rows = resource_assessment.get("ignored_resources", []) if resource_assessment else []
-    if not isinstance(useful_resource_rows, list):
-        useful_resource_rows = []
-    if not isinstance(ignored_resource_rows, list):
-        ignored_resource_rows = []
-    value_categories = {"documentary_evidence_lead", "visual_reference", "chronology", "background_context", "corroboration_lead", "other"}
-    use_categories = {"develop_research_questions", "visual_planning", "story_context", "fact_check_lead", "exclude"}
-    ignored_reason_codes = {"unrelated", "duplicate", "low_evidence_value", "low_visual_value", "unreadable", "rights_or_provenance_unclear", "outside_scope", "other"}
-    resource_assessment_output = {
-        "status": "assessed" if resource_assessment else "assessment_unavailable",
-        "useful_resources": [
-            {
-                "resource_id": str(item.get("resource_id") or "")[:80],
-                "relevance_score": item.get("relevance_score"),
-                "value_category": str(item.get("value_category") or "") if str(item.get("value_category") or "") in value_categories else "other",
-                "use_category": str(item.get("use_category") or "") if str(item.get("use_category") or "") in use_categories else "story_context",
-                "independent_verification_needed": True,
-            }
-            for item in useful_resource_rows[:20] if isinstance(item, dict)
-        ],
-        "ignored_resources": [
-            {
-                "resource_id": str(item.get("resource_id") or "")[:80],
-                "reason_code": str(item.get("reason_code") or "") if str(item.get("reason_code") or "") in ignored_reason_codes else "other",
-            }
-            for item in ignored_resource_rows[:20] if isinstance(item, dict)
-        ],
-        "coverage_gap_count": len(resource_assessment.get("coverage_gaps", []))
-        if resource_assessment and isinstance(resource_assessment.get("coverage_gaps"), list) else 0,
-        "selected_resource_ids": [item.get("resource_id") for item in selected_resource_context],
-        "independent_online_research_still_required": True,
-        "original_files_location": "private Cloudflare R2",
-        "privacy_note": "No original filenames, object keys, raw excerpts, transcript text, image data or free-form text derived from private uploads are stored in this public report.",
-    }
-    _save_json(output_root / "resource_library_assessment.json", resource_assessment_output)
-    report["stages"]["resource_library"]["assessment_status"] = resource_assessment_output["status"]
-    report["stages"]["resource_library"]["useful_resource_count"] = len(selected_resource_context)
-    report["stages"]["resource_library"]["ignored_resource_count"] = len(resource_assessment_output["ignored_resources"])
+    # Documentary story research is independent of the studio workflow-knowledge library.
+    # The Research & Fixing Engine alone consumes the workflow knowledge library.
+    research_plan = create_project_research_plan(manifest, brain)
 
     # Independent OpenAI web research runs regardless of whether the R2 library is populated.
     discovery = discover_project_sources(
@@ -1134,14 +1037,9 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         cached_discovery=manifest.get("discovery_evidence", []) if isinstance(manifest.get("discovery_evidence", []), list) else [],
         research_engine=research_engine,
     )
-    resource_query_count = len(research_plan.get("resource_research_queries", [])) if isinstance(research_plan.get("resource_research_queries"), list) else 0
     _save_json(output_root / "research_plan.json", {
         "status": research_plan.get("status"),
         "research_query_count": len(research_plan.get("research_queries", [])),
-        "resource_gap_query_count": resource_query_count,
-        "resource_assessment_status": resource_assessment_output["status"],
-        "useful_resource_count": len(resource_assessment_output["useful_resources"]),
-        "ignored_resource_count": len(resource_assessment_output["ignored_resources"]),
         "independent_online_research_required": True,
         "privacy_note": "Research queries and free-form model reasoning derived from private R2 uploads are not persisted.",
     })
@@ -1166,7 +1064,6 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
             }
             for item in discovery.get("results", [])[:40] if isinstance(item, dict)
         ],
-        "privacy_note": "Search query text and free-form model analysis are omitted because some search queries may have been formulated from private R2 material.",
     }
     _save_json(output_root / "source_discovery.json", public_discovery)
     report["stages"]["research_planning"] = {
@@ -1227,8 +1124,6 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     if not manifest_script_path and sources and (manifest.get("title") or manifest.get("topic")):
         generated_artifacts = draft_project_artifacts(
             manifest, sources, output_root, brain, existing_outline=supplied_outline,
-            resource_context=selected_resource_context,
-            resource_image_data_urls=selected_resource_images,
         )
         report["stages"]["creative_generation"] = generated_artifacts
         if generated_artifacts.get("status") != "completed":
@@ -1287,16 +1182,6 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         manifest.get("visual_reference_urls", []) if isinstance(manifest.get("visual_reference_urls", []), list) else [],
         research_engine,
     )
-    visual_discovery["user_uploaded_r2_assets"] = [
-        {
-            "resource_id": item.get("resource_id"),
-            "media_type": item.get("media_type"),
-            "rights_status": item.get("rights_status", "not_verified_requires_asset_level_review"),
-            "asset_status": "user_supplied_asset_not_rights_cleared",
-        }
-        for item in selected_resource_context
-        if item.get("media_type") in {"image", "video"}
-    ]
     visual_discovery_path = output_root / "visual_asset_discovery.json"
     _save_json(visual_discovery_path, visual_discovery)
     report["stages"]["visual_asset_discovery"] = {
