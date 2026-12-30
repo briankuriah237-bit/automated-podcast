@@ -523,6 +523,8 @@ def _resource_context(resource: dict) -> dict:
         "resource_id": resource.get("resource_id"),
         "filename": resource.get("filename"),
         "media_type": resource.get("media_type"),
+        "processing_status": resource.get("status"),
+        "transcription_status": (resource.get("transcription") or {}).get("status"),
         "object_key": resource.get("object_key"),
         "uploaded_at": resource.get("last_modified"),
         "creator_or_uploader_note": resource.get("creator"),
@@ -716,11 +718,15 @@ def ingest_resource_library(
     context = [_resource_context(item) for item in resources if item.get("status") not in {
         "skipped_size_limit", "skipped_run_download_limit", "download_or_parse_failed"
     }]
-    status = "empty" if not rows else "completed" if not errors else "partial"
-    if any(item.get("status") in {"download_or_parse_failed", "skipped_size_limit", "skipped_run_download_limit"} for item in resources):
-        status = "partial"
+    failed_statuses = {
+        "download_or_parse_failed", "skipped_size_limit", "skipped_run_download_limit",
+        "pdf_extraction_failed", "image_decode_failed", "media_processing_failed",
+    }
+    resource_error_count = len(errors) + sum(item.get("status") in failed_statuses for item in resources)
+    status = "empty" if not rows else "completed" if resource_error_count == 0 else "partial"
     return {
         "status": status,
+        "error_count": resource_error_count,
         "bucket": bucket,
         "prefix": prefix,
         "resources": resources,
@@ -757,7 +763,7 @@ def public_resource_index(resource_library: dict) -> dict:
         "downloaded_bytes": resource_library.get("downloaded_bytes", 0),
         "transcription_usage": resource_library.get("transcription_usage", {}),
         "resources": rows,
-        "error_count": len(resource_library.get("errors", [])),
+        "error_count": resource_library.get("error_count", len(resource_library.get("errors", []))),
         "privacy_note": "Metadata only. Original filenames and object keys, raw excerpts, transcripts and inline image data are not persisted in this public report. Original files remain in private Cloudflare R2.",
     }
 
@@ -793,6 +799,8 @@ def select_relevant_resources(resource_library: dict, assessment: dict | None) -
             "text_excerpt": str(record.get("text_excerpt") or item.get("text_excerpt") or "")[:2200],
             "transcript_text": str(record.get("transcript_text") or item.get("transcript_text") or "")[:3200],
             "media_metadata": record.get("media_metadata") or item.get("media_metadata") or {},
+            "processing_status": record.get("status") or item.get("processing_status"),
+            "transcription_status": (record.get("transcription") or {}).get("status") or item.get("transcription_status"),
         }
         selected.append(enriched)
         candidate = record.get("image_data_url") or record.get("visual_sample_data_url")
