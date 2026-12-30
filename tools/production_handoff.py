@@ -35,6 +35,8 @@ OPTIONAL = {
     "thumbnail.jpg",
     "thumbnail.generation.json",
     "visual_asset_discovery.json",
+    "resource_library_index.json",
+    "resource_library_assessment.json",
 }
 
 def _read_json(path: Path) -> dict:
