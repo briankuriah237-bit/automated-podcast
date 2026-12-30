@@ -43,6 +43,10 @@ def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain,
         "counter_evidence_queries (array), resource_research_queries (array of short search strings), "
         "resource_assessment (object containing useful_resources [{resource_id,relevance_score,value_category,use_category}], "
         "ignored_resources [{resource_id,reason_code}], coverage_gaps [strings], independent_research_required boolean), "
+        "Use only these value_category codes: documentary_evidence_lead, visual_reference, chronology, background_context, corroboration_lead, other. "
+        "Use only these use_category codes: develop_research_questions, visual_planning, story_context, fact_check_lead, exclude. "
+        "Use only these reason_code values: unrelated, duplicate, low_evidence_value, low_visual_value, unreadable, rights_or_provenance_unclear, outside_scope, other. "
+        "Never quote, reproduce or return private upload text or personal data in the assessment; only return IDs, numeric relevance and category codes. "
         "unresolved_unknowns (array), timeline_targets (array). "
         "Before planning web searches, assess each Cloudflare R2 resource supplied in context. "
         "Use only items with clear subject relevance and distinct evidence or visual value; identify duplicates, weak, irrelevant or inaccessible items and explain why they add no value. "
@@ -63,7 +67,7 @@ def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain,
             "competitor_reference_urls": manifest.get("competitor_reference_urls", [])[:8],
             "competitor_profile": manifest.get("_competitor_profile", {}),
             "thumbnail_brief": manifest.get("thumbnail_brief"),
-            "user_resource_library": (resource_library or {}).get("context", [])[:18],
+            "user_resource_library": (resource_library or {}).get("context", [])[:24],
             "resource_library_status": (resource_library or {}).get("status", "not_configured"),
             "resource_library_rule": "The R2 library is optional supplementary material. Assess relevance; if an item adds no value, exclude it and fill the gap using independent discovery.",
         },
