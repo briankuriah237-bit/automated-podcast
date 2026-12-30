@@ -3,11 +3,6 @@ name: OpenAI Autonomous Studio Engineer — Daily Self Improvement
 on:
   schedule:
     - cron: '17 6 * * *'
-  push:
-    branches: [main]
-    paths:
-      - 'tools/guarded_self_improvement.py'
-      - '.github/workflows/ai-self-improvement.yml'
   workflow_dispatch:
     inputs:
       approve_deep_model:
