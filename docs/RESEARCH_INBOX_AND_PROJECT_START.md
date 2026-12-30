@@ -25,7 +25,15 @@ OpenAI creates a channel profile covering niche, audience promise, content pilla
 
 The workflow stores a derived profile under **research/library/competitor_profiles/**, and candidate techniques in **research/library/technique_playbook.jsonl**. The issue assessment shows the exact profile path to use in a project manifest. Full article text and raw transcripts are not saved in this public repository.
 
-## 2. How the system decides what to change
+## 2. Private resources belong in Cloudflare R2
+
+The GitHub Research Inbox is public. Use it only for material you are comfortable making public: public links, public notes and public PDF/image attachments. Do not put private research documents, confidential records, unreleased footage or private audio/video into a GitHub issue.
+
+For your own private source materials—including PDFs, images, screenshots, interview recordings, video clips and audio—use the studio's private Cloudflare R2 resource library instead. Upload to the shared folder or the matching project folder. The next documentary project run will inspect those uploads, decide whether they add value, and use only relevant items. It will still carry out its own independent online research for missing records and counter-evidence.
+
+Setup instructions, bucket layout, supported formats, upload limits and GitHub secret names are in [Cloudflare R2 Resource Library](CLOUDFLARE_RESOURCE_LIBRARY.md). The R2 bucket must remain private; use a read-only access token scoped to that bucket. Audio transcription is disabled by default and requires explicit approval during the project workflow run.
+
+## 3. How the system decides what to change
 
 Each recommendation should be classified as adopt, adapt or reject, with evidence URLs, confidence, the part of the pipeline affected, a proposed change and a measurable acceptance test.
 
@@ -33,7 +41,7 @@ Recommendations that ask for a real source-code or workflow change are passed to
 
 The reference channel is a learning source, not a cloning target. The studio may adapt high-level principles such as topic packaging, narrative escalation, contrast or mobile readability. It must not copy scripts, wording, exact thumbnail compositions, logos, footage, artwork, music or other distinctive creative expression. Public views and likes are not private CTR, impressions, retention or watch-time data.
 
-## 3. Giving the studio instructions
+## 4. Giving the studio instructions
 
 You can give instructions in ordinary English. You do not need to learn prompt engineering, use special commands or write technical prompts. Examples:
 
@@ -59,7 +67,7 @@ Project-specific fields remain available when needed, but you do not need to wri
 
 The creative brief and saved competitor profile are supplied to the research director, story editor, script writer, visual director, sound editor and thumbnail director. The thumbnail director proposes three original concepts and recommends one.
 
-## 4. How to start your first project
+## 5. How to start your first project
 
 1. Add the OpenAI API key to GitHub: repository **Settings → Secrets and variables → Actions → New repository secret**. Name it exactly **OPENAI_API_KEY**. Never paste it into an issue or commit it to a file.
 2. Create **projects/<project-id>/manifest.json** using the template and fill in the project prompts and source links above.
@@ -68,7 +76,7 @@ The creative brief and saved competitor profile are supplied to the research dir
 
 For the first run, keep paid web search off unless you have deliberately approved its additional API calls. GPT‑6.2 Sol is the default text/research model. The more expensive deep model is off unless separately approved.
 
-## 5. Thumbnail image and final video
+## 6. Thumbnail image and final video
 
 The project pipeline now creates the thumbnail concepts as part of the normal OpenAI project run. To render one actual thumbnail image, manually run the workflow and set **Generate one final 16:9 OpenAI thumbnail image** to true. That opt-in makes one low-quality 1536×864 image-generation request using GPT Image 2.6 Flare, with a configured budget target of USD 0.05. The target is not a hard billing cap; actual Image API charges depend on returned token usage. If the option is false, no image-generation request is made; the design specification is still generated.
 

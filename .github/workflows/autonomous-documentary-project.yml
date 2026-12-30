@@ -26,6 +26,11 @@ on:
         required: true
         type: boolean
         default: false
+      transcribe_r2_resources:
+        description: 'Approve paid audio transcription of selected R2 video/audio resources (up to 30 minutes; separate $0.15 budget)'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,6 +66,7 @@ jobs:
           key: openai-research-v1-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: |
             openai-research-v1-${{ github.ref_name }}-
+
 
       - name: Resolve project manifest path
         id: manifest
@@ -147,6 +153,18 @@ jobs:
           OPENAI_IMAGE_BUDGET_USD: '0.05'
           OPENAI_PAID_SEARCH_APPROVED: ${{ github.event_name == 'workflow_dispatch' && inputs.approve_paid_search == false && 'false' || 'true' }}
           OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
+          CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+          CLOUDFLARE_R2_PREFIX: ${{ vars.CLOUDFLARE_R2_PREFIX || 'studio-resources/' }}
+          CLOUDFLARE_R2_ENDPOINT: ${{ vars.CLOUDFLARE_R2_ENDPOINT }}
+          OPENAI_RESOURCE_TRANSCRIPTION_APPROVED: ${{ inputs.transcribe_r2_resources || 'false' }}
+          R2_MAX_OBJECTS_PER_PROJECT: '24'
+          R2_MAX_OBJECT_BYTES: '536870912'
+          R2_MAX_TOTAL_DOWNLOAD_BYTES: '1610612736'
+          OPENAI_RESOURCE_TRANSCRIPTION_MAX_MINUTES: '30'
+          OPENAI_RESOURCE_TRANSCRIPTION_BUDGET_USD: '0.15'
         run: |
           set +e
           python -m tools.autonomous_documentary_orchestrator --manifest "$MANIFEST_PATH" --workspace "$GITHUB_WORKSPACE"

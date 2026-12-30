@@ -112,6 +112,35 @@ class OpenAIStudioBrainTests(unittest.TestCase):
         self.assertEqual(image_parts[0]["detail"], "low")
         self.assertEqual(image_parts[1]["detail"], "low")
 
+
+    def test_inline_image_data_urls_from_private_resource_library_are_sent_to_vision(self):
+        payload = {
+            "id": "resp_r2_image_test",
+            "status": "completed",
+            "output": [{
+                "type": "message",
+                "content": [{"type": "output_text", "text": json.dumps({"decision": "completed"}), "annotations": []}],
+            }],
+            "usage": {"input_tokens": 500, "output_tokens": 30},
+        }
+        image_data_url = "data:image/jpeg;base64,anBlZy1kYXRh"
+        with patch("tools.openai_studio_brain.urlopen", return_value=FakeHTTPResponse(payload)) as send:
+            brain = OpenAIStudioBrain(api_key="test")
+            result = brain.call_json(
+                "research_director",
+                "Assess locally extracted R2 visual material",
+                {"resource_id": "r2:abc"},
+                image_data_urls=[image_data_url, "data:text/plain;base64,dGVzdA=="],
+            )
+        self.assertEqual(result.status, "completed")
+        request_body = json.loads(send.call_args.args[0].data.decode("utf-8"))
+        content = request_body["input"][0]["content"]
+        images = [part for part in content if part["type"] == "input_image"]
+        self.assertEqual(len(images), 1)
+        self.assertEqual(images[0]["image_url"], image_data_url)
+        self.assertEqual(images[0]["detail"], "low")
+
+
     def test_health_exposes_openai_readiness_and_compatibility_usage(self):
         brain = OpenAIStudioBrain(api_key="test")
         health = brain.health()
