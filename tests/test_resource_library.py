@@ -143,7 +143,8 @@ class ResourceLibraryTests(unittest.TestCase):
                 {"resource_id": "r2:irrelevant", "media_type": "image"},
             ],
             "resources": [
-                {"resource_id": "r2:useful", "image_data_url": None},
+                {"resource_id": "r2:useful", "image_data_url": None,
+                 "text_excerpt": "Full useful filing excerpt", "transcript_text": "Full related interview transcript"},
                 {"resource_id": "r2:irrelevant", "image_data_url": "data:image/jpeg;base64,ZmFrZQ=="},
             ],
         }
@@ -153,6 +154,8 @@ class ResourceLibraryTests(unittest.TestCase):
         }
         selected, images = select_relevant_resources(resource_library, assessment)
         self.assertEqual([item["resource_id"] for item in selected], ["r2:useful"])
+        self.assertEqual(selected[0]["text_excerpt"], "Full useful filing excerpt")
+        self.assertEqual(selected[0]["transcript_text"], "Full related interview transcript")
         self.assertEqual(images, [])
 
     def test_audio_segment_selection_never_exceeds_transcription_budget(self):
