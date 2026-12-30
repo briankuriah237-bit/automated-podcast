@@ -79,6 +79,13 @@ For online videos that are not stored in R2, the studio may collect public page 
 - R2 storage does not establish copyright permission, ownership, public-domain status or fair use. Retain item-level creator, licence/permission, intended-scene and US fair-use review. Do not render an asset solely because it was uploaded.
 - The R2 access key must be read-only and bucket-scoped. The connector never deletes, overwrites or moves original objects.
 
+## Important: the repository and generated artifacts are public
+
+The source bucket stays private, but this GitHub repository is currently public. The documentary workflow uploads generated project dossiers as GitHub Actions artifacts. GitHub states that anyone with read access to a repository can download its workflow artifacts; on a public repository, that means the artifacts are not private. See [GitHub's artifact access documentation](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact).
+
+The R2 inventory and relevance report are deliberately metadata-only, and extracted source text, transcripts and image data are not put into persistent Actions caches or public reports. However, a generated outline, script, claim review or visual plan may naturally contain conclusions or details derived from resources you supplied. Do not upload confidential, privileged, private personal, embargoed or otherwise sensitive material unless you are comfortable with derived documentary outputs being accessible through this public repository.
+
+For a fully private workflow, the repository and its workflow artifacts must also be private, or the project output needs to be redirected to private storage. The current R2 intake does not make GitHub's project artifacts private.
 ## Project outputs
 
 The project dossier includes:
