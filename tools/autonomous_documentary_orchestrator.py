@@ -39,10 +39,10 @@ def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain) -> di
         "Plan a rigorous US investigative documentary research sprint. Return JSON keys: "
         "central_question, candidate_angles (array), research_questions (array), "
         "primary_record_targets (array), research_queries (array of short search strings), "
-        "unresolved_unknowns (array), timeline_targets (array). "
-        "Use only items with clear subject relevance and distinct evidence or visual value; identify duplicates, weak, irrelevant or inaccessible items and explain why they add no value. "
-        "government archives, congressional records, company filings and original interviews. "
-        "Also search for independent reporting and credible counter-evidence. Never assume allegations are true.",
+        "counter_evidence_queries (array of short search strings), unresolved_unknowns (array), timeline_targets (array). "
+        "Generate 6-10 distinct high-yield queries. Prioritise court filings, regulators, SEC records, official archives, "
+        "congressional material, company records, original interviews and credible independent reporting. "
+        "Actively seek evidence that challenges the proposed angle. Never assume allegations are true.",
         {
             "title": title,
             "topic": topic,
