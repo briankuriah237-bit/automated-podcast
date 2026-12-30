@@ -41,12 +41,12 @@ def create_project_research_plan(manifest: dict, brain: OpenAIStudioBrain,
         "central_question, candidate_angles (array), research_questions (array), "
         "primary_record_targets (array), research_queries (array of short search strings), "
         "counter_evidence_queries (array), resource_research_queries (array of short search strings), "
-        "resource_assessment (object containing useful_resources [{resource_id,relevance_score,added_value,recommended_use,independent_verification_needed}], "
-        "ignored_resources [{resource_id,reason}], coverage_gaps [strings], independent_research_required boolean), "
+        "resource_assessment (object containing useful_resources [{resource_id,relevance_score,value_category,use_category}], "
+        "ignored_resources [{resource_id,reason_code}], coverage_gaps [strings], independent_research_required boolean), "
         "unresolved_unknowns (array), timeline_targets (array). "
         "Before planning web searches, assess each Cloudflare R2 resource supplied in context. "
         "Use only items with clear subject relevance and distinct evidence or visual value; identify duplicates, weak, irrelevant or inaccessible items and explain why they add no value. "
-        "A user-uploaded item is an unverified lead, not a verified fact or a rights-cleared asset. Do not cite it as independently verified. "
+        "A user-uploaded item is an unverified lead, not a verified fact or a rights-cleared asset. Do not cite it as independently verified. Do not quote or reproduce private upload text in the assessment; return only resource IDs, a relevance score, and short category codes. "
         "Generate resource_research_queries for material gaps, then ALWAYS perform independent online research for primary records, corroboration and counter-evidence, even if the library appears comprehensive. "
         "Do not make web research conditional on the library being empty. Generate 6-10 distinct, high-yield queries. Prefer court records, regulators, SEC filings, "
         "government archives, congressional records, company filings and original interviews. "
@@ -1072,7 +1072,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "objects_processed": resource_library.get("objects_processed", 0),
         "image_samples_sent_for_assessment": len(resource_library.get("image_data_urls", [])),
         "transcription_usage": resource_library.get("transcription_usage", {}),
-        "errors": resource_library.get("errors", [])[:10],
+        "error_count": len(resource_library.get("errors", [])),
         "metadata_output": str(resource_index_path),
         "originals_stay_in_cloudflare_r2": True,
     }
@@ -1084,29 +1084,34 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     selected_resource_context, selected_resource_images = select_relevant_resources(resource_library, resource_assessment)
     useful_resource_rows = resource_assessment.get("useful_resources", []) if resource_assessment else []
     ignored_resource_rows = resource_assessment.get("ignored_resources", []) if resource_assessment else []
+    value_categories = {"documentary_evidence_lead", "visual_reference", "chronology", "background_context", "corroboration_lead", "other"}
+    use_categories = {"develop_research_questions", "visual_planning", "story_context", "fact_check_lead", "exclude"}
+    ignored_reason_codes = {"unrelated", "duplicate", "low_evidence_value", "low_visual_value", "unreadable", "rights_or_provenance_unclear", "outside_scope", "other"}
     resource_assessment_output = {
         "status": "assessed" if resource_assessment else "assessment_unavailable",
         "useful_resources": [
             {
                 "resource_id": str(item.get("resource_id") or "")[:80],
                 "relevance_score": item.get("relevance_score"),
-                "added_value": str(item.get("added_value") or "")[:600],
-                "recommended_use": str(item.get("recommended_use") or "")[:500],
+                "value_category": item.get("value_category") if item.get("value_category") in value_categories else "other",
+                "use_category": item.get("use_category") if item.get("use_category") in use_categories else "story_context",
                 "independent_verification_needed": True,
             }
             for item in useful_resource_rows[:20] if isinstance(item, dict)
         ],
         "ignored_resources": [
-            {"resource_id": str(item.get("resource_id") or "")[:80],
-             "reason": str(item.get("reason") or "")[:400]}
+            {
+                "resource_id": str(item.get("resource_id") or "")[:80],
+                "reason_code": item.get("reason_code") if item.get("reason_code") in ignored_reason_codes else "other",
+            }
             for item in ignored_resource_rows[:20] if isinstance(item, dict)
         ],
-        "coverage_gaps": [str(item)[:400] for item in resource_assessment.get("coverage_gaps", [])[:20]]
-        if resource_assessment and isinstance(resource_assessment.get("coverage_gaps"), list) else [],
+        "coverage_gap_count": len(resource_assessment.get("coverage_gaps", []))
+        if resource_assessment and isinstance(resource_assessment.get("coverage_gaps"), list) else 0,
         "selected_resource_ids": [item.get("resource_id") for item in selected_resource_context],
         "independent_online_research_still_required": True,
         "original_files_location": "private Cloudflare R2",
-        "privacy_note": "No original object keys, raw excerpts, transcripts, or image data are stored in this public project report.",
+        "privacy_note": "No original filenames, object keys, raw excerpts, transcript text, image data or free-form text derived from private uploads are stored in this public report.",
     }
     _save_json(output_root / "resource_library_assessment.json", resource_assessment_output)
     report["stages"]["resource_library"]["assessment_status"] = resource_assessment_output["status"]
@@ -1121,8 +1126,41 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         cached_discovery=manifest.get("discovery_evidence", []) if isinstance(manifest.get("discovery_evidence", []), list) else [],
         research_engine=research_engine,
     )
-    _save_json(output_root / "research_plan.json", research_plan)
-    _save_json(output_root / "source_discovery.json", discovery)
+    resource_query_count = len(research_plan.get("resource_research_queries", [])) if isinstance(research_plan.get("resource_research_queries"), list) else 0
+    _save_json(output_root / "research_plan.json", {
+        "status": research_plan.get("status"),
+        "research_query_count": len(research_plan.get("research_queries", [])),
+        "resource_gap_query_count": resource_query_count,
+        "resource_assessment_status": resource_assessment_output["status"],
+        "useful_resource_count": len(resource_assessment_output["useful_resources"]),
+        "ignored_resource_count": len(resource_assessment_output["ignored_resources"]),
+        "independent_online_research_required": True,
+        "privacy_note": "Research queries and free-form model reasoning derived from private R2 uploads are not persisted.",
+    })
+    public_discovery = {
+        "status": discovery.get("status"),
+        "provider": discovery.get("provider"),
+        "model": discovery.get("model"),
+        "independent_research_performed": discovery.get("independent_research_performed", False),
+        "queries_run": discovery.get("queries_run", 0),
+        "search_call_count": discovery.get("search_call_count", 0),
+        "estimated_cost_usd": discovery.get("estimated_cost_usd", 0.0),
+        "source_urls_selected": len(discovery.get("urls", [])),
+        "results": [
+            {
+                "url": str(item.get("url") or "")[:2000],
+                "title": str(item.get("title") or "")[:400],
+                "snippet": str(item.get("snippet") or "")[:500],
+                "published": item.get("published"),
+                "source_type_hint": item.get("source_type_hint"),
+                "verification_status": item.get("verification_status"),
+                "source_origin": item.get("source_origin"),
+            }
+            for item in discovery.get("results", [])[:40] if isinstance(item, dict)
+        ],
+        "privacy_note": "Search query text and free-form model analysis are omitted because some search queries may have been formulated from private R2 material.",
+    }
+    _save_json(output_root / "source_discovery.json", public_discovery)
     report["stages"]["research_planning"] = {
         "status": research_plan.get("status"),
         "query_count": len(research_plan.get("research_queries", [])),
@@ -1245,8 +1283,6 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     visual_discovery["user_uploaded_r2_assets"] = [
         {
             "resource_id": item.get("resource_id"),
-            "object_key": item.get("object_key"),
-            "filename": item.get("filename"),
             "media_type": item.get("media_type"),
             "rights_status": item.get("rights_status", "not_verified_requires_asset_level_review"),
             "asset_status": "user_supplied_asset_not_rights_cleared",
