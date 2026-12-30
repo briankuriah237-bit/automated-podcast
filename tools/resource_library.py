@@ -724,7 +724,7 @@ def ingest_resource_library(
         "bucket": bucket,
         "prefix": prefix,
         "resources": resources,
-        "context": context[:18],
+        "context": context[:24],
         "image_data_urls": selected_images,
         "objects_discovered": len(rows),
         "objects_processed": sum(item.get("status") not in {"skipped_size_limit", "skipped_run_download_limit", "download_or_parse_failed"} for item in resources),
