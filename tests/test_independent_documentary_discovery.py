@@ -100,7 +100,7 @@ class IndependentDocumentaryDiscoveryTests(unittest.TestCase):
         plan = create_project_research_plan(
             {"title": "A US corporate investigation"}, brain,
         )
-        self.assertEqual(plan["research_queries"], ["subject official records"])
+        self.assertEqual(plan["research_queries"], ["subject official records", "subject independent counter-evidence"])
         self.assertEqual(len(brain.calls), 1)
         role, task, context, kwargs = brain.calls[0]
         self.assertEqual(role, "research_director")
