@@ -121,7 +121,7 @@ class ResourceLibraryTests(unittest.TestCase):
             "resources": [{
                 "resource_id": "r2:123",
                 "object_key": "studio-resources/shared/private-case/video.mp4",
-                "filename": "video.mp4",
+                "filename": "private-case-confidential-interview-video.mp4",
                 "text_excerpt": "Confidential extraction text",
                 "transcript_text": "Confidential speech transcript",
                 "image_data_url": "data:image/jpeg;base64,ZmFrZQ==",
@@ -135,6 +135,7 @@ class ResourceLibraryTests(unittest.TestCase):
         self.assertNotIn("Confidential speech transcript", serialized)
         self.assertNotIn("private-case", serialized)
         self.assertNotIn("private-bucket", serialized)
+        self.assertNotIn("private-case-confidential-interview-video.mp4", serialized)
 
     def test_only_high_relevance_items_are_selected_for_story_and_visual_context(self):
         resource_library = {
