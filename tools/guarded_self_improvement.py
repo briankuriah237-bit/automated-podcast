@@ -516,6 +516,7 @@ def main():
     root = args.root.resolve()
     findings = args.findings if args.findings.is_absolute() else root / args.findings
     brain = OpenAIStudioBrain()
+    knowledge = {"status": "unavailable", "context_for_improver": {}}
     try:
         library = ingest_resource_library(
             root / "reports" / "resource-library-cache",
@@ -523,30 +524,31 @@ def main():
             scope="workflow",
         )
         knowledge = review_workflow_knowledge(library, brain)
+    except Exception as exc:
+        knowledge = {
+            "status": "unavailable",
+            "resources_reviewed": 0,
+            "insight_count": 0,
+            "error_type": type(exc).__name__,
+            "context_for_improver": {},
+        }
+    try:
         result = self_improve(
             root, brain, findings, commit=not args.no_commit,
             workflow_knowledge=knowledge.get("context_for_improver") or {},
         )
-        result["workflow_knowledge"] = {
-            "purpose": "studio_workflow_improvement_only_not_documentary_story_research",
-            "status": knowledge.get("status"),
-            "resources_reviewed": knowledge.get("resources_reviewed", 0),
-            "insight_count": knowledge.get("insight_count", 0),
-            "rejected_method_count": knowledge.get("rejected_method_count", 0),
-            "image_groups_reviewed": knowledge.get("image_groups_reviewed", 0),
-            "transcription_usage": knowledge.get("transcription_usage", {}),
-            "private_extracted_content_persisted": False,
-        }
-    except Exception as exc:
-        result = self_improve(root, brain, findings, commit=not args.no_commit, workflow_knowledge={})
-        result["workflow_knowledge"] = {
-            "purpose": "studio_workflow_improvement_only_not_documentary_story_research",
-            "status": "unavailable",
-            "error_type": type(exc).__name__,
-            "private_extracted_content_persisted": False,
-        }
     finally:
         brain.close()
+    result["workflow_knowledge"] = {
+        "purpose": "studio_workflow_improvement_only_not_documentary_story_research",
+        "status": knowledge.get("status"),
+        "resources_reviewed": knowledge.get("resources_reviewed", 0),
+        "insight_count": knowledge.get("insight_count", 0),
+        "rejected_method_count": knowledge.get("rejected_method_count", 0),
+        "image_groups_reviewed": knowledge.get("image_groups_reviewed", 0),
+        "transcription_usage": knowledge.get("transcription_usage", {}),
+        "private_extracted_content_persisted": False,
+    }
     output = args.report if args.report.is_absolute() else root / args.report
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
