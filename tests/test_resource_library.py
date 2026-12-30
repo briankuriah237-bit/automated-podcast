@@ -88,6 +88,37 @@ class ResourceLibraryTests(unittest.TestCase):
         note = next(item for item in result["context"] if item["filename"] == "research-notes.txt")
         self.assertIn("Primary filing leads", note["text_excerpt"])
 
+    def test_workflow_scope_reads_only_root_shared_and_workflow_resources(self):
+        client = FakeR2Client({
+            "studio-resources/root-guide.md": {
+                "body": b"Root workflow guide.", "content_type": "text/markdown",
+            },
+            "studio-resources/shared/editing-notes.txt": {
+                "body": b"Shared workflow methods.", "content_type": "text/plain",
+            },
+            "studio-resources/workflow/qc-checklist.md": {
+                "body": b"Workflow QC checklist.", "content_type": "text/markdown",
+            },
+            "studio-resources/projects/current-film/story-evidence.txt": {
+                "body": b"Story evidence must never enter workflow learning.", "content_type": "text/plain",
+            },
+        })
+        with tempfile.TemporaryDirectory() as tmp:
+            result = ingest_resource_library(
+                Path(tmp) / "cache", project_id="studio-workflow", scope="workflow",
+                env={"CLOUDFLARE_R2_BUCKET": "studio-test"}, client=client,
+            )
+        keys = {item["object_key"] for item in result["resources"]}
+        self.assertIn("studio-resources/root-guide.md", keys)
+        self.assertIn("studio-resources/shared/editing-notes.txt", keys)
+        self.assertIn("studio-resources/workflow/qc-checklist.md", keys)
+        self.assertNotIn("studio-resources/projects/current-film/story-evidence.txt", keys)
+
+    def test_invalid_resource_scope_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                ingest_resource_library(Path(tmp) / "cache", scope="story", env={})
+
     def test_unchanged_resource_is_reused_from_local_cache(self):
         client = FakeR2Client({
             "studio-resources/shared/research.txt": {
@@ -137,7 +168,7 @@ class ResourceLibraryTests(unittest.TestCase):
         self.assertNotIn("private-bucket", serialized)
         self.assertNotIn("private-case-confidential-interview-video.mp4", serialized)
 
-    def test_only_high_relevance_items_are_selected_for_story_and_visual_context(self):
+    def test_only_high_relevance_items_are_selected(self):
         resource_library = {
             "context": [
                 {"resource_id": "r2:useful", "media_type": "pdf", "text_excerpt": "Useful filing"},
