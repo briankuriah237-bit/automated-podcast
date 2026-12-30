@@ -114,7 +114,10 @@ def discover_project_sources(research_plan: dict, seed_urls: list[str], limit: i
     from tools.openai_research_engine import OpenAIResearchEngine
 
     queries = [str(item).strip() for item in research_plan.get("research_queries", [])[:10] if str(item).strip()]
-    for item in research_plan.get("resource_research_queries", [])[:5]:
+    resource_queries = research_plan.get("resource_research_queries", [])
+    if not isinstance(resource_queries, list):
+        resource_queries = []
+    for item in resource_queries[:5]:
         query = str(item.get("query") if isinstance(item, dict) else item or "").strip()
         if query and query.casefold() not in {value.casefold() for value in queries}:
             queries.append(query)
@@ -1079,14 +1082,31 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     research_plan = create_project_research_plan(manifest, brain, resource_library)
     resource_assessment = research_plan.get("resource_assessment") if isinstance(research_plan.get("resource_assessment"), dict) else None
     selected_resource_context, selected_resource_images = select_relevant_resources(resource_library, resource_assessment)
+    useful_resource_rows = resource_assessment.get("useful_resources", []) if resource_assessment else []
+    ignored_resource_rows = resource_assessment.get("ignored_resources", []) if resource_assessment else []
     resource_assessment_output = {
         "status": "assessed" if resource_assessment else "assessment_unavailable",
-        "useful_resources": resource_assessment.get("useful_resources", [])[:20] if resource_assessment else [],
-        "ignored_resources": resource_assessment.get("ignored_resources", [])[:20] if resource_assessment else [],
-        "coverage_gaps": resource_assessment.get("coverage_gaps", [])[:20] if resource_assessment else [],
+        "useful_resources": [
+            {
+                "resource_id": str(item.get("resource_id") or "")[:80],
+                "relevance_score": item.get("relevance_score"),
+                "added_value": str(item.get("added_value") or "")[:600],
+                "recommended_use": str(item.get("recommended_use") or "")[:500],
+                "independent_verification_needed": True,
+            }
+            for item in useful_resource_rows[:20] if isinstance(item, dict)
+        ],
+        "ignored_resources": [
+            {"resource_id": str(item.get("resource_id") or "")[:80],
+             "reason": str(item.get("reason") or "")[:400]}
+            for item in ignored_resource_rows[:20] if isinstance(item, dict)
+        ],
+        "coverage_gaps": [str(item)[:400] for item in resource_assessment.get("coverage_gaps", [])[:20]]
+        if resource_assessment and isinstance(resource_assessment.get("coverage_gaps"), list) else [],
         "selected_resource_ids": [item.get("resource_id") for item in selected_resource_context],
         "independent_online_research_still_required": True,
         "original_files_location": "private Cloudflare R2",
+        "privacy_note": "No original object keys, raw excerpts, transcripts, or image data are stored in this public project report.",
     }
     _save_json(output_root / "resource_library_assessment.json", resource_assessment_output)
     report["stages"]["resource_library"]["assessment_status"] = resource_assessment_output["status"]
