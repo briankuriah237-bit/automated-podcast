@@ -165,6 +165,15 @@ class ResourceLibraryTests(unittest.TestCase):
         self.assertLessEqual(sum(length for _, length in segments), 5.0 * 60.0)
         self.assertLessEqual(len(segments), 1)
 
+
+    def test_short_audio_budget_samples_the_middle_of_a_long_clip(self):
+        segments = _select_audio_segments(3600, 1.25)
+        self.assertEqual(len(segments), 1)
+        start, duration = segments[0]
+        self.assertAlmostEqual(start, (3600 - 75) / 2)
+        self.assertEqual(duration, 75)
+
+
     def test_image_resources_are_not_required_for_text_only_library(self):
         client = FakeR2Client({
             "studio-resources/shared/notes.txt": {
