@@ -112,9 +112,14 @@ def _belongs_to_project(key: str, prefixes: tuple[str, ...], base_prefix: str, p
         return False
     relative = key[len(base):]
     project = re.sub(r"[^A-Za-z0-9._-]", "-", str(project_id or "project"))[:80]
-    if not relative or relative.startswith("projects/") and not relative.startswith(f"projects/{project}/"):
+    if not relative:
         return False
-    return True
+    if relative.startswith("shared/"):
+        return True
+    if relative.startswith("projects/"):
+        return relative.startswith(f"projects/{project}/")
+    # A single file directly under the configured prefix is shared.
+    return "/" not in relative
 
 
 def _list_objects(client, bucket: str, prefix: str, limit: int) -> list[dict]:
@@ -151,15 +156,20 @@ def _download_to_file(client, bucket: str, key: str, target: Path, max_bytes: in
         raise ValueError(f"Object size {size} exceeds the configured download limit.")
     body = response["Body"]
     total = 0
-    with target.open("wb") as stream:
-        while True:
-            chunk = body.read(1024 * 1024)
-            if not chunk:
-                break
-            total += len(chunk)
-            if total > max_bytes:
-                raise ValueError("Object exceeded the configured download limit while streaming.")
-            stream.write(chunk)
+    try:
+        with target.open("wb") as stream:
+            while True:
+                chunk = body.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise ValueError("Object exceeded the configured download limit while streaming.")
+                stream.write(chunk)
+    finally:
+        close = getattr(body, "close", None)
+        if callable(close):
+            close()
     if total != size:
         raise ValueError("Downloaded object size did not match the R2 object metadata.")
     metadata = {
@@ -534,8 +544,9 @@ def ingest_resource_library(
     prefixes = _project_prefixes(prefix, project_id)
     try:
         rows = []
+        scan_limit = min(1000, max(max_objects, max_objects * 40))
         for candidate_prefix in prefixes:
-            rows.extend(_list_objects(client, bucket, candidate_prefix, max_objects))
+            rows.extend(_list_objects(client, bucket, candidate_prefix, scan_limit))
         # Root-level files in the configured prefix are part of the shared library too.
         unique_rows = {str(row.get("Key")): row for row in rows}
         eligible_rows = [
