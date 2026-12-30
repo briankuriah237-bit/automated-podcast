@@ -776,20 +776,29 @@ def select_relevant_resources(resource_library: dict, assessment: dict | None) -
             score = 0.0
         if score >= 0.60 and row.get("resource_id"):
             approved.add(str(row["resource_id"]))
-    selected = [
-        item for item in resource_library.get("context", [])
-        if str(item.get("resource_id") or "") in approved
-    ]
-    image_urls = []
     full = {
         item.get("resource_id"): item for item in resource_library.get("resources", [])
     }
-    for resource in selected:
-        record = full.get(resource.get("resource_id"), {})
+    selected = []
+    image_urls = []
+    for item in resource_library.get("context", []):
+        resource_id = str(item.get("resource_id") or "")
+        if resource_id not in approved:
+            continue
+        record = full.get(resource_id, {})
+        # Initial relevance review sees compact samples. Only after selection
+        # do we expose a longer bounded extract to script/visual planning.
+        enriched = {
+            **item,
+            "text_excerpt": str(record.get("text_excerpt") or item.get("text_excerpt") or "")[:2200],
+            "transcript_text": str(record.get("transcript_text") or item.get("transcript_text") or "")[:3200],
+            "media_metadata": record.get("media_metadata") or item.get("media_metadata") or {},
+        }
+        selected.append(enriched)
         candidate = record.get("image_data_url") or record.get("visual_sample_data_url")
         if candidate and candidate not in image_urls:
             image_urls.append(candidate)
-    return selected[:12], image_urls[:6]
+    return selected[:8], image_urls[:6]
 
 
 if __name__ == "__main__":
