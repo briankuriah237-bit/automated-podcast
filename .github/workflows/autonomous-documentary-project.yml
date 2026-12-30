@@ -26,6 +26,11 @@ on:
         required: true
         type: boolean
         default: false
+      transcribe_r2_resources:
+        description: 'Approve paid audio transcription of selected R2 video/audio resources (up to 30 minutes; separate $0.15 budget)'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -62,13 +67,6 @@ jobs:
           restore-keys: |
             openai-research-v1-${{ github.ref_name }}-
 
-      - name: Restore processed Cloudflare R2 resource cache
-        uses: actions/cache@v4
-        with:
-          path: reports/resource-library-cache
-          key: r2-resource-library-v1-${{ github.run_id }}
-          restore-keys: |
-            r2-resource-library-v1-
 
       - name: Resolve project manifest path
         id: manifest
@@ -160,6 +158,8 @@ jobs:
           CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
           CLOUDFLARE_R2_BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
           CLOUDFLARE_R2_PREFIX: ${{ vars.CLOUDFLARE_R2_PREFIX || 'studio-resources/' }}
+          CLOUDFLARE_R2_ENDPOINT: ${{ vars.CLOUDFLARE_R2_ENDPOINT }}
+          OPENAI_RESOURCE_TRANSCRIPTION_APPROVED: ${{ inputs.transcribe_r2_resources || 'false' }}
           R2_MAX_OBJECTS_PER_PROJECT: '24'
           R2_MAX_OBJECT_BYTES: '536870912'
           R2_MAX_TOTAL_DOWNLOAD_BYTES: '1610612736'
