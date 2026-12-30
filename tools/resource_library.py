@@ -122,11 +122,13 @@ def _belongs_to_project(key: str, prefixes: tuple[str, ...], base_prefix: str, p
     return "/" not in relative
 
 
-def _list_objects(client, bucket: str, prefix: str, limit: int) -> list[dict]:
+def _list_objects(client, bucket: str, prefix: str, limit: int, delimiter: str | None = None) -> list[dict]:
     objects = []
     token = None
     while len(objects) < limit:
         args = {"Bucket": bucket, "Prefix": prefix, "MaxKeys": min(1000, max(1, limit - len(objects)))}
+        if delimiter:
+            args["Delimiter"] = delimiter
         if token:
             args["ContinuationToken"] = token
         page = client.list_objects_v2(**args)
@@ -344,6 +346,8 @@ def _transcribe_media(
     api_key: str,
     budget: dict,
 ) -> dict:
+    if not budget.get("approved", False):
+        return {"status": "skipped_not_approved", "segments": [], "text": ""}
     if not api_key:
         return {"status": "skipped_no_openai_api_key", "segments": [], "text": ""}
     maximum_minutes = max(0.0, float(budget.get("max_minutes", MAX_TRANSCRIPTION_MINUTES)))
@@ -534,6 +538,7 @@ def ingest_resource_library(
         "max_usd": max_transcription_budget,
         "used_minutes": 0.0,
         "spent_usd": 0.0,
+        "approved": str(env.get("OPENAI_RESOURCE_TRANSCRIPTION_APPROVED", "false")).strip().lower() in {"1", "true", "yes", "on"},
     }
     cache_dir.mkdir(parents=True, exist_ok=True)
     errors = []
@@ -546,7 +551,10 @@ def ingest_resource_library(
         rows = []
         scan_limit = min(1000, max(max_objects, max_objects * 40))
         for candidate_prefix in prefixes:
-            rows.extend(_list_objects(client, bucket, candidate_prefix, scan_limit))
+            # The root listing uses Delimiter="/" so only root-level shared
+            # objects are returned, rather than scanning other project folders.
+            delimiter = "/" if candidate_prefix == base_prefix + "/" else None
+            rows.extend(_list_objects(client, bucket, candidate_prefix, scan_limit, delimiter=delimiter))
         # Root-level files in the configured prefix are part of the shared library too.
         unique_rows = {str(row.get("Key")): row for row in rows}
         eligible_rows = [
