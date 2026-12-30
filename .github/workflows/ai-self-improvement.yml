@@ -39,14 +39,6 @@ jobs:
           persist-credentials: true
           fetch-depth: 1
 
-      - name: Restore reusable OpenAI brain response cache
-        uses: actions/cache@v4
-        with:
-          path: reports/openai-research/studio-brain-cache.json
-          key: openai-studio-brain-v1-${{ github.ref_name }}-${{ github.run_id }}
-          restore-keys: |
-            openai-studio-brain-v1-${{ github.ref_name }}-
-
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -80,7 +72,7 @@ jobs:
           OPENAI_STUDIO_BRAIN_MAX_CALLS: '4'
           OPENAI_STUDIO_BRAIN_REQUEST_BUDGET_USD: ${{ inputs.approve_deep_model && '0.25' || '0.05' }}
           OPENAI_STUDIO_BRAIN_BUDGET_USD: ${{ inputs.approve_deep_model && '0.30' || '0.10' }}
-          OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
+          OPENAI_STUDIO_BRAIN_CACHE_PATH: /tmp/studio-brain-response-cache.json
           OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
           CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
