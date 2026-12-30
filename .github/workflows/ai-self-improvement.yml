@@ -15,6 +15,11 @@ on:
         required: true
         type: boolean
         default: false
+      transcribe_r2_workflow_knowledge:
+        description: 'Approve paid transcription of workflow reference audio/video (up to 30 minutes, $0.15 cap)'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -77,6 +82,18 @@ jobs:
           OPENAI_STUDIO_BRAIN_BUDGET_USD: ${{ inputs.approve_deep_model && '0.30' || '0.10' }}
           OPENAI_STUDIO_BRAIN_CACHE_PATH: reports/openai-research/studio-brain-cache.json
           OPENAI_DEEP_MODEL_APPROVED: ${{ inputs.approve_deep_model || 'false' }}
+          CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+          CLOUDFLARE_R2_PREFIX: ${{ vars.CLOUDFLARE_R2_PREFIX || 'studio-resources/' }}
+          CLOUDFLARE_R2_ENDPOINT: ${{ vars.CLOUDFLARE_R2_ENDPOINT }}
+          OPENAI_RESOURCE_TRANSCRIPTION_APPROVED: ${{ inputs.transcribe_r2_workflow_knowledge || 'false' }}
+          R2_MAX_OBJECTS_PER_PROJECT: '24'
+          R2_MAX_OBJECT_BYTES: '536870912'
+          R2_MAX_TOTAL_DOWNLOAD_BYTES: '1610612736'
+          OPENAI_RESOURCE_TRANSCRIPTION_MAX_MINUTES: '30'
+          OPENAI_RESOURCE_TRANSCRIPTION_BUDGET_USD: '0.15'
         run: |
           mkdir -p reports/ai-brain
           set +e
