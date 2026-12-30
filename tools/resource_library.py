@@ -666,6 +666,12 @@ def ingest_resource_library(
             if cached:
                 resource = cached
                 resource["cache_status"] = "hit"
+                if not transcription_budget.get("approved", False):
+                    # A prior locally cached transcript is not reused in a run
+                    # where the operator has left audio transcription disabled.
+                    resource["transcript_text"] = ""
+                    resource["transcript_segments"] = []
+                    resource["transcription"] = {"status": "skipped_not_approved"}
             else:
                 resource = {
                     "resource_id": "r2:" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:16],
