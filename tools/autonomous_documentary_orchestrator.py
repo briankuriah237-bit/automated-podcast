@@ -1195,7 +1195,6 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
             search_record = search_by_url.get(url, {})
             source["search_result_title"] = search_record.get("title")
             source["search_result_snippet"] = search_record.get("snippet")
-            source["search_query"] = search_record.get("query")
             source["search_backend"] = search_record.get("backend")
             sources.append(source)
         except Exception as exc:
