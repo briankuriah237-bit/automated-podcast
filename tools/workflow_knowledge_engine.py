@@ -27,8 +27,8 @@ def build_workflow_knowledge_inputs(resource_library: dict) -> dict:
             "resource_id": str(item.get("resource_id") or "")[:80],
             "media_type": str(item.get("media_type") or "unknown")[:20],
             "processing_status": str(item.get("status") or "unknown")[:60],
-            "document_or_caption_excerpt": str(item.get("text_excerpt") or "")[:2500],
-            "sampled_audio_transcript": str(item.get("transcript_text") or "")[:2500],
+            "document_or_caption_excerpt": str(item.get("text_excerpt") or "")[:700],
+            "sampled_audio_transcript": str(item.get("transcript_text") or "")[:900],
             "technical_media_metadata": {
                 key: metadata[key] for key in MEDIA_METADATA_KEYS if key in metadata
             },
