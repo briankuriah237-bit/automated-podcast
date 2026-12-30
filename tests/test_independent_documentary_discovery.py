@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools.autonomous_documentary_orchestrator import (
+    create_project_research_plan,
     discover_project_sources,
     discover_visual_asset_sources,
 )
@@ -75,6 +76,69 @@ class IndependentDocumentaryDiscoveryTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+
+    def test_resource_library_is_assessed_before_independent_gap_search(self):
+        class FakeBrain:
+            def __init__(self):
+                self.context = None
+                self.images = None
+
+            def call_json(self, role, task, context, **kwargs):
+                self.context = context
+                self.images = kwargs.get("image_data_urls")
+                return type("Result", (), {
+                    "status": "completed",
+                    "data": {
+                        "research_queries": ["subject official records"],
+                        "resource_research_queries": ["subject missing counter-evidence"],
+                        "resource_assessment": {
+                            "useful_resources": [{
+                                "resource_id": "r2:valuable",
+                                "relevance_score": 0.92,
+                                "added_value": "Contains original documents.",
+                                "recommended_use": "Develop research questions.",
+                                "independent_verification_needed": True,
+                            }],
+                            "ignored_resources": [{"resource_id": "r2:irrelevant", "reason": "Unrelated."}],
+                            "coverage_gaps": ["Independent counter-evidence"],
+                            "independent_research_required": True,
+                        },
+                    },
+                    "error": None,
+                    "usage": {"model": "gpt-6.2-sol"},
+                })()
+
+        brain = FakeBrain()
+        image = "data:image/jpeg;base64,anBlZy1kYXRh"
+        library = {
+            "status": "completed",
+            "context": [
+                {"resource_id": "r2:valuable", "media_type": "pdf", "text_excerpt": "Relevant filing excerpt."},
+                {"resource_id": "r2:irrelevant", "media_type": "image"},
+            ],
+            "image_data_urls": [image],
+        }
+        plan = create_project_research_plan(
+            {"title": "A US corporate investigation"},
+            brain,
+            resource_library=library,
+        )
+        self.assertEqual(plan["resource_assessment"]["useful_resources"][0]["resource_id"], "r2:valuable")
+        self.assertEqual(brain.images, [image])
+        self.assertEqual(len(brain.context["user_resource_library"]), 2)
+        engine = FakeResearchEngine()
+        with patch("tools.source_verification.validate_public_url", side_effect=lambda value: value):
+            discovery = discover_project_sources(
+                plan,
+                [],
+                research_engine=engine,
+            )
+        searched_queries = engine.calls[0][0]["project_primary_and_independent_sources"]
+        self.assertIn("subject missing counter-evidence", searched_queries)
+        self.assertTrue(discovery["independent_research_performed"])
+        self.assertTrue(plan["resource_assessment"]["independent_research_required"])
+
 
     def test_project_runs_independent_search_even_with_cached_sources(self):
         engine = FakeResearchEngine()
