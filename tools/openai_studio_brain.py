@@ -7,8 +7,10 @@ Responses are cached and bounded by per-request and per-process cost estimates.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+import re
 import math
 import os
 import time
@@ -191,7 +193,8 @@ class OpenAIStudioBrain:
 
     def call_json(self, role: str, task: str, context: Any, *, purpose: str = "research",
                   max_output_tokens: int = 1200, temperature: float = 0.1,
-                  image_urls: list[str] | None = None) -> BrainResult:
+                  image_urls: list[str] | None = None,
+                  image_data_urls: list[str] | None = None) -> BrainResult:
         del purpose, temperature
         if not self.enabled:
             return BrainResult(False, "blocked_disabled", error="Set OPENAI_STUDIO_BRAIN_ENABLED=true.")
@@ -228,6 +231,26 @@ class OpenAIStudioBrain:
                     approved_images.append(str(raw_url))
             except (TypeError, ValueError):
                 continue
+        # Locally extracted R2 images/video contact sheets are passed as bounded
+        # data URLs. Arbitrary remote hosts and non-image data URLs remain rejected.
+        for raw_data_url in (image_data_urls or []):
+            if len(approved_images) >= 6:
+                break
+            candidate = str(raw_data_url or "")
+            match = re.fullmatch(
+                r"data:image/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)",
+                candidate,
+            )
+            if not match or len(candidate) > 1_200_000:
+                continue
+            try:
+                payload = base64.b64decode(match.group(1), validate=True)
+            except (ValueError, base64.binascii.Error):
+                continue
+            if not payload or len(payload) > 900_000:
+                continue
+            if candidate not in approved_images:
+                approved_images.append(candidate)
         instruction_hash = hashlib.sha256(self.studio_instructions.encode("utf-8")).hexdigest()
         cache_task = f"{str(task)}\n[studio_instructions_sha256:{instruction_hash}]"
         cache_key = self._cache_key(str(role), cache_task, context, model, output_limit, approved_images)
