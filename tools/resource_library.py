@@ -18,6 +18,7 @@ import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -75,7 +76,18 @@ def _make_r2_client(env: dict):
         return None, None, None, "invalid_account_id"
     endpoint = str(env.get("CLOUDFLARE_R2_ENDPOINT") or
                    f"https://{account_id}.r2.cloudflarestorage.com").strip()
-    if not endpoint.startswith("https://") or "@" in endpoint:
+    try:
+        parsed_endpoint = urlsplit(endpoint)
+        endpoint_host = (parsed_endpoint.hostname or "").lower().rstrip(".")
+        safe_host = endpoint_host.startswith(account_id.lower() + ".") and endpoint_host.endswith(".r2.cloudflarestorage.com")
+        if (
+            parsed_endpoint.scheme != "https" or not safe_host
+            or parsed_endpoint.username or parsed_endpoint.password
+            or parsed_endpoint.port is not None or parsed_endpoint.path not in {"", "/"}
+            or parsed_endpoint.query or parsed_endpoint.fragment
+        ):
+            return None, None, None, "invalid_endpoint"
+    except ValueError:
         return None, None, None, "invalid_endpoint"
     try:
         import boto3
