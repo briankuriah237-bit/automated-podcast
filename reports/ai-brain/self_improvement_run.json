@@ -1,5 +1,15 @@
 {
   "status": "api_error",
   "error": "HTTP 429: You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.",
-  "baseline_commit": "2fccfadf63ea325815dd7fd257f6586c08bf2364"
+  "baseline_commit": "5ebcd9795545c11ac3d15da49423d215034f38b2",
+  "workflow_knowledge": {
+    "purpose": "studio_workflow_improvement_only_not_documentary_story_research",
+    "status": "not_configured",
+    "resources_reviewed": 0,
+    "insight_count": 0,
+    "rejected_method_count": 0,
+    "image_groups_reviewed": 0,
+    "transcription_usage": {},
+    "private_extracted_content_persisted": false
+  }
 }
