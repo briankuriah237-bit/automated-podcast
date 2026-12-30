@@ -744,9 +744,8 @@ def public_resource_index(resource_library: dict) -> dict:
     for item in resource_library.get("resources", []):
         rows.append({
             key: item.get(key) for key in (
-                "resource_id", "filename", "size_bytes", "etag", "last_modified",
-                "media_type", "content_type", "status", "cache_status", "rights_status",
-                "media_metadata",
+                "resource_id", "size_bytes", "last_modified",
+                "media_type", "status", "rights_status", "media_metadata",
             )
         })
     return {
@@ -758,8 +757,8 @@ def public_resource_index(resource_library: dict) -> dict:
         "downloaded_bytes": resource_library.get("downloaded_bytes", 0),
         "transcription_usage": resource_library.get("transcription_usage", {}),
         "resources": rows,
-        "errors": resource_library.get("errors", []),
-        "privacy_note": "Metadata only. Original files remain in private Cloudflare R2; extracted text, transcripts and image derivatives are not persisted in this report.",
+        "error_count": len(resource_library.get("errors", [])),
+        "privacy_note": "Metadata only. Original filenames and object keys, raw excerpts, transcripts and inline image data are not persisted in this public report. Original files remain in private Cloudflare R2.",
     }
 
 
