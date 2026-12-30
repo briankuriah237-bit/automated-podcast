@@ -1084,6 +1084,10 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
     selected_resource_context, selected_resource_images = select_relevant_resources(resource_library, resource_assessment)
     useful_resource_rows = resource_assessment.get("useful_resources", []) if resource_assessment else []
     ignored_resource_rows = resource_assessment.get("ignored_resources", []) if resource_assessment else []
+    if not isinstance(useful_resource_rows, list):
+        useful_resource_rows = []
+    if not isinstance(ignored_resource_rows, list):
+        ignored_resource_rows = []
     value_categories = {"documentary_evidence_lead", "visual_reference", "chronology", "background_context", "corroboration_lead", "other"}
     use_categories = {"develop_research_questions", "visual_planning", "story_context", "fact_check_lead", "exclude"}
     ignored_reason_codes = {"unrelated", "duplicate", "low_evidence_value", "low_visual_value", "unreadable", "rights_or_provenance_unclear", "outside_scope", "other"}
@@ -1093,8 +1097,8 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
             {
                 "resource_id": str(item.get("resource_id") or "")[:80],
                 "relevance_score": item.get("relevance_score"),
-                "value_category": item.get("value_category") if item.get("value_category") in value_categories else "other",
-                "use_category": item.get("use_category") if item.get("use_category") in use_categories else "story_context",
+                "value_category": str(item.get("value_category") or "") if str(item.get("value_category") or "") in value_categories else "other",
+                "use_category": str(item.get("use_category") or "") if str(item.get("use_category") or "") in use_categories else "story_context",
                 "independent_verification_needed": True,
             }
             for item in useful_resource_rows[:20] if isinstance(item, dict)
@@ -1102,7 +1106,7 @@ def run_project(manifest_path: Path, workspace: Path | None = None) -> dict:
         "ignored_resources": [
             {
                 "resource_id": str(item.get("resource_id") or "")[:80],
-                "reason_code": item.get("reason_code") if item.get("reason_code") in ignored_reason_codes else "other",
+                "reason_code": str(item.get("reason_code") or "") if str(item.get("reason_code") or "") in ignored_reason_codes else "other",
             }
             for item in ignored_resource_rows[:20] if isinstance(item, dict)
         ],
