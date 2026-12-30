@@ -172,9 +172,16 @@ def _download_to_file(client, bucket: str, key: str, target: Path, max_bytes: in
 
 
 def _run(command: list[str], timeout: int = 90) -> subprocess.CompletedProcess:
+    # Media decoders handle untrusted uploads. Do not expose R2 or OpenAI
+    # credentials to FFmpeg/FFprobe subprocesses.
+    safe_env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "HOME": "/tmp",
+        "LANG": "C.UTF-8",
+    }
     return subprocess.run(
         command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        text=True, timeout=timeout, check=False,
+        text=True, timeout=timeout, check=False, env=safe_env,
     )
 
 
@@ -269,7 +276,7 @@ def _select_audio_segments(duration_seconds: float, allowed_minutes: float) -> l
     cap_seconds = max(0.0, allowed_minutes * 60.0)
     if duration_seconds <= 0 or cap_seconds < 30:
         return []
-    segment_seconds = 600.0
+    segment_seconds = min(600.0, cap_seconds)
     target = min(duration_seconds, cap_seconds)
     if duration_seconds <= target:
         starts = list(range(0, int(duration_seconds), int(segment_seconds)))
@@ -530,8 +537,13 @@ def ingest_resource_library(
         for candidate_prefix in prefixes:
             rows.extend(_list_objects(client, bucket, candidate_prefix, max_objects))
         # Root-level files in the configured prefix are part of the shared library too.
+        unique_rows = {str(row.get("Key")): row for row in rows}
+        eligible_rows = [
+            row for row in unique_rows.values()
+            if _belongs_to_project(str(row.get("Key") or ""), prefixes, base_prefix, project_id)
+        ]
         rows = sorted(
-            {str(row.get("Key")): row for row in rows}.values(),
+            eligible_rows,
             key=lambda item: _safe_iso(item.get("LastModified")) or "",
             reverse=True,
         )[:max_objects]
@@ -657,14 +669,14 @@ def public_resource_index(resource_library: dict) -> dict:
     for item in resource_library.get("resources", []):
         rows.append({
             key: item.get(key) for key in (
-                "resource_id", "object_key", "filename", "size_bytes", "etag", "last_modified",
+                "resource_id", "filename", "size_bytes", "etag", "last_modified",
                 "media_type", "content_type", "status", "cache_status", "rights_status",
-                "creator", "source_url", "editorial_note", "media_metadata",
+                "media_metadata",
             )
         })
     return {
         "status": resource_library.get("status"),
-        "bucket": resource_library.get("bucket"),
+        "configured": resource_library.get("status") not in {"not_configured", "invalid_account_id", "invalid_endpoint"},
         "prefix": resource_library.get("prefix"),
         "objects_discovered": resource_library.get("objects_discovered", 0),
         "objects_processed": resource_library.get("objects_processed", 0),
