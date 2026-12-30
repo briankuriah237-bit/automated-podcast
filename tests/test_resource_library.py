@@ -8,6 +8,9 @@ from pathlib import Path
 
 from tools.resource_library import (
     _select_audio_segments,
+    _transcribe_media,
+    _make_r2_client,
+    _build_assessment_contact_sheets,
     ingest_resource_library,
     public_resource_index,
     select_relevant_resources,
@@ -175,6 +178,48 @@ class ResourceLibraryTests(unittest.TestCase):
         self.assertEqual(result["status"], "completed")
         self.assertEqual(result["image_data_urls"], [])
         self.assertEqual(result["resources"][0]["media_type"], "text")
+
+
+    def test_audio_transcription_is_disabled_without_explicit_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = _transcribe_media(
+                Path(tmp) / "unused.mp4",
+                3600,
+                Path(tmp),
+                "test-key",
+                {"approved": False, "max_minutes": 30, "max_usd": 0.15,
+                 "used_minutes": 0, "spent_usd": 0},
+            )
+        self.assertEqual(result["status"], "skipped_not_approved")
+        self.assertEqual(result["segments"], [])
+        self.assertEqual(result["text"], "")
+
+    def test_r2_endpoint_validation_rejects_non_cloudflare_hosts(self):
+        client, bucket, endpoint, status = _make_r2_client({
+            "CLOUDFLARE_R2_ACCOUNT_ID": "abc123456789",
+            "CLOUDFLARE_R2_ACCESS_KEY_ID": "test",
+            "CLOUDFLARE_R2_SECRET_ACCESS_KEY": "secret",
+            "CLOUDFLARE_R2_BUCKET": "studio-test",
+            "CLOUDFLARE_R2_ENDPOINT": "https://attacker.example",
+        })
+        self.assertIsNone(client)
+        self.assertIsNone(bucket)
+        self.assertEqual(status, "invalid_endpoint")
+
+    def test_all_resource_stills_are_packed_into_labeled_assessment_sheets(self):
+        from PIL import Image
+        import base64
+        import io
+        buffer = io.BytesIO()
+        Image.new("RGB", (80, 60), "red").save(buffer, format="JPEG")
+        data_url = "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+        resources = [
+            {"resource_id": f"r2:{index}", "filename": f"image-{index}.jpg", "image_data_url": data_url}
+            for index in range(7)
+        ]
+        sheets = _build_assessment_contact_sheets(resources)
+        self.assertEqual(len(sheets), 2)
+        self.assertEqual([item["visual_assessment_group"] for item in resources], [1, 1, 1, 1, 2, 2, 2])
 
 
 if __name__ == "__main__":
