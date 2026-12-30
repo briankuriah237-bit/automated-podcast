@@ -342,6 +342,11 @@ def _select_audio_segments(duration_seconds: float, allowed_minutes: float) -> l
         return [(float(start), min(segment_seconds, duration_seconds - start)) for start in starts if duration_seconds - start >= 5]
     count = max(1, int(target // segment_seconds))
     span = count * segment_seconds
+    if count == 1:
+        # When only a short sample is affordable, use a representative middle
+        # segment rather than always transcribing the opening of a long clip.
+        start = max(0.0, (duration_seconds - segment_seconds) / 2.0)
+        return [(start, min(segment_seconds, duration_seconds - start))] if duration_seconds - start >= 5 else []
     candidate_starts = [0.0, max(0.0, (duration_seconds - span) / 2.0), max(0.0, duration_seconds - span)]
     starts = []
     for value in candidate_starts:
@@ -401,7 +406,12 @@ def _transcribe_media(
     remaining_usd = max(0.0, float(budget.get("max_usd", MAX_TRANSCRIPTION_BUDGET_USD)) -
                         float(budget.get("spent_usd", 0.0)))
     remaining_by_cost = remaining_usd / TRANSCRIPTION_USD_PER_MINUTE
-    allowed_minutes = min(maximum_minutes - float(budget.get("used_minutes", 0.0)), remaining_by_cost)
+    remaining_minutes = max(0.0, maximum_minutes - float(budget.get("used_minutes", 0.0)))
+    resources_remaining = max(1, int(budget.get("resources_remaining", 1)))
+    # Share the run's audio allowance across the media resources rather than
+    # allowing the first long recording to consume the entire transcription budget.
+    allowed_minutes = min(remaining_minutes, remaining_by_cost) / resources_remaining
+    budget["resources_remaining"] = max(0, resources_remaining - 1)
     segments = _select_audio_segments(duration_seconds, allowed_minutes)
     if not segments:
         return {"status": "skipped_transcription_budget", "segments": [], "text": ""}
@@ -501,6 +511,10 @@ def _extract_resource(path: Path, filename: str, content_type: str, temp_dir: Pa
                     output["status"] = "media_metadata_and_frames_only"
             else:
                 output["transcription"] = {"status": "no_audio_track", "segments": [], "text": ""}
+                if media_type == "video" and transcription_budget.get("approved", False):
+                    transcription_budget["resources_remaining"] = max(
+                        0, int(transcription_budget.get("resources_remaining", 1)) - 1
+                    )
             if media_type == "video":
                 if not output["visual_sample_data_url"]:
                     output["status"] = "media_metadata_only"
@@ -623,6 +637,10 @@ def ingest_resource_library(
             key=lambda item: _safe_iso(item.get("LastModified")) or "",
             reverse=True,
         )[:max_objects]
+        media_suffixes = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".mp3", ".m4a", ".wav", ".flac", ".ogg", ".aac"}
+        transcription_budget["resources_remaining"] = max(
+            1, sum(Path(str(row.get("Key") or "")).suffix.lower() in media_suffixes for row in rows)
+        )
     except Exception as exc:
         return {
             "status": "unavailable",
