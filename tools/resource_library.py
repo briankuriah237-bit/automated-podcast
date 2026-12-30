@@ -501,10 +501,17 @@ def _extract_resource(path: Path, filename: str, content_type: str, temp_dir: Pa
                     output["status"] = "media_metadata_and_frames_only"
             else:
                 output["transcription"] = {"status": "no_audio_track", "segments": [], "text": ""}
-            if media_type == "video" and not output["visual_sample_data_url"]:
-                output["status"] = "media_metadata_only"
+            if media_type == "video":
+                if not output["visual_sample_data_url"]:
+                    output["status"] = "media_metadata_only"
+                elif output["transcript_text"]:
+                    output["status"] = "video_frames_and_audio_transcript"
+                else:
+                    output["status"] = "video_frames_only"
             elif output["transcript_text"]:
-                output["status"] = "video_frames_and_audio_transcript" if media_type == "video" else "audio_transcript"
+                output["status"] = "audio_transcript"
+            else:
+                output["status"] = "audio_metadata_only"
         except Exception as exc:
             output["status"] = "media_processing_failed"
             output["error"] = f"{type(exc).__name__}: {str(exc)[:250]}"
