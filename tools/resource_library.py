@@ -1,8 +1,8 @@
-"""Private Cloudflare R2 resource-library ingestion for documentary projects.
+"""Private Cloudflare R2 workflow-knowledge ingestion.
 
-Original objects stay in R2. The project runner reads bounded copies, extracts
-text, video keyframes and short audio transcripts, and passes only relevant
-derived material to OpenAI. It never publishes the original files.
+Original objects stay in R2. The Research & Fixing Engine reads bounded copies,
+extracts text, video keyframes and optional audio transcripts, and uses them only
+to improve studio workflows. Documentary project runs do not read this library.
 """
 from __future__ import annotations
 
@@ -110,15 +110,20 @@ def _make_r2_client(env: dict):
         return None, None, None, f"client_error:{type(exc).__name__}"
 
 
-def _project_prefixes(prefix: str, project_id: str) -> tuple[str, ...]:
+def _project_prefixes(prefix: str, project_id: str, scope: str = "project") -> tuple[str, ...]:
     base = (prefix or "studio-resources/").strip("/")
     if not base:
         base = "studio-resources"
+    if scope == "workflow":
+        return (base + "/", base + "/shared/", base + "/workflow/")
     project = re.sub(r"[^A-Za-z0-9._-]", "-", str(project_id or "project"))[:80]
     return (base + "/", base + "/shared/", base + f"/projects/{project}/")
 
 
-def _belongs_to_project(key: str, prefixes: tuple[str, ...], base_prefix: str, project_id: str) -> bool:
+def _belongs_to_project(
+    key: str, prefixes: tuple[str, ...], base_prefix: str,
+    project_id: str, scope: str = "project",
+) -> bool:
     base = base_prefix.strip("/") + "/"
     if not key.startswith(base):
         return False
@@ -128,8 +133,10 @@ def _belongs_to_project(key: str, prefixes: tuple[str, ...], base_prefix: str, p
         return False
     if relative.startswith("shared/"):
         return True
+    if relative.startswith("workflow/"):
+        return scope == "workflow"
     if relative.startswith("projects/"):
-        return relative.startswith(f"projects/{project}/")
+        return scope == "project" and relative.startswith(f"projects/{project}/")
     # A single file directly under the configured prefix is shared.
     return "/" not in relative
 
@@ -569,9 +576,12 @@ def ingest_resource_library(
     cache_dir: Path,
     *,
     project_id: str = "project",
+    scope: str = "project",
     env: dict | None = None,
     client=None,
 ) -> dict:
+    if scope not in {"project", "workflow"}:
+        raise ValueError("scope must be project or workflow.")
     env = dict(os.environ if env is None else env)
     client_status = "configured"
     bucket = str(env.get("CLOUDFLARE_R2_BUCKET") or "").strip()
@@ -617,7 +627,7 @@ def ingest_resource_library(
     image_data_urls = []
     downloaded_bytes = 0
     base_prefix = prefix.rstrip("/")
-    prefixes = _project_prefixes(prefix, project_id)
+    prefixes = _project_prefixes(prefix, project_id, scope=scope)
     try:
         rows = []
         scan_limit = min(1000, max(max_objects, max_objects * 40))
@@ -630,7 +640,7 @@ def ingest_resource_library(
         unique_rows = {str(row.get("Key")): row for row in rows}
         eligible_rows = [
             row for row in unique_rows.values()
-            if _belongs_to_project(str(row.get("Key") or ""), prefixes, base_prefix, project_id)
+            if _belongs_to_project(str(row.get("Key") or ""), prefixes, base_prefix, project_id, scope=scope)
         ]
         rows = sorted(
             eligible_rows,
@@ -656,7 +666,7 @@ def ingest_resource_library(
         temp_root = Path(temporary)
         for row in rows:
             key = str(row.get("Key") or "")
-            if not _belongs_to_project(key, prefixes, base_prefix, project_id):
+            if not _belongs_to_project(key, prefixes, base_prefix, project_id, scope=scope):
                 continue
             size = int(row.get("Size") or 0)
             etag = str(row.get("ETag") or "")
