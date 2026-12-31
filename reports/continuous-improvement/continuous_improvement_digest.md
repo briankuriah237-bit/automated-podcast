@@ -1,6 +1,6 @@
 # Continuous Documentary Studio Intelligence
 
-Generated: 2026-12-30T12:02:26+00:00
+Generated: 2026-12-31T12:32:16+00:00
 Engine version: 3.0.0
 
 ## Run health
@@ -27,21 +27,21 @@ Engine version: 3.0.0
 - No technique candidates met the current discovery filter.
 
 ## Competitor sample
-- [COLD CASE FILES MEGA MARATHON - Fan Favorite Full Episodes of ALL TIME | A&E](https://www.youtube.com/watch?v=ObZOYd2xxS0) — A&E; views 11966778; observed velocity not yet measurable.
-- [United States of Secrets, Part One (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=kaUemcqIQ-k) — FRONTLINE PBS | Official; views 11276635; observed velocity not yet measurable.
-- [The Collapse Of FTX: Insiders Tell All | CNBC Documentary](https://www.youtube.com/watch?v=XqwGt69pDXQ) — CNBC; views 5402437; observed velocity not yet measurable.
-- [The Untouchables (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=B4TWN54KqfQ) — FRONTLINE PBS | Official; views 4780608; observed velocity not yet measurable.
-- [RUIN: Money, Ego and Deception at FTX](https://www.youtube.com/watch?v=3QpdU9LS540) — Bloomberg Originals; views 4356611; observed velocity not yet measurable.
-- [The Spectacular Rise and Fall of WeWork](https://www.youtube.com/watch?v=X2LwIiKhczo) — Bloomberg Originals; views 4225588; observed velocity not yet measurable.
-- [2025 True Crime Stories | “48 Hours" Full Episodes](https://www.youtube.com/watch?v=smNE-kKwbVk) — 48 Hours; views 2871024; observed velocity not yet measurable.
-- [This disaster shows “we have months.” MIT, Stephen Fry](https://www.youtube.com/watch?v=8Y8yXqxkVe8) — Pindex and Digital Engine; views 2038811; observed velocity not yet measurable.
-- [3 Hours of True Crime Documentaries You Can Fall Asleep To! | Real Stories](https://www.youtube.com/watch?v=jPeakb5SHtU) — Real Stories; views 1946485; observed velocity not yet measurable.
-- [America's BIGGEST Mysteries *Marathon* | The UnXplained | History](https://www.youtube.com/watch?v=9LTZ8tbnc7g) — HISTORY; views 1725758; observed velocity not yet measurable.
-- [The Rise And Fall Of Pan Am](https://www.youtube.com/watch?v=pmEbpnUG-2s) — Business Insider; views 1310805; observed velocity not yet measurable.
-- [CORRUPTIONLAND: The $377 Billion Trump Investigation | Full Documentary](https://www.youtube.com/watch?v=dV6QAO8iEMk) — DEFIANCEdotorg; views 1078086; observed velocity not yet measurable.
-- [The Rise and Ruin of the Coca-Cola Family | Full Documentary](https://www.youtube.com/watch?v=a2BLqQn_0M0) — Old Money Dynasty; views 892069; observed velocity not yet measurable.
-- [Allen Stanford: The Man Behind One of the Biggest Fraud in History | FULL DOCUMENTARY](https://www.youtube.com/watch?v=xT2fIXbhSYY) — SLICE Full Doc; views 869596; observed velocity not yet measurable.
-- [Inside Major Corporate Accounting Scandals | Bigger Than Enron (full documentary) | FRONTLINE (PBS)](https://www.youtube.com/watch?v=JLCvsE5WVko) — FRONTLINE PBS | Official; views 800514; observed velocity not yet measurable.
+- [Theranos – Silicon Valley’s Greatest Disaster](https://www.youtube.com/watch?v=3CccfnRpPtM) — ColdFusion; views 13014080; observed velocity not yet measurable.
+- [COLD CASE FILES MEGA MARATHON - Fan Favorite Full Episodes of ALL TIME | A&E](https://www.youtube.com/watch?v=ObZOYd2xxS0) — A&E; views 11967687; observed velocity not yet measurable.
+- [United States of Secrets, Part One (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=kaUemcqIQ-k) — FRONTLINE PBS | Official; views 11280205; observed velocity not yet measurable.
+- [Clarence and Ginni Thomas: Politics, Power and the Supreme Court (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=wJuRx1wARUk) — FRONTLINE PBS | Official; views 6767536; observed velocity not yet measurable.
+- [Boeing's Fatal Flaw (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=wXMO0bhPhCw) — FRONTLINE PBS | Official; views 5366447; observed velocity not yet measurable.
+- [The Untouchables (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=B4TWN54KqfQ) — FRONTLINE PBS | Official; views 4781440; observed velocity not yet measurable.
+- [RUIN: Money, Ego and Deception at FTX](https://www.youtube.com/watch?v=3QpdU9LS540) — Bloomberg Originals; views 4358344; observed velocity not yet measurable.
+- [The Spectacular Rise and Fall of WeWork](https://www.youtube.com/watch?v=X2LwIiKhczo) — Bloomberg Originals; views 4225786; observed velocity not yet measurable.
+- [Fatal Flaws: The OceanGate Story | Full Documentary (2024)](https://www.youtube.com/watch?v=irlsrE3lG_M) — 7NEWS Australia; views 3453214; observed velocity not yet measurable.
+- [2025 True Crime Stories | “48 Hours" Full Episodes](https://www.youtube.com/watch?v=smNE-kKwbVk) — 48 Hours; views 2872978; observed velocity not yet measurable.
+- [America's BIGGEST Mysteries *Marathon* | The UnXplained | History](https://www.youtube.com/watch?v=9LTZ8tbnc7g) — HISTORY; views 1729668; observed velocity not yet measurable.
+- [Astors: The High Society | Full Documentary | Biography](https://www.youtube.com/watch?v=uvi29qybXYY) — Biography; views 1659922; observed velocity not yet measurable.
+- [All American Scams | American Greed](https://www.youtube.com/watch?v=FDpW7SeqhSA) — CNBC Ambition; views 1260620; observed velocity not yet measurable.
+- [America After 9/11 (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=Q5iBxva_pm8) — FRONTLINE PBS | Official; views 1242664; observed velocity not yet measurable.
+- [How WeWork Went From $47B Startup to Bankrupt Penny Stock | WSJ What Went Wrong](https://www.youtube.com/watch?v=p3q5m0ILTfk) — The Wall Street Journal; views 924852; observed velocity not yet measurable.
 
 ## Package audit findings
 - **LOW — capability_not_detected**: Static scan did not detect 'operator_runbook' evidence in 00_START_HERE.
