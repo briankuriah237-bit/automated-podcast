@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T12:32:19+00:00",
+  "generated_at": "2027-01-01T12:59:11+00:00",
   "engine": "OpenAI multi-role documentary intelligence",
   "status": "partial_or_degraded",
   "publishable_code_changes": false,
@@ -50,7 +50,7 @@
   "candidate_url_allowlist_size": 0,
   "candidate_urls_outside_allowlist_discarded": 0,
   "runtime": {
-    "elapsed_seconds": 0.85,
+    "elapsed_seconds": 0.96,
     "api_cost_estimate_usd": 0.0,
     "provider": "OpenAI Responses API",
     "mode": "OpenAI reasoning models; no local GGUF or Docker inference",
