@@ -1,11 +1,11 @@
 # Continuous Documentary Studio Intelligence
 
-Generated: 2027-01-01T12:59:08+00:00
+Generated: 2027-01-02T11:38:47+00:00
 Engine version: 3.0.0
 
 ## Run health
 - Public research: api_error — 0 unique leads across 0/12 areas (0%); 0 provider errors; 0 empty queries.
-- Competitor intelligence: ok — 30 public videos; 0 errors.
+- Competitor intelligence: ok — 28 public videos; 0 errors.
 - Package audit: needs_attention — structural score 100/100; static capability indicators 80.0%; 7 findings.
 - Prioritized improvement items: 8.
 - Compute: standard GitHub-hosted CPU runner; no Runpod resource requested.
@@ -27,21 +27,21 @@ Engine version: 3.0.0
 - No technique candidates met the current discovery filter.
 
 ## Competitor sample
-- [Theranos – Silicon Valley’s Greatest Disaster](https://www.youtube.com/watch?v=3CccfnRpPtM) — ColdFusion; views 13015645; observed velocity not yet measurable.
-- [COLD CASE FILES MEGA MARATHON - Fan Favorite Full Episodes of ALL TIME | A&E](https://www.youtube.com/watch?v=ObZOYd2xxS0) — A&E; views 11968413; observed velocity not yet measurable.
-- [United States of Secrets, Part One (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=kaUemcqIQ-k) — FRONTLINE PBS | Official; views 11283947; observed velocity not yet measurable.
-- [The Collapse Of FTX: Insiders Tell All | CNBC Documentary](https://www.youtube.com/watch?v=XqwGt69pDXQ) — CNBC; views 5413083; observed velocity not yet measurable.
-- [Boeing's Fatal Flaw (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=wXMO0bhPhCw) — FRONTLINE PBS | Official; views 5367496; observed velocity not yet measurable.
-- [The world's rich and famous caught up in the Epstein Files | The Reckoning FULL DOCUMENTARY](https://www.youtube.com/watch?v=vLVSB5fqgdE) — 60 Minutes Australia; views 4831871; observed velocity not yet measurable.
-- [RUIN: Money, Ego and Deception at FTX](https://www.youtube.com/watch?v=3QpdU9LS540) — Bloomberg Originals; views 4360109; observed velocity not yet measurable.
-- [The Spectacular Rise and Fall of WeWork](https://www.youtube.com/watch?v=X2LwIiKhczo) — Bloomberg Originals; views 4225974; observed velocity not yet measurable.
-- [2025 True Crime Stories | “48 Hours" Full Episodes](https://www.youtube.com/watch?v=smNE-kKwbVk) — 48 Hours; views 2875083; observed velocity not yet measurable.
-- [3 Hours of True Crime Documentaries You Can Fall Asleep To! | Real Stories](https://www.youtube.com/watch?v=jPeakb5SHtU) — Real Stories; views 1947219; observed velocity not yet measurable.
-- [America's BIGGEST Mysteries *Marathon* | The UnXplained | History](https://www.youtube.com/watch?v=9LTZ8tbnc7g) — HISTORY; views 1733409; observed velocity not yet measurable.
-- [Astors: The High Society | Full Documentary | Biography](https://www.youtube.com/watch?v=uvi29qybXYY) — Biography; views 1660723; observed velocity not yet measurable.
-- [The Rise And Fall Of Pan Am](https://www.youtube.com/watch?v=pmEbpnUG-2s) — Business Insider; views 1310941; observed velocity not yet measurable.
-- [How this seemingly timid accountant STOLE $45 Million and almost got away with it](https://www.youtube.com/watch?v=E92DjZAVUjg) — True Crime Central; views 1002819; observed velocity not yet measurable.
-- [How WeWork Went From $47B Startup to Bankrupt Penny Stock | WSJ What Went Wrong](https://www.youtube.com/watch?v=p3q5m0ILTfk) — The Wall Street Journal; views 925001; observed velocity not yet measurable.
+- [COLD CASE FILES MEGA MARATHON - Fan Favorite Full Episodes of ALL TIME | A&E](https://www.youtube.com/watch?v=ObZOYd2xxS0) — A&E; views 11969088; observed velocity not yet measurable.
+- [The Fake Genius: a $30 BILLION Fraud.](https://www.youtube.com/watch?v=w3EYKuFGJ5c) — James Jani; views 11414252; observed velocity not yet measurable.
+- [United States of Secrets, Part One (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=kaUemcqIQ-k) — FRONTLINE PBS | Official; views 11287979; observed velocity not yet measurable.
+- [The Untouchables (full documentary) | FRONTLINE](https://www.youtube.com/watch?v=B4TWN54KqfQ) — FRONTLINE PBS | Official; views 4783280; observed velocity not yet measurable.
+- [Exposing a $1,900,000,000 Pharma Company](https://www.youtube.com/watch?v=Eo0JQLIG6hA) — fern; views 4640172; observed velocity not yet measurable.
+- [RUIN: Money, Ego and Deception at FTX](https://www.youtube.com/watch?v=3QpdU9LS540) — Bloomberg Originals; views 4362219; observed velocity not yet measurable.
+- [2025 True Crime Stories | “48 Hours" Full Episodes](https://www.youtube.com/watch?v=smNE-kKwbVk) — 48 Hours; views 2877682; observed velocity not yet measurable.
+- [The Rise and Ruin of the Coca-Cola Family | Full Documentary](https://www.youtube.com/watch?v=a2BLqQn_0M0) — Old Money Dynasty; views 899944; observed velocity not yet measurable.
+- [Allen Stanford: The Man Behind One of the Biggest Fraud in History | FULL DOCUMENTARY](https://www.youtube.com/watch?v=xT2fIXbhSYY) — SLICE Full Doc; views 870552; observed velocity not yet measurable.
+- [Inside Major Corporate Accounting Scandals | Bigger Than Enron (full documentary) | FRONTLINE (PBS)](https://www.youtube.com/watch?v=JLCvsE5WVko) — FRONTLINE PBS | Official; views 807737; observed velocity not yet measurable.
+- [The Clues Preceding The September Attacks | Road to 9/11: Part 1 | Full Special](https://www.youtube.com/watch?v=DqTui5BkFs0) — HISTORY; views 674578; observed velocity not yet measurable.
+- [The Historical Mystery That Inspired The Da Vinci Code](https://www.youtube.com/watch?v=iH9W66uL16g) — Before Us; views 514201; observed velocity not yet measurable.
+- [The Weirdest Mysteries in History (Documentary)](https://www.youtube.com/watch?v=TpJas6Tx-m8) — Hidden Truths; views 462786; observed velocity not yet measurable.
+- [How the Richest Company in America Went Completely Broke: Sears](https://www.youtube.com/watch?v=cJ3H6Q7Mkl8) — Henry Caldwell and Paul McAllister; views 458937; observed velocity not yet measurable.
+- [The Montauk Experiments Investigative Documentary - FULL EPISODE | Mysteries Decoded | The CW](https://www.youtube.com/watch?v=iih7fm7ZDbo) — The CW Network; views 376961; observed velocity not yet measurable.
 
 ## Package audit findings
 - **LOW — capability_not_detected**: Static scan did not detect 'operator_runbook' evidence in 00_START_HERE.
